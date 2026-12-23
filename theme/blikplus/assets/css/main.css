@@ -4484,11 +4484,12 @@ html:not(.js) .site-footer__cookies {
 /* Карточка объекта, к которому подлетела камера */
 .hero-card {
 	position: absolute;
-	inset: calc(var(--header-h) + var(--mark) - 2.5rem) var(--gutter) auto;
+	inset: calc(var(--header-h) + var(--mark) - 4.25rem) var(--gutter) auto;
 	z-index: 1;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
+	justify-content: space-between;
 	gap: var(--space-xs) var(--space-m);
 	padding: var(--space-s);
 	border: 1px solid var(--color-line-dark-2);
@@ -4499,6 +4500,11 @@ html:not(.js) .site-footer__cookies {
 
 .hero-card[hidden] {
 	display: none;
+}
+
+/* На телефоне название — своей строкой, ссылка и кнопка — под ним */
+.hero-card > :first-child {
+	flex: 1 0 100%;
 }
 
 .hero-card__note {
@@ -4628,6 +4634,10 @@ html:not(.js) .site-footer__cookies {
 
 	.hero-card {
 		inset: auto calc(var(--gutter) + 3rem) var(--space-l) auto;
+	}
+
+	.hero-card > :first-child {
+		flex: 0 1 auto;
 	}
 }
 

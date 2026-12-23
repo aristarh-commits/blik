@@ -21,11 +21,22 @@ function blikplus_landscape_url( string $file ): string {
  * @param string $view Вид: all, wind, solar, lines, yard, transformers.
  */
 function blikplus_landscape_attributes( string $view = 'all' ): string {
+	// Чёткие картинки крупных планов: на первом экране — для всех меток, на странице — своя.
+	$near = array();
+	foreach ( 'all' === $view ? array( 'wind', 'solar', 'lines', 'yard' ) : array( $view ) as $name ) {
+		if ( is_readable( BLIKPLUS_DIR . '/assets/landscape/near-' . $name . '.webp' ) ) {
+			$near[ $name ] = array(
+				blikplus_landscape_url( 'near-' . $name . '.webp' ),
+				blikplus_landscape_url( 'near-' . $name . '-small.webp' ),
+			);
+		}
+	}
 	return sprintf(
-		'data-landscape="%s" data-world="%s" data-world-small="%s" data-view="%s"',
+		'data-landscape="%s" data-world="%s" data-world-small="%s" data-near="%s" data-view="%s"',
 		esc_url( blikplus_landscape_url( 'blik-landscape.js' ) ),
 		esc_url( blikplus_landscape_url( 'world.webp' ) ),
 		esc_url( blikplus_landscape_url( 'world-small.webp' ) ),
+		esc_attr( (string) wp_json_encode( $near, JSON_UNESCAPED_SLASHES ) ),
 		esc_attr( $view )
 	);
 }

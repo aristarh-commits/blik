@@ -413,11 +413,19 @@ void main() {
 	// вырезаны неподвижные кадры assets/landscape/view-*.webp.
 	const VIEWS = {
 		all: [320, 305, 1],
-		wind: [298, 132, 2.7],
-		solar: [268, 360, 3.7],
-		lines: [415, 392, 3],
-		yard: [300, 492, 3.4],
-		transformers: [446, 289, 5.6],
+		wind: [316, 118, 4.2],
+		solar: [284, 362, 4.6],
+		lines: [424, 391, 4.1],
+		yard: [304, 494, 4.9],
+		transformers: [431, 283, 6.3],
+	};
+	// Чёткие картинки для крупных планов (near-*.webp): какой участок знака на них снят.
+	const NEAR = {
+		wind: [231, 40, 380, 200],
+		solar: [199, 318, 348, 425],
+		lines: [339, 300, 490, 462],
+		yard: [224, 430, 362, 558],
+		transformers: [379, 246, 483, 320],
 	};
 	const connection = navigator.connection;
 	const lean =
@@ -449,10 +457,14 @@ void main() {
 			if (slot) {
 				scene.slotBox = slot;
 			}
+			scene.details = Object.fromEntries(
+				Object.entries(JSON.parse(host.dataset.near || '{}')).map(([view, [src, small]]) => [view, { src, small, box: NEAR[view] }])
+			);
 		};
 		scene.addEventListener('live', () => {
 			host.classList.add('is-live');
 			slot?.classList.add('is-live');
+			scene.prepare(host.dataset.view);
 		});
 		scene.addEventListener('fail', () => {
 			host.classList.remove('is-live');
@@ -560,10 +572,13 @@ void main() {
 				card.hidden = card.dataset.heroCard !== view;
 			});
 			if (live()) {
-				scene.fly(VIEWS[view], view === 'all' ? 1500 : 1900);
+				scene.prepare(view);
+				scene.fly(VIEWS[view], view === 'all' ? 1700 : 2300);
 			}
 		};
 		hero.querySelectorAll('[data-hero-view]').forEach((pin) => {
+			// Чёткая картинка начинает грузиться, как только посетитель нацелился на метку.
+			['pointerenter', 'focus'].forEach((name) => pin.addEventListener(name, () => live() && scene.prepare(pin.dataset.heroView)));
 			pin.addEventListener('click', () => {
 				look(pin.dataset.heroView);
 				hero.querySelector(`[data-hero-card="${pin.dataset.heroView}"] [data-hero-back]`)?.focus({ preventScroll: true });
