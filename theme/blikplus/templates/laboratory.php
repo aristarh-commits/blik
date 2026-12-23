@@ -29,8 +29,8 @@ while ( have_posts() ) :
 			'crumbs' => blikplus_breadcrumbs(),
 			'title'  => get_the_title(),
 			'lead'   => has_excerpt() ? get_the_excerpt() : '',
-			'art'    => 'art-testing',
 			'button' => true,
+			'holo'   => blikplus_holo( 'laboratory', 'page-head__view' ),
 		)
 	);
 

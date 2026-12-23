@@ -14,7 +14,9 @@
  *     @type string[] $tags    Метки под лидом: отрасль, класс напряжения. Необязательно.
  *     @type bool     $button  Кнопка «Запросить расчёт» под лидом.
  *     @type string   $view    Крупный план живого знака справа (blikplus_landscape_view()) вместо line-art. Необязательно.
- *     @type string   $scene   Файл рисунка-сцены из assets/img (например, broken-line.svg) вместо line-art. Необязательно.
+ *     @type string   $holo    Чертёж под напряжением справа: готовая разметка из blikplus_holo(). Необязательно.
+ *     @type int      $photo   Фото справа, которое освещают молнии (ID вложения). Необязательно.
+ *     @type string   $after   Готовая разметка под лидом (фильтр проектов). Необязательно.
  * }
  */
 
@@ -32,23 +34,29 @@ $args = wp_parse_args(
 		'date'    => '',
 		'tags'    => array(),
 		'button'  => false,
-		'scene'   => '',
 		'view'    => '',
+		'holo'    => '',
+		'photo'   => 0,
+		'after'   => '',
 	)
 );
 
-$tag   = in_array( $args['tag'], array( 'h1', 'h2', 'p' ), true ) ? $args['tag'] : 'h1';
-$scene = $args['scene'] ? BLIKPLUS_DIR . '/assets/img/' . basename( (string) $args['scene'] ) : '';
-$scene = $scene && is_readable( $scene ) && str_ends_with( $scene, '.svg' ) ? $scene : '';
+$tag = in_array( $args['tag'], array( 'h1', 'h2', 'p' ), true ) ? $args['tag'] : 'h1';
 
-// Крупный план живого знака справа; тогда рисунок-line-art не нужен.
+// Справа — крупный план живого знака или чертёж; тогда рисунок-line-art не нужен.
 $view = $args['view'] ? blikplus_landscape_view( (string) $args['view'], 'page-head__view' ) : '';
+$view = $view ? $view : (string) $args['holo'];
+if ( ! $view && $args['photo'] ) {
+	$image = wp_get_attachment_image( (int) $args['photo'], 'large', false, array( 'alt' => '', 'loading' => 'eager', 'sizes' => '(min-width: 1024px) 58vw, 100vw' ) );
+	$view  = $image ? '<div class="page-head__view page-head__photo" aria-hidden="true">' . $image . '</div>' : '';
+}
+$kind = $view ? ' page-head--view' . ( $args['holo'] ? ' page-head--holo' : '' ) : '';
 if ( $view ) {
 	$args['art'] = '';
 }
 ?>
-<div class="page-head theme-dark blueprint<?php echo $view ? ' page-head--view' : ''; ?>" data-storm="0.8">
-<?php echo $view; // phpcs:ignore WordPress.Security.EscapeOutput -- разметка собрана в blikplus_landscape_view(). ?>
+<div class="page-head theme-dark blueprint<?php echo esc_attr( $kind ); ?>" data-storm="0.8">
+<?php echo $view; // phpcs:ignore WordPress.Security.EscapeOutput -- разметка собрана в blikplus_landscape_view() или blikplus_holo(). ?>
 <div class="container">
 	<?php if ( $args['crumbs'] ) : ?>
 		<nav class="breadcrumbs" aria-label="<?php esc_attr_e( 'Хлебные крошки', 'blikplus' ); ?>">
@@ -66,7 +74,7 @@ if ( $view ) {
 		</nav>
 	<?php endif; ?>
 
-	<div class="page-head__body<?php echo $scene ? ' page-head__body--scene' : ( $args['art'] ? ' page-head__body--art' : '' ); ?>">
+	<div class="page-head__body<?php echo $args['art'] ? ' page-head__body--art' : ''; ?>">
 		<div class="page-head__main">
 			<?php if ( $args['eyebrow'] ) : ?>
 				<p class="eyebrow page-head__eyebrow">
@@ -96,15 +104,14 @@ if ( $view ) {
 					</a>
 				</div>
 			<?php endif; ?>
+			<?php echo $args['after']; // phpcs:ignore WordPress.Security.EscapeOutput -- готовая разметка шаблона. ?>
 		</div>
 		<?php
-		if ( $scene ) {
-			// Свой SVG из темы: без скриптов, только линии.
-			echo file_get_contents( $scene ); // phpcs:ignore WordPress.Security.EscapeOutput, WordPress.WP.AlternativeFunctions
-		} elseif ( $args['art'] ) {
+		if ( $args['art'] ) {
 			echo blikplus_icon( $args['art'], 'page-head__art' ); // phpcs:ignore WordPress.Security.EscapeOutput -- статичный SVG.
 		}
 		?>
 	</div>
 </div>
+<?php echo $args['holo'] ? blikplus_holo_pause() : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- готовая разметка. ?>
 </div>

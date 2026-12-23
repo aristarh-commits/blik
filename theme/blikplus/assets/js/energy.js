@@ -638,16 +638,23 @@ void main() {
 		// Внутри сайта живая сцена — только на больших экранах: на телефоне кадр и молнии.
 		const scene = land && wide.matches ? loadLandscape(land) : null;
 		const marks = [...host.querySelectorAll('[data-strike]')];
-		const art = host.querySelector('.page-head__art, .page-head__scene');
+		const art = host.querySelector('.page-head__art');
 		let turn = 0;
-		new Storm(host, {
+		host.storm = new Storm(host, {
 			soft: true,
 			mass: Number(host.dataset.storm) || 0.8,
 			first: random(0.9, 1.6),
 			every: [6, 11],
+			// Фото в шапке «Фотохроники» видно при вспышках.
+			onflash: host.querySelector('.page-head__photo') ? (power) => host.style.setProperty('--flash', power.toFixed(3)) : undefined,
 			aim: () => {
 				turn += 1;
 				const area = host.getBoundingClientRect();
+				// Чертёж под напряжением (holo.js) сам знает, где у него верх.
+				const drawing = turn % 3 && host.querySelector('[data-holo]')?.holo?.aim();
+				if (drawing) {
+					return { x: drawing.x - area.left, y: drawing.y - area.top, hit: drawing.hit };
+				}
 				if (land && turn % 3) {
 					const view = land.dataset.view;
 					const box = land.getBoundingClientRect();
@@ -1001,6 +1008,46 @@ void main() {
 		whileSeen(chain, run, [6, 10], { threshold: 0.3 });
 	});
 
+	// Фотохроника: снимок проявляется из темноты, когда в него бьёт молния.
+	// Вспышки идут по одной, не чаще двух с половиной в секунду.
+	const film = [];
+	let developing = 0;
+	const develop = () => {
+		const photo = film.shift();
+		developing = photo ? window.setTimeout(develop, film.length > 6 ? 90 : 420) : 0;
+		if (!photo) {
+			return;
+		}
+		const box = photo.getBoundingClientRect();
+		// Длинная очередь или снимок уже за экраном: проявляем без молнии.
+		const quiet = film.length > 6 || !visible(box);
+		photo.classList.add(quiet ? 'is-exposed' : 'is-struck');
+		photo.classList.remove('is-dark');
+		if (!quiet) {
+			const to = [box.left + box.width * random(0.25, 0.75), box.top + box.height * random(0.35, 0.75)];
+			jump([clamp(to[0] + random(-140, 140), 0, window.innerWidth), Math.max(0, box.top - 40)], to, TONES.green, { life: 520, width: 1.5, forks: 5, spark: 30 });
+		}
+	};
+	document.querySelectorAll('.album .photo__link').forEach((photo) => {
+		photo.classList.add('is-dark');
+		watch(photo, (seen, observer) => {
+			if (!seen) {
+				return;
+			}
+			observer.disconnect();
+			const show = () => {
+				film.push(photo);
+				developing ||= window.setTimeout(develop, 120);
+			};
+			const image = photo.querySelector('img');
+			if (!image || image.complete) {
+				show();
+			} else {
+				['load', 'error'].forEach((name) => image.addEventListener(name, show, { once: true }));
+			}
+		}, { threshold: 0.35 });
+	});
+
 	// Открыли отрасль — по её верхней границе проходит ток.
 	document.querySelectorAll('.accordion__item').forEach((item) => {
 		let ready = false;
@@ -1042,4 +1089,7 @@ void main() {
 			});
 		});
 	}
+
+	// Для чертежей (holo.js) и страниц, где разряд рисует не этот файл.
+	window.blikEnergy = { TONES, toneOf, lightning, stroke, flare, overlay, jump, surge, charge, burst, watch, whileSeen, visible, random, clamp, mouse, wide };
 })();

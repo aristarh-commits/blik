@@ -1327,73 +1327,111 @@ button {
 	}
 }
 
-/* Сцена вместо line-art: «Обрыв линии» на 404 */
-.page-head__scene {
+/* Чертёж под напряжением (holo.js): линии модели, поверх — дуги и подписи.
+   Неподвижный кадр загружается, только если сцены нет: см. inc/holo.php. */
+.holo {
+	position: absolute;
+	inset: 0;
+}
+
+.holo__still,
+.holo__lines,
+.holo__ink {
+	position: absolute;
+	inset: 0;
+	display: block;
 	width: 100%;
-	max-width: 34rem;
-	height: auto;
-	color: rgb(255 255 255 / 0.5);
-	stroke-width: 1.25;
-	stroke-linecap: round;
-	stroke-linejoin: round;
+	height: 100%;
+	pointer-events: none;
 }
 
-.page-head__scene * {
-	vector-effect: non-scaling-stroke;
+.holo__still {
+	object-fit: contain;
+	object-position: 60% 50%;
+	-webkit-mask-image: linear-gradient(90deg, transparent 8%, #000 26% 78%, transparent 94%);
+	mask-image: linear-gradient(90deg, transparent 8%, #000 26% 78%, transparent 94%);
 }
 
-.page-head__scene .thin {
-	stroke-width: 0.75;
+.page-head__view.holo {
+	position: relative;
+	inset: auto;
+	-webkit-mask-image: none;
+	mask-image: none;
 }
 
-.page-head__scene .dash {
-	stroke-dasharray: 3 6;
+@media (min-width: 1024px) {
+	.page-head__view.holo {
+		position: absolute;
+		inset: 0 0 0 auto;
+		-webkit-mask-image: linear-gradient(90deg, transparent, #000 26%);
+		mask-image: linear-gradient(90deg, transparent, #000 26%);
+	}
+
+	/* Верх шапки закрывает меню */
+	.page-head__view .holo__still {
+		top: 6rem;
+		height: calc(100% - 6rem);
+	}
+
+	.page-head--holo .page-head__main {
+		max-width: min(40rem, 46vw);
+	}
 }
 
-.page-head__scene .hl {
-	stroke: var(--color-energy);
+.hero__pause.holo__pause {
+	display: grid;
 }
 
-.page-head__scene .spark {
-	stroke: var(--color-energy);
-	stroke-width: 1.75;
+.holo__pause[hidden] {
+	display: none;
 }
 
+/* Фото в шапке «Фотохроники»: тёмное, его освещают молнии (--flash ставит energy.js) */
+.page-head__photo {
+	background: var(--color-night);
+}
+
+.page-head__photo img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	filter: grayscale(0.55) brightness(calc(0.5 + var(--flash, 0) * 0.9)) contrast(1.1);
+}
+
+@media (min-width: 1024px) {
+	.page-head__view.page-head__photo {
+		-webkit-mask-image: linear-gradient(90deg, transparent, #000 55%);
+		mask-image: linear-gradient(90deg, transparent, #000 55%);
+	}
+}
+
+/* 404: пока линия оборвана, страница обесточена */
 @media (prefers-reduced-motion: no-preference) {
-	.page-head__scene .spark {
-		animation: spark 2.4s steps(1, end) infinite;
+	.page-head__title {
+		transition: opacity 0.5s var(--ease);
+	}
+
+	.is-cut .page-head__title {
+		opacity: 0.62;
+	}
+
+	.page-head.is-powered .page-head__title {
+		animation: ignite 1s linear;
 	}
 }
 
-@keyframes spark {
-	0%,
-	100% {
-		opacity: 1;
-	}
+.mend__status {
+	color: var(--color-energy);
+	font-weight: 600;
+}
 
-	8% {
-		opacity: 0.15;
-	}
+.btn[data-mend][hidden],
+.mend__status:empty {
+	display: none;
+}
 
-	12% {
-		opacity: 1;
-	}
-
-	46% {
-		opacity: 0.3;
-	}
-
-	50% {
-		opacity: 0;
-	}
-
-	54% {
-		opacity: 1;
-	}
-
-	70% {
-		opacity: 0.6;
-	}
+.is-cut .page-head--holo .holo {
+	cursor: pointer;
 }
 
 .page-head__art {
@@ -2039,6 +2077,96 @@ button {
 
 .section--dark .step__text {
 	color: var(--color-muted-2);
+}
+
+/* «Как мы работаем»: этапы слева, рядом опора, которую строит прокрутка */
+.build__stage {
+	position: sticky;
+	top: var(--admin-bar);
+	z-index: 1;
+	height: 44vh; /* для браузеров без svh */
+	height: 44svh;
+	margin-inline: calc(var(--gutter) * -1);
+	background: linear-gradient(var(--color-night) 96%, transparent);
+}
+
+.build__holo {
+	-webkit-mask-image: linear-gradient(90deg, transparent, #000 12%);
+	mask-image: linear-gradient(90deg, transparent, #000 12%);
+}
+
+.build .section-head {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.build .steps {
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0;
+}
+
+.build .step {
+	padding-bottom: var(--space-l);
+	transition: opacity 0.4s var(--ease);
+}
+
+.build .step__title {
+	font-size: var(--step-2);
+}
+
+.build .step__text {
+	max-width: 32rem;
+	font-size: var(--step-0);
+}
+
+.build .step__num {
+	transition: color 0.4s var(--ease), text-shadow 0.4s var(--ease);
+}
+
+.build .step.is-now .step__num {
+	color: #d8ffc0;
+	text-shadow: 0 0 18px var(--color-energy);
+}
+
+.build .step:is(.is-now, .is-done)::before {
+	background: var(--color-energy);
+}
+
+@media (min-width: 1024px) {
+	.build__grid {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		column-gap: var(--space-l);
+		align-items: start;
+	}
+
+	.build__stage {
+		order: 1;
+		top: calc(var(--header-h) + var(--admin-bar));
+		height: calc(100vh - var(--header-h) - var(--admin-bar));
+		margin-inline: 0 calc(var(--gutter) * -1);
+		background: none;
+	}
+}
+
+/* Каждому этапу — своя прокрутка; после последнего опора ещё стоит под током */
+@media (prefers-reduced-motion: no-preference) {
+	.js .build .step {
+		min-height: 30vh;
+	}
+
+	.js .build .step:last-child {
+		min-height: 46vh;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+	.js .build .step {
+		min-height: 44vh;
+	}
+
+	.js .build .step:last-child {
+		min-height: 78vh;
+	}
 }
 
 /* ---------- 15. Таблица параметров ---------- */
@@ -5336,6 +5464,44 @@ html:not(.js) .site-footer__cookies {
 	height: 1rem;
 }
 
+/* Фильтр «Проектов» стоит в шапке рядом с картой */
+.page-head .filter {
+	margin-top: var(--space-l);
+	scroll-margin-top: calc(var(--header-h) + var(--admin-bar) + var(--space-l));
+}
+
+.page-head .filter__label {
+	color: var(--color-muted-2);
+}
+
+.page-head .chip {
+	border-color: var(--color-line-dark);
+	background: rgb(13 16 15 / 0.72);
+	color: #fff;
+}
+
+.page-head :is(a, button).chip:hover {
+	border-color: var(--color-energy);
+	color: #fff;
+}
+
+.page-head .chip[aria-current="true"] {
+	border-color: var(--color-energy);
+	background: var(--color-energy);
+	color: var(--color-night);
+}
+
+.page-head .chip[aria-current="true"]:hover {
+	background: var(--color-energy-hover);
+	color: var(--color-night);
+}
+
+.projects-list .filter__count:first-child {
+	margin-top: 0;
+	padding-top: 0;
+	border-top: 0;
+}
+
 .filter__count {
 	display: flex;
 	flex-wrap: wrap;
@@ -5420,7 +5586,48 @@ html:not(.js) .site-footer__cookies {
 	color: var(--color-muted);
 }
 
-/* Карточка проекта: без фото — крупный line-art на штриховке */
+/* «Фотохроника»: снимок проявляется из темноты вспышкой (energy.js, раздел 8) */
+.photo__link.is-dark {
+	background: var(--color-night);
+}
+
+.photo__link.is-dark img {
+	filter: brightness(0.07);
+}
+
+.photo__link.is-exposed img {
+	animation: expose 0.9s var(--ease-out);
+}
+
+.photo__link.is-struck img {
+	animation: struck-photo 1.1s linear;
+}
+
+@keyframes expose {
+	from {
+		filter: brightness(0.07);
+	}
+}
+
+@keyframes struck-photo {
+	0% {
+		filter: brightness(0.07);
+	}
+
+	9% {
+		filter: brightness(1.5) contrast(1.15) grayscale(0.8);
+	}
+
+	24% {
+		filter: brightness(0.55) contrast(1.2) grayscale(0.7);
+	}
+
+	100% {
+		filter: brightness(1) contrast(1) grayscale(0);
+	}
+}
+
+/* Страница проекта без фото: живой кадр знака или чертёж объекта на штриховке */
 .project-media__placeholder {
 	aspect-ratio: 16 / 10; /* на телефоне выше: в узкой полосе 21:9 рисунок выходил мелким */
 	max-height: 26rem;
@@ -5448,6 +5655,14 @@ html:not(.js) .site-footer__cookies {
 .project-media__placeholder blik-landscape {
 	left: auto;
 	width: 72%;
+}
+
+.project-media {
+	position: relative;
+}
+
+.project-media__placeholder .holo__still {
+	object-position: 50% 50%;
 }
 
 .project-media__placeholder .placeholder__mark {
@@ -5963,6 +6178,33 @@ html:not(.js) .site-footer__cookies {
 
 .contacts__big:hover {
 	color: var(--color-accent);
+}
+
+.contacts__big {
+	transition: color 0.5s var(--ease), text-shadow 0.5s var(--ease);
+}
+
+/* По проводу пришёл импульс */
+.contacts__big.is-charged {
+	color: var(--color-accent);
+	text-shadow: 0 0 22px var(--color-energy-glow);
+	transition-duration: 0.08s;
+}
+
+/* Провод от опоры в шапке к телефону (holo.js, раздел 5) */
+.site-main:has(> .phone-wire) {
+	position: relative;
+}
+
+.phone-wire {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 1;
+	width: 100%;
+	pointer-events: none;
+	fill: none;
+	stroke-width: 1.5;
 }
 
 .contacts__link {

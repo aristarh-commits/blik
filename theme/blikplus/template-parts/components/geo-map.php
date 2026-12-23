@@ -38,15 +38,8 @@ $xy     = static fn( float $lat, float $lon ): array => array(
 	round( ( $lat_max - $lat ) * $scale, 1 ),
 );
 
-// Волга от Самары до дельты — по городам на берегу.
-$volga = array(
-	array( 53.20, 50.10 ), array( 53.16, 48.47 ), array( 52.49, 48.10 ), array( 52.05, 47.38 ),
-	array( 51.53, 46.03 ), array( 50.08, 45.40 ), array( 49.06, 44.83 ), array( 48.71, 44.51 ),
-	array( 48.47, 44.77 ), array( 48.06, 46.11 ), array( 47.25, 47.07 ), array( 46.35, 48.03 ),
-	array( 45.80, 48.55 ),
-);
 $river = array();
-foreach ( $volga as list( $lat, $lon ) ) {
+foreach ( blikplus_volga() as list( $lat, $lon ) ) {
 	$river[] = implode( ',', $xy( $lat, $lon ) );
 }
 

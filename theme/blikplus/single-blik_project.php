@@ -45,16 +45,18 @@ while ( have_posts() ) :
 			</ul>
 		<?php else : ?>
 			<?php
-			// Без фото — крупный план знака по отрасли, если он есть, иначе line-art.
+			// Без фото — крупный план знака по отрасли, если он есть, иначе чертёж объекта.
 			$blikplus_terms = get_the_terms( $blikplus_project, 'blik_industry' );
 			$blikplus_view  = is_array( $blikplus_terms ) && $blikplus_terms ? blikplus_landscape_view( blikplus_landscape_view_for( $blikplus_terms[0]->slug ) ) : '';
+			$blikplus_holo  = $blikplus_view ? '' : blikplus_holo( blikplus_holo_for_industry( is_array( $blikplus_terms ) && $blikplus_terms ? $blikplus_terms[0]->slug : '' ) );
 			?>
 			<div class="project-media__placeholder placeholder" aria-hidden="true">
-				<?php echo $blikplus_view ? $blikplus_view : blikplus_icon( $blikplus_card['art'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- статичный SVG или готовая разметка. ?>
+				<?php echo $blikplus_view . $blikplus_holo; // phpcs:ignore WordPress.Security.EscapeOutput -- готовая разметка. ?>
 				<?php if ( $blikplus_card['voltage'] ) : ?>
 					<span class="placeholder__mark"><?php echo esc_html( $blikplus_card['voltage'] ); ?></span>
 				<?php endif; ?>
 			</div>
+			<?php echo $blikplus_holo ? blikplus_holo_pause() : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- готовая разметка. ?>
 		<?php endif; ?>
 	</div>
 

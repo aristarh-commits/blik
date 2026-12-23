@@ -1,6 +1,6 @@
 <?php
 /**
- * Страница не найдена: сцена «Обрыв линии» (assets/img/broken-line.svg) и основные
+ * Страница не найдена: чертёж «Обрыв линии», который можно замкнуть, и основные
  * разделы. Сюда попадают и старые адреса сайта на Joomla без переадресации.
  */
 
@@ -16,7 +16,13 @@ get_template_part(
 		'eyebrow' => __( 'Ошибка 404 · обрыв линии', 'blikplus' ),
 		'title'   => __( 'Страница не найдена', 'blikplus' ),
 		'lead'    => __( 'Возможно, её перенесли при обновлении сайта или в адресе опечатка. Вот основные разделы:', 'blikplus' ),
-		'scene'   => 'broken-line.svg',
+		'holo'    => blikplus_holo( 'broken-line', 'page-head__view' ),
+		// Кнопку показывает holo.js: без него замыкать нечего.
+		'after'   => sprintf(
+			'<div class="page-head__actions"><button class="btn btn--primary" type="button" data-mend hidden>%s</button><p class="mend__status" role="status" data-mend-status="%s"></p></div>',
+			esc_html__( 'Замкнуть линию', 'blikplus' ),
+			esc_attr__( 'Линия под напряжением. Выбирайте раздел.', 'blikplus' )
+		),
 	)
 );
 

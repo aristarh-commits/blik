@@ -165,39 +165,79 @@ add_action(
 		$query->set( 'posts_per_page', 24 );
 		$filters = blikplus_project_filters();
 
-		$tax_query = array();
-		foreach ( array( 'industry' => 'blik_industry', 'region' => 'blik_region' ) as $key => $taxonomy ) {
-			if ( isset( $filters[ $key ] ) ) {
-				$tax_query[] = array(
-					'taxonomy' => $taxonomy,
-					'field'    => 'slug',
-					'terms'    => $filters[ $key ],
-				);
-			}
-		}
-		if ( $tax_query ) {
-			$query->set( 'tax_query', $tax_query );
-		}
-
-		$meta_query = array();
-		if ( isset( $filters['voltage'] ) ) {
-			$meta_query[] = array(
-				'key'   => BLIKPLUS_META_PREFIX . 'voltage',
-				'value' => $filters['voltage'],
-			);
-		}
-		if ( isset( $filters['service'] ) ) {
-			$service      = get_page_by_path( $filters['service'], OBJECT, 'blik_service' );
-			$meta_query[] = array(
-				'key'   => BLIKPLUS_META_PREFIX . 'services',
-				'value' => $service ? $service->ID : -1,
-			);
-		}
-		if ( $meta_query ) {
-			$query->set( 'meta_query', $meta_query ); // phpcs:ignore WordPress.DB.SlowDBQuery -- проектов десятки.
+		foreach ( blikplus_project_filter_query( $filters ) as $key => $value ) {
+			$query->set( $key, $value );
 		}
 	}
 );
+
+/**
+ * Условия фильтра проектов для WP_Query: tax_query и meta_query.
+ *
+ * @param array<string, string> $filters Из blikplus_project_filters().
+ * @return array<string, array>
+ */
+function blikplus_project_filter_query( array $filters ): array {
+	$query = array();
+	foreach ( array( 'industry' => 'blik_industry', 'region' => 'blik_region' ) as $key => $taxonomy ) {
+		if ( isset( $filters[ $key ] ) ) {
+			$query['tax_query'][] = array( // phpcs:ignore WordPress.DB.SlowDBQuery -- проектов десятки.
+				'taxonomy' => $taxonomy,
+				'field'    => 'slug',
+				'terms'    => $filters[ $key ],
+			);
+		}
+	}
+	if ( isset( $filters['voltage'] ) ) {
+		$query['meta_query'][] = array( // phpcs:ignore WordPress.DB.SlowDBQuery -- проектов десятки.
+			'key'   => BLIKPLUS_META_PREFIX . 'voltage',
+			'value' => $filters['voltage'],
+		);
+	}
+	if ( isset( $filters['service'] ) ) {
+		$service               = get_page_by_path( $filters['service'], OBJECT, 'blik_service' );
+		$query['meta_query'][] = array( // phpcs:ignore WordPress.DB.SlowDBQuery -- проектов десятки.
+			'key'   => BLIKPLUS_META_PREFIX . 'services',
+			'value' => $service ? $service->ID : -1,
+		);
+	}
+	return $query;
+}
+
+/**
+ * Регионы, где есть проекты под такой фильтр: их зажигает карта в шапке «Проектов».
+ *
+ * @param array<string, string> $filters Из blikplus_project_filters().
+ * @return string[] Названия регионов.
+ */
+function blikplus_filtered_regions( array $filters ): array {
+	$ids = get_posts(
+		array(
+			'post_type'      => 'blik_project',
+			'post_status'    => 'publish',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+		) + blikplus_project_filter_query( $filters )
+	);
+	if ( ! $ids ) {
+		return array();
+	}
+	$names = wp_get_object_terms( $ids, 'blik_region', array( 'fields' => 'names' ) );
+	return is_array( $names ) ? array_values( array_unique( $names ) ) : array();
+}
+
+/**
+ * Регионы одного условия фильтра (вместе с уже выбранными) — ключами для карты.
+ */
+function blikplus_filter_region_keys( string $key, string $value = '' ): string {
+	$filters = blikplus_project_filters();
+	unset( $filters[ $key ] );
+	if ( '' !== $value ) {
+		$filters[ $key ] = $value;
+	}
+	return implode( ' ', array_map( 'blikplus_geo_key', blikplus_filtered_regions( $filters ) ) );
+}
 
 /**
  * Ссылка на список проектов с изменённым фильтром. Пустое значение снимает фильтр.
@@ -528,6 +568,20 @@ function blikplus_geography(): array {
 		);
 	}
 	return $regions;
+}
+
+/**
+ * Волга от Самары до дельты — по городам на берегу: [ широта, долгота ].
+ *
+ * @return array<int, array{0: float, 1: float}>
+ */
+function blikplus_volga(): array {
+	return array(
+		array( 53.20, 50.10 ), array( 53.16, 48.47 ), array( 52.49, 48.10 ), array( 52.05, 47.38 ),
+		array( 51.53, 46.03 ), array( 50.08, 45.40 ), array( 49.06, 44.83 ), array( 48.71, 44.51 ),
+		array( 48.47, 44.77 ), array( 48.06, 46.11 ), array( 47.25, 47.07 ), array( 46.35, 48.03 ),
+		array( 45.80, 48.55 ),
+	);
 }
 
 /**

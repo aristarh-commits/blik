@@ -27,13 +27,19 @@ while ( have_posts() ) :
 			'title'  => get_the_title(),
 			'lead'   => has_excerpt() ? get_the_excerpt() : '',
 			'button' => true,
+			'holo'   => blikplus_holo( 'process', 'page-head__view' ),
 		)
 	);
 
 	if ( $blikplus_steps ) :
 		?>
-		<section class="section section--line" aria-labelledby="process-steps-title">
-			<div class="container">
+		<?php // Рядом с этапами — опора: её строит прокрутка (holo.js, режим build). ?>
+		<section class="section section--dark build" aria-labelledby="process-steps-title" data-build>
+			<div class="container build__grid">
+				<div class="build__stage">
+					<?php echo blikplus_holo( 'build', 'build__holo' ) . blikplus_holo_pause(); // phpcs:ignore WordPress.Security.EscapeOutput -- готовая разметка. ?>
+				</div>
+				<div class="build__main">
 				<?php
 				get_template_part(
 					'template-parts/components/section-head',
@@ -49,6 +55,7 @@ while ( have_posts() ) :
 					<div class="prose process-intro"><?php the_content(); ?></div>
 				<?php endif; ?>
 				<?php get_template_part( 'template-parts/components/steps', null, array( 'items' => $blikplus_steps ) ); ?>
+				</div>
 			</div>
 		</section>
 	<?php elseif ( get_the_content() ) : ?>
@@ -58,7 +65,7 @@ while ( have_posts() ) :
 	<?php endif; ?>
 
 	<?php if ( $blikplus_features ) : ?>
-		<section class="section section--dark" aria-labelledby="process-features-title">
+		<section class="section" aria-labelledby="process-features-title">
 			<div class="container">
 				<?php
 				get_template_part(
@@ -85,7 +92,7 @@ endwhile;
 $blikplus_stats = array_filter( (array) blikplus_company( 'stats' ), static fn( $row ): bool => '' !== ( $row['value'] ?? '' ) );
 if ( $blikplus_stats ) :
 	?>
-	<section class="section" aria-labelledby="process-stats-title">
+	<section class="section section--surface" aria-labelledby="process-stats-title">
 		<div class="container">
 			<?php
 			get_template_part(

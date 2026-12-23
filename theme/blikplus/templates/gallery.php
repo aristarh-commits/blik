@@ -10,6 +10,27 @@ defined( 'ABSPATH' ) || exit;
 
 get_header();
 
+// Альбомы проектов нужны до шапки: в ней первое фото освещают молнии.
+$blikplus_projects_albums = array();
+$blikplus_projects = get_posts(
+	array(
+		'post_type'      => 'blik_project',
+		'post_status'    => 'publish',
+		'posts_per_page' => -1,
+		'no_found_rows'  => true,
+	)
+);
+foreach ( $blikplus_projects as $blikplus_project ) {
+	$blikplus_photos = blikplus_project_photos( $blikplus_project );
+	if ( $blikplus_photos ) {
+		$blikplus_projects_albums[] = array(
+			'title'  => get_the_title( $blikplus_project ),
+			'url'    => (string) get_permalink( $blikplus_project ),
+			'photos' => $blikplus_photos,
+		);
+	}
+}
+
 $blikplus_albums = array();
 
 while ( have_posts() ) :
@@ -22,6 +43,7 @@ while ( have_posts() ) :
 			'crumbs' => blikplus_breadcrumbs(),
 			'title'  => get_the_title(),
 			'lead'   => has_excerpt() ? get_the_excerpt() : '',
+			'photo'  => (int) ( $blikplus_projects_albums[0]['photos'][0] ?? 0 ),
 		)
 	);
 
@@ -41,24 +63,7 @@ while ( have_posts() ) :
 	}
 endwhile;
 
-$blikplus_projects = get_posts(
-	array(
-		'post_type'      => 'blik_project',
-		'post_status'    => 'publish',
-		'posts_per_page' => -1,
-		'no_found_rows'  => true,
-	)
-);
-foreach ( $blikplus_projects as $blikplus_project ) {
-	$blikplus_photos = blikplus_project_photos( $blikplus_project );
-	if ( $blikplus_photos ) {
-		$blikplus_albums[] = array(
-			'title'  => get_the_title( $blikplus_project ),
-			'url'    => (string) get_permalink( $blikplus_project ),
-			'photos' => $blikplus_photos,
-		);
-	}
-}
+$blikplus_albums = array_merge( $blikplus_albums, $blikplus_projects_albums );
 ?>
 
 <?php if ( $blikplus_albums ) : ?>

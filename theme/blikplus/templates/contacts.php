@@ -29,6 +29,7 @@ while ( have_posts() ) :
 			'crumbs' => blikplus_breadcrumbs(),
 			'title'  => get_the_title(),
 			'lead'   => has_excerpt() ? get_the_excerpt() : '',
+			'holo'   => blikplus_holo( 'contacts', 'page-head__view' ),
 		)
 	);
 

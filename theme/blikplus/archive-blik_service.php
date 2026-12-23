@@ -16,6 +16,7 @@ get_template_part(
 		'title'  => post_type_archive_title( '', false ),
 		'lead'   => blikplus_archive_lead( 'blik_service' ),
 		'button' => true,
+		'holo'   => blikplus_holo( 'works', 'page-head__view', array( 'models' => blikplus_holo_works( $GLOBALS['wp_query']->posts ) ) ),
 	)
 );
 ?>

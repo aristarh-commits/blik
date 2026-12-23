@@ -33,6 +33,7 @@ while ( have_posts() ) :
 			'tags'   => $blikplus_voltage ? array( $blikplus_voltage ) : array(),
 			'button' => true,
 			'view'   => blikplus_landscape_view_for( $blikplus_service->post_name ),
+			'holo'   => blikplus_holo( blikplus_holo_for( $blikplus_service ), 'page-head__view' ),
 		)
 	);
 	?>
