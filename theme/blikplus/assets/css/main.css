@@ -5438,9 +5438,10 @@ html:not(.js) .site-footer__cookies {
 	height: 55%;
 }
 
+/* Кадр занимает правые 72 % блока — с его края и начинается затухание */
 .project-media__placeholder .landscape {
-	-webkit-mask-image: linear-gradient(90deg, transparent, #000 45%);
-	mask-image: linear-gradient(90deg, transparent, #000 45%);
+	-webkit-mask-image: linear-gradient(90deg, transparent 28%, #000 62%);
+	mask-image: linear-gradient(90deg, transparent 28%, #000 62%);
 }
 
 .project-media__placeholder .landscape__still,
