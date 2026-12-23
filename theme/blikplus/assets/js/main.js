@@ -21,6 +21,7 @@
  * 10. Знак на первом экране: живой ландшафт, наклон и отсвет за курсором.
  * 11. «География»: регион в списке подсвечивает свою точку на схеме.
  * 12. Цифры: число набирается от нуля при появлении.
+ * 13. Знак в подвале: сцену со светом (footer-mark.js) грузим, когда подвал близко.
  */
 (() => {
 	'use strict';
@@ -986,5 +987,31 @@
 				watch.observe(element);
 			}
 		});
+	}
+
+	/* ---------- 13. Знак в подвале ---------- */
+	// Скрипт сцены подключаем заранее, за полтора экрана до знака. Пока он
+	// грузится, SVG скрыт — иначе он мелькнёт перед включением; если сцена
+	// не запустилась (нет WebGL 2, сбой загрузки), SVG возвращается.
+	const footerMark = document.querySelector('[data-footer-mark]');
+	if (footerMark && 'IntersectionObserver' in window && 'WebGL2RenderingContext' in window) {
+		const near = new IntersectionObserver(
+			(entries) => {
+				// Записей может прийти несколько сразу: «далеко», а следом «близко».
+				if (!entries.some((entry) => entry.isIntersecting)) {
+					return;
+				}
+				near.disconnect();
+				footerMark.classList.add('is-loading');
+				const script = document.createElement('script');
+				script.src = footerMark.dataset.footerMark;
+				['load', 'error'].forEach((type) => {
+					script.addEventListener(type, () => footerMark.classList.remove('is-loading'));
+				});
+				document.head.append(script);
+			},
+			{ rootMargin: '150% 0px' }
+		);
+		near.observe(footerMark);
 	}
 })();

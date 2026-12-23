@@ -14,8 +14,9 @@
  * надписью, sign — только знак, word — только надпись.
  * На первом экране вместо знака сразу идёт живой «Энергетический ландшафт»,
  * под ним — надпись (word), см. template-parts/home/hero.php.
- * Анимация «знак собирается светом» (класс logo--intro, подвал) и «ток по лентам»
- * при наведении (logo--run, шапка) — только CSS, см. main.css, раздел «Логотип».
+ * «Ток по лентам» при наведении (logo--run, шапка) — только CSS, см. main.css,
+ * раздел «Логотип». В подвале поверх логотипа живёт сцена assets/js/footer-mark.js:
+ * контуры и средние линии лент она берёт отсюда, из <use> и спрайта.
  * Без анимации и при «уменьшить движение» логотип просто стоит.
  */
 
@@ -63,7 +64,6 @@ function blikplus_logo_sprite(): void {
 		<path id="blik-d" d="<?php echo esc_attr( BLIKPLUS_LOGO_DARK ); ?>"/>
 		<path id="blik-gl" pathLength="1" d="<?php echo esc_attr( BLIKPLUS_LOGO_GREEN_LINE ); ?>"/>
 		<path id="blik-dl" pathLength="1" d="<?php echo esc_attr( BLIKPLUS_LOGO_DARK_LINE ); ?>"/>
-		<path id="blik-star" d="M0-16C.8-7.2 7.2-.8 16 0 7.2.8.8 7.2 0 16-.8 7.2-7.2.8-16 0-7.2-.8-.8-7.2 0-16Z"/>
 		<?php echo $letters; // phpcs:ignore WordPress.Security.EscapeOutput -- контуры из констант темы. ?>
 		<linearGradient id="blik-grad-g" x1="430" y1="95" x2="200" y2="400" gradientUnits="userSpaceOnUse">
 			<stop offset="0" stop-color="#5fb23a"/><stop offset=".35" stop-color="#78c24c"/><stop offset=".62" stop-color="#4f9c2b"/><stop offset=".78" stop-color="#7cc84d"/><stop offset="1" stop-color="#5aa934"/>
@@ -99,7 +99,6 @@ add_action( 'wp_body_open', 'blikplus_logo_sprite', 1 );
  * @param array  $args {
  *     @type string $class Дополнительные классы <svg>.
  *     @type string $label Подпись для экранного диктора; пусто — логотип декоративный.
- *     @type bool   $intro Анимация «знак собирается светом» (подвал).
  *     @type bool   $run   Ток пробегает по лентам при наведении на ссылку с логотипом (шапка).
  * }
  */
@@ -107,18 +106,16 @@ function blikplus_logo( string $variant = 'row', array $args = array() ): string
 	static $count = 0;
 	++$count;
 
-	$args  = wp_parse_args(
+	$args = wp_parse_args(
 		$args,
 		array(
 			'class' => '',
 			'label' => '',
-			'intro' => false,
 			'run'   => false,
 		)
 	);
-	$intro = (bool) $args['intro'];
-	$run   = (bool) $args['run'];
-	$id    = 'blik-logo-' . $count;
+	$run  = (bool) $args['run'];
+	$id   = 'blik-logo-' . $count;
 
 	// viewBox, положение знака (null — без знака), положение надписи (пусто — без надписи).
 	$layouts = array(
@@ -130,7 +127,7 @@ function blikplus_logo( string $variant = 'row', array $args = array() ): string
 	list( $view_box, $sign_transform, $word_transform ) = $layouts[ $variant ] ?? $layouts['row'];
 	$has_sign = null !== $sign_transform;
 
-	$classes = trim( 'logo logo--' . $variant . ( $intro ? ' logo--intro' : '' ) . ( $run ? ' logo--run' : '' ) . ' ' . $args['class'] );
+	$classes = trim( 'logo logo--' . $variant . ( $run ? ' logo--run' : '' ) . ' ' . $args['class'] );
 	$a11y    = $args['label']
 		? 'role="img" aria-label="' . esc_attr( $args['label'] ) . '"'
 		: 'aria-hidden="true"';
@@ -138,23 +135,12 @@ function blikplus_logo( string $variant = 'row', array $args = array() ): string
 	$svg = '<svg class="' . esc_attr( $classes ) . '" viewBox="' . $view_box . '" ' . $a11y . ' focusable="false">';
 
 	if ( $has_sign ) {
-		$svg .= '<defs><clipPath id="' . $id . '-c"><use href="#blik-g"/><use href="#blik-d"/></clipPath>';
-		if ( $intro ) {
-			$svg .= '<mask id="' . $id . '-mg"><use class="logo__reveal" href="#blik-gl"/></mask>';
-			$svg .= '<mask id="' . $id . '-md"><use class="logo__reveal logo__reveal--d" href="#blik-dl"/></mask>';
-		}
-		$svg .= '</defs>';
+		$svg .= '<defs><clipPath id="' . $id . '-c"><use href="#blik-g"/><use href="#blik-d"/></clipPath></defs>';
 
 		// Знак: тёмная лента под зелёной, как в оригинале.
 		$svg .= '<g class="logo__sign"' . ( $sign_transform ? ' transform="' . $sign_transform . '"' : '' ) . '>';
-		$svg .= $intro
-			? '<g mask="url(#' . $id . '-md)"><use class="logo__d" href="#blik-d"/></g><g mask="url(#' . $id . '-mg)"><use class="logo__g" href="#blik-g"/></g>'
-			: '<use class="logo__d" href="#blik-d"/><use class="logo__g" href="#blik-g"/>';
+		$svg .= '<use class="logo__d" href="#blik-d"/><use class="logo__g" href="#blik-g"/>';
 		$svg .= '<g clip-path="url(#' . $id . '-c)"><rect class="logo__glint" x="-200" y="80" width="420" height="480" fill="url(#blik-glint)"/><circle class="logo__spec" r="170" fill="url(#blik-spec)"/></g>';
-		if ( $intro ) {
-			$svg .= '<use class="logo__thread" href="#blik-gl"/><use class="logo__thread logo__thread--d" href="#blik-dl"/>';
-			$svg .= '<use class="logo__spark" href="#blik-star" x="384" y="362"/><use class="logo__spark logo__spark--d" href="#blik-star" x="256" y="273"/>';
-		}
 		if ( $run ) {
 			$svg .= '<use class="logo__run" href="#blik-gl"/><use class="logo__run logo__run--d" href="#blik-dl"/>';
 		}
@@ -163,13 +149,11 @@ function blikplus_logo( string $variant = 'row', array $args = array() ): string
 
 	if ( $word_transform ) {
 		$svg .= '<g class="logo__word" transform="' . $word_transform . '">';
-		$index = 0;
 		foreach ( BLIKPLUS_LOGO_ADVANCE as $key => $x ) {
 			$class = 'plus' === $key ? 'logo__letter logo__plus' : 'logo__letter';
 			// Сдвиг — на обёртке, а не атрибутом x у <use>: иначе Firefox крутит
 			// и масштабирует букву (transform-box: fill-box) не вокруг её центра.
-			$svg .= '<g transform="translate(' . $x . ' 0)"><use class="' . $class . '" href="#blik-' . $key . '" style="--i:' . $index . '"/></g>';
-			++$index;
+			$svg .= '<g transform="translate(' . $x . ' 0)"><use class="' . $class . '" href="#blik-' . $key . '"/></g>';
 		}
 		$svg .= '</g>';
 	}

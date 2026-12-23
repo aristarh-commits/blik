@@ -149,8 +149,9 @@ $year    = (int) wp_date( 'Y' );
 			</ul>
 		</div>
 
-		<div class="site-footer__mark" data-reveal>
-			<?php echo blikplus_logo( 'row', array( 'intro' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- разметка собрана в blikplus_logo(). ?>
+		<?php // SVG — запасной вид и источник контуров; живую сцену рисует assets/js/footer-mark.js. ?>
+		<div class="site-footer__mark" data-footer-mark="<?php echo esc_url( add_query_arg( 'ver', blikplus_asset_version( 'assets/js/footer-mark.js' ), BLIKPLUS_URI . '/assets/js/footer-mark.js' ) ); ?>">
+			<?php echo blikplus_logo( 'row' ); // phpcs:ignore WordPress.Security.EscapeOutput -- разметка собрана в blikplus_logo(). ?>
 		</div>
 	</div>
 </footer>
