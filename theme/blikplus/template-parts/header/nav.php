@@ -44,7 +44,7 @@ $menu = blikplus_menu_tree( 'primary' );
 						<div class="mega__intro">
 							<p class="mega__title"><?php echo blikplus_caps( (string) $item['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?></p>
 							<?php if ( $item['description'] ) : ?>
-								<p class="mega__desc"><?php echo esc_html( $item['description'] ); ?></p>
+								<p class="mega__desc"><?php echo blikplus_text( $item['description'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?></p>
 							<?php endif; ?>
 							<a class="link-arrow mega__all" href="<?php echo esc_url( $item['url'] ); ?>">
 								<?php esc_html_e( 'Весь раздел', 'blikplus' ); ?>
@@ -58,7 +58,7 @@ $menu = blikplus_menu_tree( 'primary' );
 									<a class="mega__card" href="<?php echo esc_url( $child['url'] ); ?>"<?php echo 'current' === blikplus_menu_state( $child ) ? ' aria-current="page"' : ''; ?>>
 										<span class="mega__num" aria-hidden="true"><?php echo esc_html( sprintf( '%02d', $child_index + 1 ) ); ?></span>
 										<?php echo blikplus_icon( 'spark', 'mega__spark' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-										<span class="mega__name"><?php echo esc_html( $child['title'] ); ?></span>
+										<span class="mega__name"><?php echo blikplus_caps( $child['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?></span>
 									</a>
 								</li>
 							<?php endforeach; ?>

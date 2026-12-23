@@ -12,7 +12,6 @@ defined( 'ABSPATH' ) || exit;
 
 get_header();
 
-$blikplus_num     = 0;
 $blikplus_testing = get_page_by_path( 'testing', OBJECT, 'blik_service' );
 
 while ( have_posts() ) :
@@ -47,14 +46,13 @@ while ( have_posts() ) :
 	if ( get_the_content() || $blikplus_docs ) :
 		?>
 		<section class="section section--surface" aria-labelledby="lab-docs-title">
-			<div class="container split">
+			<div class="container split<?php echo $blikplus_docs ? '' : ' split--titled'; ?>">
 				<div class="split__main">
 					<?php
 					get_template_part(
 						'template-parts/components/section-head',
 						null,
 						array(
-							'num'   => sprintf( '%02d', ++$blikplus_num ),
 							'title' => __( 'О лаборатории', 'blikplus' ),
 							'id'    => 'lab-docs-title',
 						)
@@ -94,7 +92,6 @@ while ( have_posts() ) :
 					'template-parts/components/section-head',
 					null,
 					array(
-						'num'   => sprintf( '%02d', ++$blikplus_num ),
 						'title' => __( 'Виды испытаний', 'blikplus' ),
 						'id'    => 'lab-directions-title',
 					)
@@ -119,7 +116,6 @@ if ( $blikplus_devices ) :
 				'template-parts/components/section-head',
 				null,
 				array(
-					'num'   => sprintf( '%02d', ++$blikplus_num ),
 					'title' => __( 'Приборы', 'blikplus' ),
 					'id'    => 'lab-devices-title',
 					'lead'  => __( 'Основное измерительное и испытательное оборудование.', 'blikplus' ),

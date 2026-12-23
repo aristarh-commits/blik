@@ -21,7 +21,7 @@ $company = blikplus_company();
 					<li style="--i: <?php echo (int) $index; ?>">
 						<a class="site-menu__link" href="<?php echo esc_url( $item['url'] ); ?>"<?php echo 'current' === blikplus_menu_state( $item ) ? ' aria-current="page"' : ''; ?>>
 							<span class="site-menu__num" aria-hidden="true"><?php echo esc_html( sprintf( '%02d', $index + 1 ) ); ?></span>
-							<span class="site-menu__text"><?php echo esc_html( $item['title'] ); ?></span>
+							<span class="site-menu__text"><?php echo blikplus_text( $item['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?></span>
 						</a>
 					</li>
 				<?php endforeach; ?>
@@ -33,12 +33,12 @@ $company = blikplus_company();
 						<?php continue; ?>
 					<?php endif; ?>
 					<div class="site-menu__group">
-						<p class="eyebrow site-menu__label"><?php echo esc_html( $item['title'] ); ?></p>
+						<p class="eyebrow site-menu__label"><?php echo blikplus_text( $item['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?></p>
 						<ul class="site-menu__sub">
 							<?php foreach ( $item['children'] as $child ) : ?>
 								<li>
 									<a href="<?php echo esc_url( $child['url'] ); ?>"<?php echo 'current' === blikplus_menu_state( $child ) ? ' aria-current="page"' : ''; ?>>
-										<?php echo esc_html( $child['title'] ); ?>
+										<?php echo blikplus_text( $child['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?>
 									</a>
 								</li>
 							<?php endforeach; ?>
@@ -68,7 +68,7 @@ $company = blikplus_company();
 			<p class="site-menu__note">
 				<?php
 				/* translators: %d: год основания компании */
-				printf( esc_html__( 'Подстанции и линии электропередачи до 220 кВ — с %d года.', 'blikplus' ), (int) $company['founded'] );
+				echo blikplus_text( sprintf( __( 'Подстанции и линии электропередачи до 220 кВ — с %d года.', 'blikplus' ), (int) $company['founded'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text().
 				?>
 			</p>
 		</div>

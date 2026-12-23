@@ -43,10 +43,10 @@ if ( ! $services ) {
 					<li class="cycle__row" data-zone="<?php echo esc_attr( $service->post_name ); ?>">
 						<span class="cycle__num" aria-hidden="true"><?php echo esc_html( sprintf( '%02d', $index + 1 ) ); ?></span>
 						<div class="cycle__body">
-							<h3 class="cycle__title">
+							<h3 class="cycle__title"<?php echo blikplus_fit( get_the_title( $service ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- число собрано в blikplus_fit(). ?>>
 								<a class="cycle__link" href="<?php echo esc_url( (string) get_permalink( $service ) ); ?>"><?php echo blikplus_caps( get_the_title( $service ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?></a>
 							</h3>
-							<p class="cycle__text"><?php echo esc_html( get_the_excerpt( $service ) ); ?></p>
+							<p class="cycle__text"><?php echo blikplus_text( get_the_excerpt( $service ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?></p>
 						</div>
 						<span class="cycle__go" aria-hidden="true"><?php echo blikplus_icon( 'arrow-up-right' ); // phpcs:ignore WordPress.Security.EscapeOutput -- статичный SVG. ?></span>
 					</li>

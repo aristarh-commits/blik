@@ -11,7 +11,6 @@ defined( 'ABSPATH' ) || exit;
 
 get_header();
 
-$blikplus_num = 0;
 
 while ( have_posts() ) :
 	the_post();
@@ -45,7 +44,6 @@ while ( have_posts() ) :
 					'template-parts/components/section-head',
 					null,
 					array(
-						'num'   => sprintf( '%02d', ++$blikplus_num ),
 						'title' => __( 'Этапы работ', 'blikplus' ),
 						'id'    => 'process-steps-title',
 					)
@@ -72,7 +70,6 @@ while ( have_posts() ) :
 					'template-parts/components/section-head',
 					null,
 					array(
-						'num'   => sprintf( '%02d', ++$blikplus_num ),
 						'title' => __( 'Что обеспечивает результат', 'blikplus' ),
 						'id'    => 'process-features-title',
 						'link'  => array(
@@ -99,7 +96,6 @@ if ( $blikplus_stats ) :
 				'template-parts/components/section-head',
 				null,
 				array(
-					'num'   => sprintf( '%02d', ++$blikplus_num ),
 					'title' => __( 'Компания в цифрах', 'blikplus' ),
 					'id'    => 'process-stats-title',
 					'link'  => array(

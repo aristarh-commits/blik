@@ -93,7 +93,7 @@ while ( have_posts() ) :
 										echo blikplus_icon( $blikplus_art, 'link-list__art' ); // phpcs:ignore WordPress.Security.EscapeOutput -- статичный SVG.
 									}
 									?>
-									<span><?php echo esc_html( get_the_title( $blikplus_work ) ); ?></span>
+									<span><?php echo blikplus_text( get_the_title( $blikplus_work ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?></span>
 									<?php echo blikplus_icon( 'arrow-up-right' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 								</a>
 							</li>

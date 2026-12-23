@@ -21,7 +21,7 @@ get_template_part(
 <section class="section section--line" aria-label="<?php esc_attr_e( 'Список новостей', 'blikplus' ); ?>">
 	<div class="container">
 		<?php if ( have_posts() ) : ?>
-			<ul class="grid grid--4" role="list" data-reveal="stagger">
+			<ul class="grid grid--cards" role="list" data-reveal="stagger">
 				<?php
 				while ( have_posts() ) :
 					the_post();

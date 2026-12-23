@@ -24,7 +24,7 @@ if ( ! $rows ) {
 		<?php foreach ( $rows as $row ) : ?>
 			<tr>
 				<th scope="row"><?php echo esc_html( $row[0] ?? '' ); ?></th>
-				<td><?php echo esc_html( blikplus_nbsp( $row[1] ?? '—' ) ); ?></td>
+				<td><?php echo blikplus_text( $row[1] ?? '—' ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?></td>
 			</tr>
 		<?php endforeach; ?>
 	</tbody>

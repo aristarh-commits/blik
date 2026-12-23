@@ -39,12 +39,12 @@ $tag  = 'h2' === $args['tag'] ? 'h2' : 'h3';
 		?>
 	</div>
 
-	<<?php echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput -- h2 или h3. ?> class="card-service__title">
+	<<?php echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput -- h2 или h3. ?> class="card-service__title"<?php echo blikplus_fit( (string) $args['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- число собрано в blikplus_fit(). ?>>
 		<a class="card-service__link" href="<?php echo esc_url( $args['url'] ); ?>"><?php echo blikplus_caps( (string) $args['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?></a>
 	</<?php echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput ?>>
 
 	<?php if ( $args['text'] ) : ?>
-		<p class="card-service__text"><?php echo esc_html( $args['text'] ); ?></p>
+		<p class="card-service__text"><?php echo blikplus_text( $args['text'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?></p>
 	<?php endif; ?>
 
 	<?php if ( $args['items'] ) : ?>
@@ -52,7 +52,7 @@ $tag  = 'h2' === $args['tag'] ? 'h2' : 'h3';
 			<?php foreach ( $args['items'] as $sub ) : ?>
 				<li>
 					<a href="<?php echo esc_url( $sub['url'] ); ?>">
-						<?php echo esc_html( $sub['title'] ); ?>
+						<?php echo blikplus_text( $sub['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?>
 						<?php echo blikplus_icon( 'arrow-up-right' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 					</a>
 				</li>

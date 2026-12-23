@@ -44,7 +44,7 @@ endwhile;
 <section class="section section--line contacts" aria-label="<?php esc_attr_e( 'Контакты и реквизиты', 'blikplus' ); ?>">
 	<div class="container contacts__grid">
 		<div class="contacts__col">
-			<h2 class="contacts__head"><span class="contacts__num" aria-hidden="true">01</span><?php esc_html_e( 'Компания', 'blikplus' ); ?></h2>
+			<h2 class="contacts__head"><?php esc_html_e( 'Компания', 'blikplus' ); ?></h2>
 			<dl class="contacts__list">
 				<div>
 					<dt><?php esc_html_e( 'Полное название', 'blikplus' ); ?></dt>
@@ -81,7 +81,7 @@ endwhile;
 		</div>
 
 		<div class="contacts__col">
-			<h2 class="contacts__head"><span class="contacts__num" aria-hidden="true">02</span><?php esc_html_e( 'Связь', 'blikplus' ); ?></h2>
+			<h2 class="contacts__head"><?php esc_html_e( 'Связь', 'blikplus' ); ?></h2>
 			<dl class="contacts__list">
 				<?php foreach ( (array) $blikplus_company['phones'] as $blikplus_phone ) : ?>
 					<?php
@@ -104,7 +104,7 @@ endwhile;
 		</div>
 
 		<div class="contacts__col">
-			<h2 class="contacts__head"><span class="contacts__num" aria-hidden="true">03</span><?php esc_html_e( 'Адрес', 'blikplus' ); ?></h2>
+			<h2 class="contacts__head"><?php esc_html_e( 'Адрес', 'blikplus' ); ?></h2>
 			<dl class="contacts__list">
 				<?php if ( $blikplus_company['office_address'] ) : ?>
 					<div>

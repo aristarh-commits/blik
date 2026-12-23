@@ -55,7 +55,7 @@ $pins  = blikplus_landscape_pins();
 					<?php foreach ( $pins as $pin ) : ?>
 						<li class="hero-pin hero-pin--<?php echo esc_attr( $pin['side'] ); ?>" style="left: <?php echo esc_attr( (string) $pin['x'] ); ?>%; top: <?php echo esc_attr( (string) $pin['y'] ); ?>%">
 							<button class="hero-pin__button" type="button" data-hero-view="<?php echo esc_attr( $pin['view'] ); ?>">
-								<span class="hero-pin__label"><?php echo str_replace( '–', '–&#8288;', blikplus_caps( $pin['label'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?></span>
+								<span class="hero-pin__label"><?php echo blikplus_caps( $pin['label'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?></span>
 							</button>
 						</li>
 					<?php endforeach; ?>
@@ -65,13 +65,15 @@ $pins  = blikplus_landscape_pins();
 		</div>
 
 		<div class="hero__text">
-			<p class="eyebrow hero__eyebrow"><?php echo esc_html( get_bloginfo( 'description' ) ); ?></p>
-			<h1 class="display hero__title" id="hero-title"><?php echo blikplus_accent( (string) blikplus_company( 'tagline' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- blikplus_accent экранирует сам. ?></h1>
+			<?php if ( get_bloginfo( 'description' ) ) : ?>
+				<p class="eyebrow hero__eyebrow"><?php echo blikplus_text( get_bloginfo( 'description' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?></p>
+			<?php endif; ?>
+			<h1 class="display hero__title" id="hero-title"<?php echo blikplus_fit( (string) blikplus_company( 'tagline' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- число собрано в blikplus_fit(). ?>><?php echo blikplus_accent( (string) blikplus_company( 'tagline' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- blikplus_accent экранирует сам. ?></h1>
 		</div>
 
 		<div class="hero__aside">
 			<?php if ( blikplus_home( 'hero_lead' ) ) : ?>
-				<p class="lead hero__lead"><?php echo esc_html( (string) blikplus_home( 'hero_lead' ) ); ?></p>
+				<p class="lead hero__lead"><?php echo blikplus_text( blikplus_home( 'hero_lead' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?></p>
 			<?php endif; ?>
 			<div class="cluster">
 				<a class="btn btn--light" href="<?php echo esc_url( home_url( '/contacts/#request' ) ); ?>" data-modal-open="request">
@@ -90,7 +92,7 @@ $pins  = blikplus_landscape_pins();
 		<div class="hero-card" data-hero-card="<?php echo esc_attr( $pin['view'] ); ?>" hidden>
 			<div>
 				<span class="hero-card__note"><?php echo esc_html( $pin['note'] ); ?></span>
-				<p class="hero-card__title"><?php echo blikplus_caps( $pin['label'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?></p>
+				<p class="hero-card__title"<?php echo blikplus_fit( $pin['label'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- число собрано в blikplus_fit(). ?>><?php echo blikplus_caps( $pin['label'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?></p>
 			</div>
 			<a class="link-arrow" href="<?php echo esc_url( $pin['url'] ); ?>">
 				<?php echo esc_html( $pin['link'] ); ?>

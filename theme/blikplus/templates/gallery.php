@@ -76,7 +76,6 @@ $blikplus_albums = array_merge( $blikplus_albums, $blikplus_projects_albums );
 					'template-parts/components/section-head',
 					null,
 					array(
-						'num'   => sprintf( '%02d', $blikplus_index + 1 ),
 						'title' => $blikplus_album['title'] ? $blikplus_album['title'] : get_the_title(),
 						'id'    => $blikplus_id,
 						'tag'   => 'h2',
@@ -89,7 +88,7 @@ $blikplus_albums = array_merge( $blikplus_albums, $blikplus_projects_albums );
 				?>
 				<ul class="gallery" role="list" data-reveal="stagger">
 					<?php foreach ( $blikplus_album['photos'] as $blikplus_photo ) : ?>
-						<li class="gallery__item"><?php get_template_part( 'template-parts/components/photo', null, array( 'id' => (int) $blikplus_photo ) ); ?></li>
+						<li class="gallery__item"><?php get_template_part( 'template-parts/components/photo', null, array( 'id' => (int) $blikplus_photo, 'large' => 1 === count( $blikplus_album['photos'] ) ) ); ?></li>
 					<?php endforeach; ?>
 				</ul>
 			</div>

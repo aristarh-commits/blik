@@ -46,7 +46,7 @@ if ( ! $args['news'] ) {
 			)
 		);
 		?>
-		<ul class="grid grid--<?php echo esc_attr( (string) min( 4, max( 2, count( $args['news'] ) ) ) ); ?>" role="list" data-reveal="stagger">
+		<ul class="grid grid--cards" role="list" data-reveal="stagger">
 			<?php foreach ( $args['news'] as $item ) : ?>
 				<li>
 					<?php

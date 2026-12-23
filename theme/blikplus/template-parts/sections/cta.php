@@ -33,7 +33,7 @@ $form  = home_url( '/contacts/#request' );
 	<div class="container cta__inner">
 		<div class="cta__main" data-reveal>
 			<span class="eyebrow"><?php esc_html_e( 'Обсудим ваш объект', 'blikplus' ); ?></span>
-			<h2 class="cta__title" id="cta-title">
+			<h2 class="cta__title" id="cta-title"<?php echo blikplus_fit( (string) $args['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- число собрано в blikplus_fit(). ?>>
 				<?php echo blikplus_caps( (string) $args['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?>
 				<span class="cta__sub"><?php echo blikplus_caps( (string) $args['subtitle'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?></span>
 			</h2>

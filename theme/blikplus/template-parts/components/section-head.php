@@ -1,9 +1,9 @@
 <?php
 /**
- * Заголовок раздела: номер «01», заголовок КАПСОМ, справа — лид и ссылка.
+ * Заголовок раздела КАПСОМ, справа — лид; ссылка раздела стоит у правого края.
+ * Номеров у разделов нет: нумеруются только этапы и карточки, где порядок что-то значит.
  *
  * @var array $args {
- *     @type string $num   Номер раздела, например «01». Необязательно.
  *     @type string $eyebrow Надзаголовок над заголовком. Необязательно.
  *     @type string $title Заголовок; *слово* в звёздочках — цветом акцента.
  *     @type string $tag   Тег заголовка, по умолчанию h2.
@@ -18,7 +18,6 @@ defined( 'ABSPATH' ) || exit;
 $args = wp_parse_args(
 	$args,
 	array(
-		'num'     => '',
 		'eyebrow' => '',
 		'title'   => '',
 		'tag'     => 'h2',
@@ -30,15 +29,12 @@ $args = wp_parse_args(
 
 $tag = in_array( $args['tag'], array( 'h1', 'h2', 'h3' ), true ) ? $args['tag'] : 'h2';
 ?>
-<header class="section-head" data-reveal>
+<header class="section-head<?php echo $args['lead'] ? '' : ' section-head--plain'; ?>" data-reveal>
 	<div class="section-head__main">
-		<?php if ( $args['num'] ) : ?>
-			<span class="section-head__num" aria-hidden="true"><?php echo esc_html( $args['num'] ); ?></span>
-		<?php endif; ?>
 		<?php if ( $args['eyebrow'] ) : ?>
 			<span class="eyebrow section-head__eyebrow"><?php echo esc_html( $args['eyebrow'] ); ?></span>
 		<?php endif; ?>
-		<<?php echo esc_html( $tag ); ?> class="h2"<?php echo $args['id'] ? ' id="' . esc_attr( $args['id'] ) . '"' : ''; ?>>
+		<<?php echo esc_html( $tag ); ?> class="h2"<?php echo $args['id'] ? ' id="' . esc_attr( $args['id'] ) . '"' : ''; ?><?php echo blikplus_fit( $args['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- число собрано в blikplus_fit(). ?>>
 			<?php echo blikplus_accent( $args['title'], false ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_accent(). ?>
 		</<?php echo esc_html( $tag ); ?>>
 	</div>
@@ -46,7 +42,7 @@ $tag = in_array( $args['tag'], array( 'h1', 'h2', 'h3' ), true ) ? $args['tag'] 
 	<?php if ( $args['lead'] || $args['link'] ) : ?>
 		<div class="section-head__aside">
 			<?php if ( $args['lead'] ) : ?>
-				<p class="lead"><?php echo esc_html( $args['lead'] ); ?></p>
+				<p class="lead"><?php echo blikplus_text( $args['lead'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?></p>
 			<?php endif; ?>
 			<?php if ( ! empty( $args['link']['url'] ) ) : ?>
 				<a class="link-arrow" href="<?php echo esc_url( $args['link']['url'] ); ?>">

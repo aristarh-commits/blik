@@ -11,6 +11,7 @@
  *     @type string[] $tags     Теги: отрасль, класс напряжения.
  *     @type string[] $meta     Короткие параметры: «110/10 кВ», «2018», «Астраханская обл.».
  *     @type string   $heading  Тег заголовка, по умолчанию h3.
+ *     @type bool     $wide     Крупная карточка сетки (blikplus_grid_wide()): фото нужно вдвое шире.
  * }
  */
 
@@ -27,10 +28,17 @@ $args = wp_parse_args(
 		'tags'     => array(),
 		'meta'     => array(),
 		'heading'  => 'h3',
+		'wide'     => false,
 	)
 );
 
 $heading = in_array( $args['heading'], array( 'h2', 'h3', 'h4' ), true ) ? $args['heading'] : 'h3';
+
+// На рисунке напряжение уже написано крупно — в метках и параметрах его не повторяем.
+if ( ! $args['image_id'] && $args['voltage'] ) {
+	$args['tags'] = array_slice( $args['tags'], 0, 1 );
+	$args['meta'] = array_values( array_diff( $args['meta'], array( $args['voltage'] ) ) );
+}
 ?>
 <a class="card-project" href="<?php echo esc_url( $args['url'] ); ?>">
 	<div class="card-project__media">
@@ -43,7 +51,7 @@ $heading = in_array( $args['heading'], array( 'h2', 'h3', 'h4' ), true ) ? $args
 				array(
 					'alt'     => '',
 					'loading' => 'lazy',
-					'sizes'   => '(min-width: 1280px) 25vw, (min-width: 768px) 50vw, 100vw',
+					'sizes'   => $args['wide'] ? '(min-width: 768px) 50vw, 100vw' : '(min-width: 1280px) 25vw, (min-width: 768px) 50vw, 100vw',
 				)
 			);
 			?>
@@ -51,7 +59,7 @@ $heading = in_array( $args['heading'], array( 'h2', 'h3', 'h4' ), true ) ? $args
 			<div class="placeholder">
 				<?php echo blikplus_icon( $args['art'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- статичный SVG. ?>
 				<?php if ( $args['voltage'] ) : ?>
-					<span class="placeholder__mark" aria-hidden="true"><?php echo esc_html( $args['voltage'] ); ?></span>
+					<span class="placeholder__mark" aria-hidden="true"><?php echo blikplus_text( $args['voltage'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?></span>
 				<?php endif; ?>
 			</div>
 		<?php endif; ?>
@@ -63,15 +71,16 @@ $heading = in_array( $args['heading'], array( 'h2', 'h3', 'h4' ), true ) ? $args
 				<?php endforeach; ?>
 			</ul>
 		<?php endif; ?>
+
+		<span class="card-project__go" aria-hidden="true"><?php echo blikplus_icon( 'arrow-up-right' ); // phpcs:ignore WordPress.Security.EscapeOutput -- статичный SVG. ?></span>
 	</div>
 
 	<div class="card-project__body">
-		<span class="card-project__go" aria-hidden="true"><?php echo blikplus_icon( 'arrow-up-right' ); // phpcs:ignore WordPress.Security.EscapeOutput -- статичный SVG. ?></span>
-		<<?php echo esc_html( $heading ); ?> class="card-project__title"><?php echo esc_html( $args['title'] ); ?></<?php echo esc_html( $heading ); ?>>
+		<<?php echo esc_html( $heading ); ?> class="card-project__title"<?php echo blikplus_fit( $args['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- число собрано в blikplus_fit(). ?>><?php echo blikplus_caps( $args['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?></<?php echo esc_html( $heading ); ?>>
 		<?php if ( $args['meta'] ) : ?>
 			<ul class="card-project__meta">
 				<?php foreach ( $args['meta'] as $meta ) : ?>
-					<li><?php echo esc_html( $meta ); ?></li>
+					<li><?php echo blikplus_text( $meta ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?></li>
 				<?php endforeach; ?>
 			</ul>
 		<?php endif; ?>

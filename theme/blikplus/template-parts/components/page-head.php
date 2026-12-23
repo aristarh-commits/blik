@@ -64,9 +64,9 @@ if ( $view ) {
 				<?php foreach ( $args['crumbs'] as $crumb ) : ?>
 					<li>
 						<?php if ( ! empty( $crumb['url'] ) ) : ?>
-							<a href="<?php echo esc_url( $crumb['url'] ); ?>"><?php echo esc_html( $crumb['title'] ); ?></a>
+							<a href="<?php echo esc_url( $crumb['url'] ); ?>"><?php echo blikplus_text( $crumb['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?></a>
 						<?php else : ?>
-							<span aria-current="page"><?php echo esc_html( $crumb['title'] ); ?></span>
+							<span aria-current="page"><?php echo blikplus_text( $crumb['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?></span>
 						<?php endif; ?>
 					</li>
 				<?php endforeach; ?>
@@ -85,9 +85,9 @@ if ( $view ) {
 					<?php endif; ?>
 				</p>
 			<?php endif; ?>
-			<<?php echo esc_html( $tag ); ?> class="h1 page-head__title"><?php echo blikplus_caps( (string) $args['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?></<?php echo esc_html( $tag ); ?>>
+			<<?php echo esc_html( $tag ); ?> class="h1 page-head__title"<?php echo blikplus_fit( (string) $args['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- число собрано в blikplus_fit(). ?>><?php echo blikplus_caps( (string) $args['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?></<?php echo esc_html( $tag ); ?>>
 			<?php if ( $args['lead'] ) : ?>
-				<p class="lead page-head__lead"><?php echo esc_html( $args['lead'] ); ?></p>
+				<p class="lead page-head__lead"><?php echo blikplus_text( $args['lead'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?></p>
 			<?php endif; ?>
 			<?php if ( $args['tags'] ) : ?>
 				<ul class="tag-list page-head__tags">

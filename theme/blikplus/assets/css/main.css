@@ -93,7 +93,7 @@
 
 	/* Шкала кеглей: плавно от 375 до 1920 px (мин. 16 px ×1.2, макс. 18 px ×1.25) */
 	--step--2: clamp(0.75rem, 0.7438rem + 0.0265vw, 0.78rem);     /* 12 → 12.5: мельче текст не делаем */
-	--step--1: clamp(0.8333rem, 0.8172rem + 0.069vw, 0.9rem);     /* 13 → 14.4 */
+	--step--1: clamp(0.875rem, 0.8689rem + 0.0259vw, 0.9rem);     /* 14 → 14.4 */
 	--step-0: clamp(1rem, 0.9697rem + 0.1294vw, 1.125rem);        /* 16 → 18 */
 	--step-1: clamp(1.2rem, 1.15rem + 0.2136vw, 1.406rem);        /* 19 → 22.5 */
 	--step-2: clamp(1.44rem, 1.363rem + 0.3291vw, 1.758rem);      /* 23 → 28 */
@@ -167,6 +167,7 @@
 }
 
 html {
+	background: var(--color-night); /* за краем страницы — цвет подвала: без светлой полоски внизу */
 	-webkit-text-size-adjust: 100%;
 	scroll-padding-top: calc(var(--header-h) + var(--admin-bar) + 1rem);
 }
@@ -210,12 +211,20 @@ h6 {
 	font-family: var(--font-display);
 	font-weight: 500;
 	line-height: 1.1;
-	overflow-wrap: break-word;
-	/* Без переносов по слогам: Firefox и Safari рвали заголовки
-	   («КОН-СУЛЬТАЦИЮ»), а Chrome их и так не ставит. Длинное слово,
-	   которому не хватает строки, всё равно переносится (overflow-wrap). */
-	hyphens: manual;
+	/* Слово в заголовке не рвётся никогда: ни по слогам, ни посередине. Если оно
+	   шире колонки, меньше становится кегль — «Кегль по длинному слову», раздел 4. */
+	overflow-wrap: normal;
+	word-break: normal;
+	hyphens: none;
 	text-wrap: balance;
+}
+
+/* Абзац не заканчивается одним коротким словом на отдельной строке */
+p,
+li,
+dd,
+figcaption {
+	text-wrap: pretty;
 }
 
 /* Единицы в заголовках прописными остаются «кВ», а не «КВ» (blikplus_units) */
@@ -604,12 +613,12 @@ button {
 }
 
 .h1 {
-	font-size: var(--fs-h1);
+	--fs: var(--fs-h1);
 }
 
 .h2 {
 	font-family: var(--font-display);
-	font-size: var(--fs-h2);
+	--fs: var(--fs-h2);
 	font-weight: 500;
 	font-stretch: 90%;
 	line-height: 1.02;
@@ -618,7 +627,7 @@ button {
 
 .h3 {
 	font-family: var(--font-display);
-	font-size: var(--fs-h3);
+	--fs: var(--fs-h3);
 	font-weight: 500;
 	line-height: 1.15;
 }
@@ -628,6 +637,104 @@ button {
 	font-size: var(--step-1);
 	font-weight: 700;
 	line-height: 1.3;
+}
+
+/* Кегль по длинному слову. --fs — обычный размер заголовка, --chars — ширина самого
+   длинного слова в условных буквах (blikplus_fit() в inc/typography.php), --char —
+   средняя ширина буквы этого начертания в em. Слово шире колонки — весь заголовок
+   становится ровно настолько мельче, чтобы оно поместилось целиком. */
+:is(
+	.h1, .h2, .h3, .cta__title, .cycle__title, .accordion__title, .hero-card__title,
+	.card-service__title, .card-project__title, .card-news__title, .card-doc__title,
+	.step__title, .feature__title, .timeline__title, .service-nav__name,
+	.prose :is(h2, h3), .page-sections__item h2
+) {
+	font-size: var(--fs);
+}
+
+@supports (width: 1cqi) {
+	:is(
+		.h1, .h2, .h3, .cta__title, .cycle__title, .accordion__title, .hero-card__title,
+		.card-service__title, .card-project__title, .card-news__title, .card-doc__title,
+		.step__title, .feature__title, .timeline__title, .service-nav__name,
+		.prose :is(h2, h3), .page-sections__item h2
+	) {
+		font-size: min(var(--fs), var(--fit, 100cqi) / var(--chars, 1) / var(--char, 0.65));
+	}
+}
+
+/* Узкие начертания Tektur прописными */
+:is(.h1, .cta__title, .cycle__title, .accordion__title, .hero-card__title, .service-nav__name) {
+	--char: 0.56;
+}
+
+.h2 {
+	--char: 0.59;
+}
+
+.card-service__title {
+	--char: 0.49;
+}
+
+/* Предлог с длинным словом: переносятся вместе, пока помещаются в строку (blikplus_soft()) */
+@container (min-width: 27rem) {
+	.soft {
+		display: inline-block;
+	}
+}
+
+/* Короткая пара в крупном заголовке страницы помещается и на телефоне */
+@media (max-width: 639.98px) {
+	@container (min-width: 18rem) {
+		.soft--s {
+			display: inline-block;
+		}
+	}
+}
+
+@container (min-width: 19rem) {
+	:is(.card-project__title, .card-news__title, .card-doc__title) .soft {
+		display: inline-block;
+	}
+}
+
+@container (min-width: 15.8rem) {
+	:is(.card-project__title, .card-news__title, .card-doc__title) .soft--m {
+		display: inline-block;
+	}
+}
+
+@container (min-width: 14rem) {
+	:is(.card-project__title, .card-news__title, .card-doc__title) .soft--s {
+		display: inline-block;
+	}
+}
+
+/* На телефоне кегль карточек меньше, и длинной паре хватает 17rem */
+@media (max-width: 639.98px) {
+	@container (min-width: 17rem) {
+		:is(.card-project__title, .card-news__title, .card-doc__title) .soft {
+			display: inline-block;
+		}
+	}
+}
+
+/* Колонки, по ширине которых считается кегль */
+:is(
+	.page-head__main, .section-head__main, .home-about__head, .cta__main, .cycle__body, .accordion,
+	.card-service, .card-project__body, .card-doc__main, .step, .feature, .timeline__item,
+	.service-nav__link, .prose
+) {
+	container-type: inline-size;
+}
+
+/* Рядом с названием в той же строке стоят номер, рисунок или плюс */
+.service-nav__name {
+	--fit: calc(100cqi - 3rem - var(--space-s));
+}
+
+.accordion__title {
+	--fit: calc(100cqi - 7rem);
 }
 
 .eyebrow {
@@ -724,11 +831,11 @@ button {
 }
 
 .prose h2 {
-	font-size: var(--step-3);
+	--fs: var(--step-3);
 }
 
 .prose h3 {
-	font-size: var(--step-2);
+	--fs: var(--step-2);
 }
 
 .prose :is(ul, ol) {
@@ -858,10 +965,6 @@ button {
 	--grid-min: 26rem;
 }
 
-.grid--4 {
-	--grid-min: 15rem;
-}
-
 .grid--5 {
 	--grid-min: 14rem;
 }
@@ -873,20 +976,114 @@ button {
 	}
 }
 
-/* Пять карточек на планшете — 3 + 2, а не 4 + 1 с одинокой последней */
-@media (min-width: 768px) and (max-width: 1279px) {
+/* Карточки проектов, новостей и документов: ряды заполнены всегда, сколько бы карточек
+   ни было. На широком экране в ряду четыре; если поровну не делится, первые крупнее:
+   13 = 2 + 3 + 4 + 4, 5 = 2 + 3, 3 = 3, 2 = 2. На ноутбуке — по три, на планшете — по две. */
+.grid--cards {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+/* На телефоне рисунок ниже: тринадцать высоких карточек подряд — слишком длинная лента */
+@media (max-width: 639.98px) {
+	.grid--cards > * {
+		--card-ratio: 16 / 10;
+	}
+}
+
+@media (min-width: 640px) {
+	.grid--cards > :only-child {
+		--card-row: row;
+		--card-media: 55%;
+		--card-ratio: 2 / 1;
+		--card-body: center;
+		--card-title: var(--step-2);
+	}
+}
+
+@media (min-width: 640px) and (max-width: 1023.98px) {
+	.grid--cards {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.grid--cards > :first-child:nth-last-child(odd) {
+		--card-row: row;
+		--card-media: 55%;
+		--card-ratio: 16 / 10;
+		--card-body: center;
+		--card-title: var(--step-2);
+		grid-column: 1 / -1;
+	}
+}
+
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+	.grid--cards {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+	}
+
+	.grid--cards > * {
+		grid-column: span 2;
+	}
+
+	.grid--cards > :is(
+		:nth-child(1):nth-last-child(3n + 2), :nth-child(2):nth-last-child(3n + 1),
+		:nth-child(1):nth-last-child(3n + 4), :nth-child(2):nth-last-child(3n + 3),
+		:nth-child(3):nth-last-child(3n + 2), :nth-child(4):nth-last-child(3n + 1)
+	) {
+		grid-column: span 3;
+	}
+}
+
+@media (min-width: 1280px) {
+	.grid--cards {
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+	}
+
+	.grid--cards > * {
+		grid-column: span 3;
+	}
+
+	/* Лишние одна или две: первые две — по полстроки */
+	.grid--cards > :is(
+		:nth-child(1):nth-last-child(4n + 2), :nth-child(2):nth-last-child(4n + 1),
+		:nth-child(1):nth-last-child(4n + 5), :nth-child(2):nth-last-child(4n + 4)
+	) {
+		--card-ratio: 16 / 9;
+		grid-column: span 6;
+	}
+
+	/* Лишние три (или 2 + 3, когда лишняя одна): по трети */
+	.grid--cards > :is(
+		:nth-child(1):nth-last-child(4n + 3), :nth-child(2):nth-last-child(4n + 2), :nth-child(3):nth-last-child(4n + 1),
+		:nth-child(3):nth-last-child(4n + 3), :nth-child(4):nth-last-child(4n + 2), :nth-child(5):nth-last-child(4n + 1)
+	) {
+		grid-column: span 4;
+	}
+}
+
+@media (min-width: 1024px) {
+	.grid--cards > :only-child {
+		grid-column: 1 / -1;
+	}
+}
+
+/* Пять видов работ на планшете — 2 + 3, а не 4 + 1 с одинокой последней */
+@media (min-width: 768px) and (max-width: 1279.98px) {
 	.grid--5 {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+	}
+
+	.grid--5 > * {
+		grid-column: span 2;
+	}
+
+	.grid--5 > :is(:nth-child(1):nth-last-child(3n + 2), :nth-child(2):nth-last-child(3n + 1)) {
+		grid-column: span 3;
 	}
 }
 
 @media (min-width: 1280px) {
 	.grid--5 {
 		grid-template-columns: repeat(5, minmax(0, 1fr));
-	}
-
-	.grid--4 {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
 }
 
@@ -1153,24 +1350,11 @@ button {
 	gap: 0.5rem;
 }
 
-/* ---------- 9. Заголовок раздела с номером ---------- */
+/* ---------- 9. Заголовок раздела ---------- */
 .section-head {
 	display: grid;
 	gap: var(--space-s);
 	margin-bottom: var(--space-l);
-}
-
-.section-head__num {
-	display: block;
-	margin-bottom: var(--space-2xs);
-	font-family: var(--font-display);
-	font-size: var(--step-0);
-	font-weight: 500;
-	color: var(--color-accent);
-}
-
-.section--dark .section-head__num {
-	color: var(--color-accent-on-dark);
 }
 
 .section-head__aside {
@@ -1184,6 +1368,15 @@ button {
 		grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
 		align-items: end;
 		column-gap: var(--space-l);
+	}
+
+	/* Ссылка раздела — всегда у правого края, на одной вертикали с краем карточек */
+	.section-head--plain {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.section-head__aside .link-arrow {
+		justify-self: end;
 	}
 }
 
@@ -1246,7 +1439,7 @@ button {
 	}
 
 	.page-head--view .page-head__main {
-		max-width: 46rem;
+		max-width: max(46rem, 50vw);
 	}
 }
 
@@ -1321,6 +1514,64 @@ button {
 	mask-image: linear-gradient(90deg, transparent 8%, #000 26% 78%, transparent 94%);
 }
 
+/* Карта проектов: точки — из базы, поэтому это SVG от сервера (blikplus_holo_map_still()).
+   Виден, только если живой карты нет. */
+.holo__map {
+	display: none;
+	top: 1.5rem;
+	overflow: visible;
+	height: calc(100% - 3rem);
+	fill: none;
+	stroke: var(--color-energy);
+	stroke-width: 1.4;
+	-webkit-mask-image: none;
+	mask-image: none;
+	filter: drop-shadow(0 0 6px var(--color-energy-glow));
+}
+
+html:not(.js) .holo__map,
+.holo.is-still .holo__map {
+	display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.holo__map {
+		display: block;
+	}
+}
+
+.holo__river {
+	opacity: 0.45;
+}
+
+.holo__region.is-off {
+	opacity: 0.35;
+}
+
+.holo__region circle {
+	fill: #d8ffc0;
+	stroke: none;
+}
+
+.holo__region text {
+	/* Тёмный ореол: подпись читается и там, где заходит на соседнее кольцо */
+	fill: #fff;
+	stroke: var(--color-night);
+	stroke-width: 5px;
+	paint-order: stroke;
+	font-family: var(--font-body);
+	font-size: 15px;
+	font-weight: 600;
+	text-anchor: middle;
+}
+
+/* На телефоне карта мельче — подписи в ней крупнее, чтобы читались */
+@media (max-width: 639.98px) {
+	.holo__region text {
+		font-size: 20px;
+	}
+}
+
 .page-head__view.holo {
 	position: relative;
 	inset: auto;
@@ -1342,8 +1593,12 @@ button {
 		height: calc(100% - 6rem);
 	}
 
+	.page-head__view .holo__map {
+		height: calc(100% - 9rem);
+	}
+
 	.page-head--holo .page-head__main {
-		max-width: min(40rem, 46vw);
+		max-width: max(min(40rem, 46vw), 44vw);
 	}
 }
 
@@ -1439,19 +1694,27 @@ button {
 }
 
 .breadcrumbs ol {
-	margin: 0;
+	margin: 0 0 0 -1.5rem;
 	padding: 0;
 	list-style: none;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.25rem 0.5rem;
+	gap: 0.25rem 0;
+	clip-path: inset(-0.5rem 0 -0.5rem 1.5rem);
 	font-size: var(--step--1);
 	color: var(--color-muted);
 }
 
-.breadcrumbs li:not(:last-child)::after {
+.breadcrumbs li {
+	display: flex;
+}
+
+/* Черта перед пунктом; у первого в строке она за краем и срезана — как точки у проектов */
+.breadcrumbs li::before {
 	content: "/";
-	margin-left: 0.5rem;
+	flex: none;
+	width: 1.5rem;
+	text-align: center;
 	color: var(--color-muted-2);
 }
 
@@ -1513,13 +1776,12 @@ button {
 
 /* Узкое начертание: в пяти колонках длинные слова («ВЫСОКОВОЛЬТНЫЕ») должны влезать целиком */
 .card-service__title {
-	font-size: clamp(1.15rem, 1.05rem + 0.3vw, 1.4rem);
+	--fs: clamp(1.15rem, 1.05rem + 0.3vw, 1.4rem);
 	font-stretch: 80%;
 	font-weight: 500;
 	line-height: 1.15;
 	text-transform: uppercase;
 	color: var(--color-white);
-	hyphens: manual;
 }
 
 .card-service__link {
@@ -1564,7 +1826,7 @@ button {
 /* Проект — карточка-ссылка целиком */
 .card-project {
 	display: flex;
-	flex-direction: column;
+	flex-direction: var(--card-row, column); /* одна на всю строку — фото слева, текст справа */
 	height: 100%;
 	border: 1px solid var(--color-surface);
 	background: var(--color-white);
@@ -1580,7 +1842,9 @@ button {
 
 .card-project__media {
 	position: relative;
-	aspect-ratio: 4 / 3;
+	flex: none;
+	width: var(--card-media, 100%);
+	aspect-ratio: var(--card-ratio, 4 / 3);
 	overflow: hidden;
 	background: var(--color-surface);
 }
@@ -1600,18 +1864,19 @@ button {
 	transform: scale(1.04);
 }
 
-/* Стрелка в круге — в правом верхнем углу подписи */
+/* Стрелка в круге — в углу фото: названию остаётся вся ширина карточки */
 .card-project__go {
 	position: absolute;
-	top: var(--space-s);
-	right: var(--space-s);
+	right: var(--space-xs);
+	bottom: var(--space-xs);
 	display: grid;
 	place-items: center;
 	width: 2.25rem;
 	height: 2.25rem;
-	border: 1px solid var(--color-paper-line);
+	border: 1px solid rgb(255 255 255 / 0.4);
 	border-radius: 50%;
-	color: var(--color-ink);
+	background: rgb(13 16 15 / 0.62);
+	color: #fff;
 	transition: background-color var(--duration) var(--ease), border-color var(--duration) var(--ease), color var(--duration) var(--ease);
 }
 
@@ -1639,15 +1904,16 @@ button {
 }
 
 .card-project__body {
-	position: relative;
+	flex: 1;
+	min-width: 0;
 	display: grid;
+	align-content: var(--card-body, start);
 	gap: var(--space-2xs);
 	padding: var(--space-s) var(--space-s) var(--space-m);
 }
 
 .card-project__title {
-	padding-right: 3rem;
-	font-size: var(--step-1);
+	--fs: var(--card-title, var(--step-1));
 	font-weight: 500;
 	line-height: 1.2;
 	transition: color var(--duration) var(--ease);
@@ -1661,14 +1927,19 @@ button {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.25rem 0;
+	margin-left: -1.3em;
 	font-size: var(--step--1);
 	color: var(--color-muted);
+	clip-path: inset(0 0 0 1.3em);
 }
 
-/* Разделитель в конце пункта: при переносе точка остаётся в конце строки, а не в начале */
-.card-project__meta li:not(:last-child)::after {
+/* Точка стоит перед каждым пунктом, а первая в строке уходит за край и срезается:
+   при любом переносе строка не начинается и не кончается разделителем */
+.card-project__meta li::before {
 	content: "·";
-	margin-inline: 0.6em;
+	display: inline-block;
+	width: 1.3em;
+	text-align: center;
 }
 
 /* Новость */
@@ -1702,17 +1973,16 @@ button {
 .card-news__title {
 	margin-top: var(--space-xs);
 	font-family: var(--font-body);
-	font-size: var(--step-1);
+	--fs: var(--step-1);
 	font-weight: 600;
 	line-height: 1.3;
 }
 
-/* В узкой карточке (четыре в ряд на 1280) заголовок мельче: «электролаборатория»
-   не влезала в строку. Ширина — без полей карточки: ломалось при 231px, влезало при 267px.
-   Переносы по слогам (hyphens) для русского в Chrome работают не везде. */
+/* В узкой карточке (четыре в ряд на 1280) мельче заголовки всех новостей,
+   а не только той, где длинное слово. Ширина — без полей карточки. */
 @container card-news (max-width: 16rem) {
 	.card-news__title {
-		font-size: var(--step-0);
+		--fs: var(--step-0);
 	}
 }
 
@@ -1731,7 +2001,28 @@ button {
 	transform: translate(3px, -3px);
 }
 
-/* Документ: свидетельство, лицензия, допуск */
+/* Одна в строке — без пустого места под заголовком: стрелка стоит сбоку */
+@media (max-width: 639.98px) {
+	.card-news {
+		flex-direction: row;
+		min-height: 0;
+	}
+
+	.card-news__title {
+		--fit: calc(100cqi - 1.75rem - var(--space-m));
+	}
+
+	.card-news__more {
+		flex: none;
+	}
+}
+
+/* Документ: свидетельство, лицензия, допуск. Узкая карточка (четыре в ряд) ставит
+   значок над названием, а не сбоку: названию остаётся вся ширина. */
+.grid--cards > * {
+	container: cell / inline-size;
+}
+
 .card-doc {
 	display: grid;
 	grid-template-columns: auto minmax(0, 1fr);
@@ -1751,6 +2042,16 @@ button {
 	align-content: stretch;
 }
 
+@container cell (max-width: 24rem) {
+	.card-doc {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.card-doc:has(> .card-doc__footer) {
+		grid-template-rows: auto 1fr auto;
+	}
+}
+
 .card-doc__icon {
 	width: 2.5rem;
 	height: 2.5rem;
@@ -1759,7 +2060,7 @@ button {
 
 .card-doc__title {
 	font-family: var(--font-body);
-	font-size: var(--step-0);
+	--fs: var(--step-0);
 	font-weight: 700;
 	line-height: 1.35;
 }
@@ -1837,6 +2138,7 @@ button {
 .placeholder .icon {
 	width: 46%;
 	max-width: 9rem;
+	max-height: 58%;
 	height: auto;
 	aspect-ratio: 1;
 	stroke-width: 1;
@@ -1937,7 +2239,8 @@ button {
 }
 
 .stat__label {
-	max-width: 24ch;
+	max-width: 30ch;
+	text-wrap: balance;
 	font-size: var(--step--1);
 	line-height: 1.45;
 	color: var(--color-graphite);
@@ -1968,6 +2271,13 @@ button {
 	display: grid;
 	gap: var(--space-l) var(--space-m);
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+
+/* Четыре этапа на планшете — два по два, а не три и один */
+@media (min-width: 640px) and (max-width: 1279.98px) {
+	.steps:has(> :nth-child(4):last-child) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
 }
 
 /* Число колонок задаёт шаблон (--steps-columns): ряды выходят поровну */
@@ -2013,7 +2323,7 @@ button {
 
 .step__title {
 	font-family: var(--font-body);
-	font-size: var(--step-1);
+	--fs: var(--step-1);
 	font-weight: 700;
 	line-height: 1.3;
 }
@@ -2075,7 +2385,7 @@ button {
 }
 
 .build .step__title {
-	font-size: var(--step-2);
+	--fs: var(--step-2);
 }
 
 .build .step__text {
@@ -2507,7 +2817,17 @@ select.field__control {
 	content: "";
 	position: absolute;
 	inset: 0;
-	background: radial-gradient(ellipse 50% 70% at 85% 100%, rgb(124 203 79 / 0.1), transparent 70%);
+	background: radial-gradient(ellipse 50% 55% at 85% 52%, rgb(124 203 79 / 0.1), transparent 70%);
+	pointer-events: none;
+}
+
+/* К подвалу свет и тучи гаснут: стык двух тёмных блоков не виден */
+.cta::after {
+	content: "";
+	position: absolute;
+	inset: auto 0 0;
+	height: clamp(4rem, 12vw, 9rem);
+	background: linear-gradient(transparent, var(--color-night));
 	pointer-events: none;
 }
 
@@ -2528,9 +2848,10 @@ select.field__control {
 	height: auto;
 	color: rgb(255 255 255 / 0.26);
 	stroke-linejoin: round;
-	-webkit-mask-image: linear-gradient(90deg, transparent 8%, #000 40%);
-	mask-image: linear-gradient(90deg, transparent 8%, #000 40%);
-	opacity: 0.6;
+	/* На телефоне линия видна только справа: телефон и почта стоят на чистом фоне */
+	-webkit-mask-image: linear-gradient(90deg, transparent 52%, #000 66%);
+	mask-image: linear-gradient(90deg, transparent 52%, #000 66%);
+	opacity: 0.5;
 	pointer-events: none;
 	transition: color 1.1s var(--ease);
 }
@@ -2614,6 +2935,8 @@ select.field__control {
 	.power-line {
 		--w: min(80vw, 94rem);
 		left: calc(71% - var(--w) * 0.643);
+		-webkit-mask-image: linear-gradient(90deg, transparent 8%, #000 40%);
+		mask-image: linear-gradient(90deg, transparent 8%, #000 40%);
 		opacity: 1;
 	}
 }
@@ -2634,7 +2957,7 @@ select.field__control {
 .cta__title {
 	max-width: 16ch;
 	font-family: var(--font-display);
-	font-size: var(--fs-h1);
+	--fs: var(--fs-h1);
 	font-stretch: 85%;
 	font-weight: 600;
 	line-height: 0.98;
@@ -2645,7 +2968,7 @@ select.field__control {
 .cta__sub {
 	display: block;
 	margin-top: 0.25em;
-	font-size: 0.45em;
+	font-size: max(1.125rem, 0.45em); /* на телефоне не мельче 18 px */
 	font-weight: 500;
 	line-height: 1.1;
 	color: var(--color-energy);
@@ -2653,6 +2976,18 @@ select.field__control {
 
 .cta__actions {
 	--cluster-gap: var(--space-xs);
+	width: 100%;
+}
+
+/* На телефоне главные кнопки — во всю ширину и одна под другой, одинаковые */
+@media (max-width: 479.98px) {
+	:is(.cta__actions, .hero__aside .cluster, .page-head__actions) {
+		width: 100%;
+	}
+
+	:is(.cta__actions, .hero__aside .cluster, .page-head__actions) .btn {
+		width: 100%;
+	}
 }
 
 .cta__contacts {
@@ -3528,7 +3863,6 @@ html.is-mega-open .site-veil {
 .site-menu__text {
 	position: relative;
 	min-width: 0;
-	overflow-wrap: anywhere;
 }
 
 /* За названием — провод с искрой: ток «дошёл» до пункта под курсором и до текущего */
@@ -3849,7 +4183,7 @@ html:not(.js) .site-menu__inner {
 .site-footer__nav {
 	display: grid;
 	gap: var(--space-l) var(--space-m);
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.25rem), 1fr));
 	align-content: start;
 }
 
@@ -3877,12 +4211,12 @@ html:not(.js) .site-menu__inner {
 	gap: 0.65rem;
 }
 
-.site-footer__badges {
+/* .site-footer перед классом — сильнее общего сброса ul[class] { padding: 0 } */
+.site-footer .site-footer__badges {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--space-xs);
-	padding-block: var(--space-m);
-	border-top: 1px solid var(--color-line-dark);
+	padding-block: 0 var(--space-m);
 }
 
 .badge {
@@ -4143,13 +4477,6 @@ html:not(.js) .site-footer__cookies {
 
 /* ---------- 21. Главная ---------- */
 
-/* Три колонки для трёх карточек (новости, проекты), чтобы не оставалось пустой */
-@media (min-width: 1024px) {
-	.grid--3 {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-	}
-}
-
 /* 1. Первый экран: гроза над графитом, справа во всю высоту — живой знак
    «БЛИК+». Слои снизу вверх: фото (едва видно, проявляется вспышками),
    затемнение, облака, знак, молнии, текст. По нижнему краю бегут
@@ -4253,7 +4580,6 @@ html:not(.js) .site-footer__cookies {
 	font-size: min(var(--fs-display), 12cqi);
 	letter-spacing: -0.005em;
 	color: #fff;
-	hyphens: manual;
 	overflow-wrap: normal;
 }
 
@@ -4514,7 +4840,7 @@ html:not(.js) .site-footer__cookies {
 
 .hero-card__title {
 	font-family: var(--font-display);
-	font-size: var(--step-1);
+	--fs: var(--step-1);
 	font-stretch: 85%;
 	font-weight: 500;
 	line-height: 1.1;
@@ -4696,12 +5022,11 @@ html:not(.js) .site-footer__cookies {
 }
 
 .cycle__title {
-	font-size: clamp(1.25rem, 0.95rem + 1.2vw, 2.25rem);
+	--fs: clamp(1.25rem, 0.95rem + 1.2vw, 2.25rem);
 	font-stretch: 85%;
 	font-weight: 500;
 	line-height: 1.05;
 	text-transform: uppercase;
-	hyphens: manual;
 }
 
 .cycle__link {
@@ -5010,7 +5335,7 @@ html:not(.js) .site-footer__cookies {
 .accordion__title {
 	grid-area: title;
 	font-family: var(--font-display);
-	font-size: clamp(1.35rem, 0.9rem + 1.9vw, 3rem);
+	--fs: clamp(1.35rem, 0.9rem + 1.9vw, 3rem);
 	font-stretch: 85%;
 	font-weight: 500;
 	line-height: 1.05;
@@ -5239,6 +5564,25 @@ html:not(.js) .site-footer__cookies {
 
 	.split > :only-child {
 		grid-column: 1 / -1;
+	}
+}
+
+/* Только заголовок и текст: заголовок слева, текст справа — без пустой половины */
+@media (min-width: 1024px) {
+	.split--titled .split__main {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		column-gap: var(--space-xl);
+	}
+
+	.split--titled .section-head {
+		align-self: start;
+		grid-row: span 2;
+		margin-bottom: 0;
+	}
+
+	.split--titled .split__main > :not(.section-head) {
+		grid-column: 2;
 	}
 }
 
@@ -5494,10 +5838,83 @@ html:not(.js) .site-footer__cookies {
 	grid-template-columns: minmax(0, 1fr);
 }
 
-/* Альбомы «Фотохроники» на телефоне — в две колонки: 40 фото в одну — слишком длинная лента */
-@media (max-width: 767px) {
+/* Альбомы «Фотохроники»: все снимки 4:3, подписи — под ними, ряды заполнены всегда.
+   Лишние снимки делают крупнее первый ряд, а не оставляют дыру в последнем.
+   На телефоне — по два (40 фото в одну колонку — слишком длинная лента), на планшете
+   по три, на широком экране по четыре. */
+.album .gallery {
+	align-items: start;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.album .photo {
+	height: auto;
+}
+
+.album .photo__link {
+	flex: none;
+	aspect-ratio: 4 / 3;
+}
+
+.album .gallery__item:only-child .photo__link {
+	aspect-ratio: 16 / 9;
+}
+
+@media (max-width: 767.98px) {
+	.album .gallery__item:first-child:nth-last-child(odd) {
+		grid-column: span 2;
+	}
+}
+
+@media (min-width: 768px) and (max-width: 1279.98px) {
 	.album .gallery {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+	}
+
+	.album .gallery__item {
+		grid-column: span 2;
+	}
+
+	.album .gallery__item:is(
+		:nth-child(1):nth-last-child(3n + 2), :nth-child(2):nth-last-child(3n + 1),
+		:nth-child(1):nth-last-child(3n + 4), :nth-child(2):nth-last-child(3n + 3),
+		:nth-child(3):nth-last-child(3n + 2), :nth-child(4):nth-last-child(3n + 1)
+	) {
+		grid-column: span 3;
+	}
+}
+
+@media (min-width: 1280px) {
+	.album .gallery {
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+	}
+
+	.album .gallery__item {
+		grid-column: span 3;
+	}
+
+	.album .gallery__item:is(
+		:nth-child(1):nth-last-child(4n + 2), :nth-child(2):nth-last-child(4n + 1),
+		:nth-child(1):nth-last-child(4n + 5), :nth-child(2):nth-last-child(4n + 4)
+	) {
+		grid-column: span 6;
+	}
+
+	.album .gallery__item:is(
+		:nth-child(1):nth-last-child(4n + 3), :nth-child(2):nth-last-child(4n + 2), :nth-child(3):nth-last-child(4n + 1),
+		:nth-child(3):nth-last-child(4n + 3), :nth-child(4):nth-last-child(4n + 2), :nth-child(5):nth-last-child(4n + 1)
+	) {
+		grid-column: span 4;
+	}
+}
+
+@media (min-width: 768px) {
+	.album .gallery__item:only-child {
+		grid-column: 1 / -1;
+	}
+
+	.album .gallery__item:only-child .photo__link {
+		aspect-ratio: 21 / 9;
 	}
 }
 
@@ -5704,11 +6121,10 @@ html:not(.js) .site-footer__cookies {
 .service-nav__name {
 	grid-area: name;
 	font-family: var(--font-display);
-	font-size: var(--step-0);
+	--fs: var(--step-0);
 	font-stretch: 85%;
 	line-height: 1.2;
 	text-transform: uppercase;
-	hyphens: manual;
 }
 
 .service-nav__art {
@@ -5746,7 +6162,7 @@ html:not(.js) .site-footer__cookies {
 
 .feature__title {
 	font-family: var(--font-body);
-	font-size: var(--step-1);
+	--fs: var(--step-1);
 	font-weight: 700;
 	line-height: 1.3;
 }
@@ -5823,7 +6239,7 @@ html:not(.js) .site-footer__cookies {
 
 .page-sections__item h2 {
 	font-family: var(--font-body);
-	font-size: var(--step-2);
+	--fs: var(--step-2);
 	font-weight: 700;
 	line-height: 1.25;
 	text-transform: none;
@@ -5880,7 +6296,7 @@ html:not(.js) .site-footer__cookies {
 
 .timeline__title {
 	font-family: var(--font-body);
-	font-size: var(--step-0);
+	--fs: var(--step-0);
 	font-weight: 700;
 	line-height: 1.35;
 }
@@ -6069,7 +6485,7 @@ html:not(.js) .site-footer__cookies {
 	}
 }
 
-/* Контакты: 01 Компания · 02 Связь · 03 Адрес */
+/* Контакты: Компания · Связь · Адрес */
 .contacts__grid {
 	display: grid;
 	gap: var(--space-xl) var(--space-l);
@@ -6090,11 +6506,6 @@ html:not(.js) .site-footer__cookies {
 	border-bottom: 1px solid var(--color-ink);
 	font-size: var(--fs-h3);
 	text-transform: uppercase;
-}
-
-.contacts__num {
-	font-size: var(--step-0);
-	color: var(--color-accent);
 }
 
 .contacts__list {
@@ -6126,7 +6537,6 @@ html:not(.js) .site-footer__cookies {
 	font-weight: 500;
 	color: var(--color-ink);
 	text-decoration: none;
-	overflow-wrap: anywhere;
 }
 
 .contacts__big:hover {

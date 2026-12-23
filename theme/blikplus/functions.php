@@ -12,6 +12,7 @@ define( 'BLIKPLUS_URI', get_template_directory_uri() );
 require_once BLIKPLUS_DIR . '/inc/setup.php';
 require_once BLIKPLUS_DIR . '/inc/cleanup.php';
 require_once BLIKPLUS_DIR . '/inc/assets.php';
+require_once BLIKPLUS_DIR . '/inc/typography.php';
 require_once BLIKPLUS_DIR . '/inc/icons.php';
 require_once BLIKPLUS_DIR . '/inc/logo.php';
 require_once BLIKPLUS_DIR . '/inc/landscape.php';

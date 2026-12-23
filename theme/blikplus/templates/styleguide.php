@@ -222,7 +222,7 @@ get_header();
 
 <div class="page-head theme-dark">
 <div class="container">
-	<nav class="breadcrumbs" aria-label="Хлебные крошки">
+	<nav class="breadcrumbs" aria-label="Хлебные крошки, пример">
 		<ol>
 			<li><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Главная</a></li>
 			<li><span aria-current="page">Витрина компонентов</span></li>
@@ -257,7 +257,7 @@ get_header();
 		?>
 		<ul class="sg-logos">
 			<li class="sg-logo">
-				<div class="sg-logo__stage"><a class="brand" href="#logo"><?php echo blikplus_logo( 'row', array( 'run' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a></div>
+				<div class="sg-logo__stage"><a class="brand" href="#logo" aria-label="Блик+"><?php echo blikplus_logo( 'row', array( 'run' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a></div>
 				<span class="sg-label">row · шапка (run — ток при наведении), подвал — на тёмном</span>
 			</li>
 			<li class="sg-logo">
@@ -448,7 +448,6 @@ get_header();
 			'template-parts/components/section-head',
 			null,
 			array(
-				'num'   => '01',
 				'title' => 'Виды работ',
 				'id'    => 'services-title',
 				'lead'  => 'Пять направлений, каждое — отдельная страница. Line-art нарисован для «Блик+», без чужих иллюстраций.',
@@ -476,7 +475,6 @@ get_header();
 			'template-parts/components/section-head',
 			null,
 			array(
-				'num'   => '02',
 				'title' => 'Проекты',
 				'id'    => 'projects-title',
 				'lead'  => 'Объекты из референт-листа. Пока нет фотографий — вместо них заглушка с line-art.',
@@ -487,7 +485,7 @@ get_header();
 			)
 		);
 		?>
-		<ul class="grid grid--4">
+		<ul class="grid grid--cards">
 			<?php foreach ( $projects as $project ) : ?>
 				<li>
 					<?php get_template_part( 'template-parts/cards/project', null, $project + array( 'url' => $url( '/projects/' ) ) ); ?>
@@ -504,7 +502,6 @@ get_header();
 			'template-parts/components/section-head',
 			null,
 			array(
-				'num'   => '03',
 				'title' => 'Компания в цифрах',
 				'id'    => 'stats-title',
 				'lead'  => 'Цифры из референт-листа и документов компании. Перед запуском их подтвердит руководство.',
@@ -522,7 +519,6 @@ get_header();
 			'template-parts/components/section-head',
 			null,
 			array(
-				'num'   => '04',
 				'title' => 'Как мы работаем',
 				'id'    => 'steps-title',
 				'lead'  => 'Нумерованные этапы вместо сплошного текста — приём эталона.',
@@ -540,7 +536,6 @@ get_header();
 			'template-parts/components/section-head',
 			null,
 			array(
-				'num'   => '05',
 				'title' => 'Параметры объекта',
 				'id'    => 'spec-title',
 				'lead'  => 'Таблица из двух колонок с тонкими разделителями. На телефоне название встаёт над значением.',

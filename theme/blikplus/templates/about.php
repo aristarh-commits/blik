@@ -36,8 +36,6 @@ while ( have_posts() ) :
 	endif;
 endwhile;
 
-// Номера разделов 01, 02… по порядку показанных блоков: пустой блок не оставляет дыры в нумерации.
-$blikplus_num   = 0;
 $blikplus_stats = array_filter( (array) blikplus_company( 'stats' ), static fn( $row ): bool => '' !== ( $row['value'] ?? '' ) );
 if ( $blikplus_stats ) :
 	?>
@@ -48,7 +46,6 @@ if ( $blikplus_stats ) :
 				'template-parts/components/section-head',
 				null,
 				array(
-					'num'   => sprintf( '%02d', ++$blikplus_num ),
 					'title' => __( 'Компания в цифрах', 'blikplus' ),
 					'id'    => 'about-stats-title',
 				)
@@ -70,7 +67,6 @@ if ( $blikplus_history ) :
 				'template-parts/components/section-head',
 				null,
 				array(
-					'num'   => sprintf( '%02d', ++$blikplus_num ),
 					'title' => __( 'История', 'blikplus' ),
 					'id'    => 'about-history-title',
 				)
@@ -92,7 +88,6 @@ if ( $blikplus_regions ) :
 				'template-parts/components/section-head',
 				null,
 				array(
-					'num'   => sprintf( '%02d', ++$blikplus_num ),
 					'title' => __( 'География работы', 'blikplus' ),
 					'id'    => 'about-geo-title',
 					'lead'  => __( 'Юг России: регионы, где мы построили объекты. Название региона в списке ведёт к его проектам.', 'blikplus' ),
@@ -134,7 +129,6 @@ if ( $blikplus_docs ) :
 				'template-parts/components/section-head',
 				null,
 				array(
-					'num'   => sprintf( '%02d', ++$blikplus_num ),
 					'title' => __( 'Допуски', 'blikplus' ),
 					'id'    => 'about-docs-title',
 					'link'  => array(
@@ -144,7 +138,7 @@ if ( $blikplus_docs ) :
 				)
 			);
 			?>
-			<ul class="grid grid--3" role="list" data-reveal="stagger">
+			<ul class="grid grid--cards" role="list" data-reveal="stagger">
 				<?php foreach ( $blikplus_docs as $blikplus_doc ) : ?>
 					<li><?php get_template_part( 'template-parts/cards/document', null, blikplus_document_card( $blikplus_doc ) ); ?></li>
 				<?php endforeach; ?>

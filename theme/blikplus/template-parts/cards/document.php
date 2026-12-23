@@ -40,17 +40,17 @@ $status = $args['valid_until'] || $args['number'] || $args['issued'];
 ?>
 <article class="card-doc">
 	<?php echo blikplus_icon( 'file', 'card-doc__icon' ); // phpcs:ignore WordPress.Security.EscapeOutput -- статичный SVG. ?>
-	<div>
-		<h3 class="card-doc__title"><?php echo esc_html( $args['title'] ); ?></h3>
+	<div class="card-doc__main">
+		<h3 class="card-doc__title"<?php echo blikplus_fit( $args['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- число собрано в blikplus_fit(). ?>><?php echo blikplus_caps( $args['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?></h3>
 		<dl class="card-doc__meta">
 			<?php if ( $args['number'] ) : ?>
-				<div><dt><?php esc_html_e( 'Номер:', 'blikplus' ); ?></dt><dd><?php echo esc_html( $args['number'] ); ?></dd></div>
+				<div><dt><?php esc_html_e( 'Номер:', 'blikplus' ); ?></dt><dd><?php echo blikplus_text( $args['number'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?></dd></div>
 			<?php endif; ?>
 			<?php if ( $args['issued'] ) : ?>
 				<div><dt><?php esc_html_e( 'Выдан:', 'blikplus' ); ?></dt><dd><?php echo esc_html( $format( $args['issued'] ) ); ?></dd></div>
 			<?php endif; ?>
 			<?php if ( $args['issuer'] ) : ?>
-				<div><dt><?php esc_html_e( 'Кем:', 'blikplus' ); ?></dt><dd><?php echo esc_html( $args['issuer'] ); ?></dd></div>
+				<div><dt><?php esc_html_e( 'Кем:', 'blikplus' ); ?></dt><dd><?php echo blikplus_text( $args['issuer'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?></dd></div>
 			<?php endif; ?>
 		</dl>
 	</div>

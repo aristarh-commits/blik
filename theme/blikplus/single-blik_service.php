@@ -111,7 +111,7 @@ while ( have_posts() ) :
 					)
 				);
 				?>
-				<ul class="grid grid--3" role="list" data-reveal="stagger">
+				<ul class="grid grid--cards" role="list" data-reveal="stagger">
 					<?php foreach ( $blikplus_docs as $blikplus_doc ) : ?>
 						<li><?php get_template_part( 'template-parts/cards/document', null, blikplus_document_card( $blikplus_doc ) ); ?></li>
 					<?php endforeach; ?>

@@ -83,14 +83,14 @@ $year    = (int) wp_date( 'Y' );
 					<div class="footer-col">
 						<p class="footer-col__title">
 							<?php if ( $column['url'] ) : ?>
-								<a href="<?php echo esc_url( $column['url'] ); ?>"><?php echo esc_html( $column['title'] ); ?></a>
+								<a href="<?php echo esc_url( $column['url'] ); ?>"><?php echo blikplus_text( $column['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?></a>
 							<?php else : ?>
-								<?php echo esc_html( $column['title'] ); ?>
+								<?php echo blikplus_text( $column['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?>
 							<?php endif; ?>
 						</p>
 						<ul class="footer-col__list">
 							<?php foreach ( $column['children'] as $link ) : ?>
-								<li><a href="<?php echo esc_url( $link['url'] ); ?>"><?php echo esc_html( $link['title'] ); ?></a></li>
+								<li><a href="<?php echo esc_url( $link['url'] ); ?>"><?php echo blikplus_text( $link['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?></a></li>
 							<?php endforeach; ?>
 						</ul>
 					</div>
@@ -139,11 +139,11 @@ $year    = (int) wp_date( 'Y' );
 			<p>
 				&copy; <?php echo esc_html( $founded < $year ? $founded . '–' . $year : (string) $year ); ?>
 				<?php echo esc_html( $company['legal_name'] ); ?>
-				· <?php echo esc_html( 'ИНН ' . $company['inn'] . ' · ОГРН ' . $company['ogrn'] ); ?>
+				· <?php echo blikplus_text( 'ИНН ' . $company['inn'] . ' · ОГРН ' . $company['ogrn'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?>
 			</p>
 			<ul class="site-footer__legal">
 				<?php foreach ( $legal as $link ) : ?>
-					<li><a href="<?php echo esc_url( $link['url'] ); ?>"><?php echo esc_html( $link['title'] ); ?></a></li>
+					<li><a href="<?php echo esc_url( $link['url'] ); ?>"><?php echo blikplus_text( $link['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?></a></li>
 				<?php endforeach; ?>
 				<li class="site-footer__cookies"><button class="link-button" type="button" data-cookie-settings><?php esc_html_e( 'Настройки cookie', 'blikplus' ); ?></button></li>
 			</ul>

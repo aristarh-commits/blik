@@ -19,9 +19,9 @@ if ( ! $items ) {
 			<?php if ( ! empty( $item['year'] ) ) : ?>
 				<span class="timeline__year"><?php echo esc_html( $item['year'] ); ?></span>
 			<?php endif; ?>
-			<h3 class="timeline__title"><?php echo esc_html( $item['title'] ?? '' ); ?></h3>
+			<h3 class="timeline__title"<?php echo blikplus_fit( (string) ( $item['title'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- число собрано в blikplus_fit(). ?>><?php echo blikplus_caps( (string) ( $item['title'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?></h3>
 			<?php if ( ! empty( $item['text'] ) ) : ?>
-				<p class="timeline__text"><?php echo esc_html( $item['text'] ); ?></p>
+				<p class="timeline__text"><?php echo blikplus_text( $item['text'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?></p>
 			<?php endif; ?>
 		</li>
 	<?php endforeach; ?>

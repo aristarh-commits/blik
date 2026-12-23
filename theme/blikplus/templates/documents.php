@@ -42,14 +42,13 @@ foreach ( $blikplus_groups as $blikplus_index => $blikplus_group ) :
 				'template-parts/components/section-head',
 				null,
 				array(
-					'num'   => sprintf( '%02d', $blikplus_index + 1 ),
 					'title' => $blikplus_group['title'],
 					'id'    => $blikplus_id,
 					'lead'  => $blikplus_group['description'],
 				)
 			);
 			?>
-			<ul class="grid grid--3" role="list" data-reveal="stagger">
+			<ul class="grid grid--cards" role="list" data-reveal="stagger">
 				<?php foreach ( $blikplus_group['documents'] as $blikplus_doc ) : ?>
 					<li><?php get_template_part( 'template-parts/cards/document', null, blikplus_document_card( $blikplus_doc ) ); ?></li>
 				<?php endforeach; ?>

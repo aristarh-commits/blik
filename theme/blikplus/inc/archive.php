@@ -171,6 +171,27 @@ add_action(
 	}
 );
 
+/*
+ * В разделе «Проекты» объекты с фотографиями стоят первыми: им достаются крупные
+ * карточки. Внутри каждой группы порядок прежний — новые выше.
+ */
+add_filter(
+	'the_posts',
+	static function ( array $posts, WP_Query $query ): array {
+		if ( is_admin() || ! $query->is_main_query() || ! $query->is_post_type_archive( 'blik_project' ) ) {
+			return $posts;
+		}
+		$rank = array();
+		foreach ( $posts as $post ) {
+			$rank[ $post->ID ] = has_post_thumbnail( $post ) || blikplus_meta( 'gallery', $post ) ? 0 : 1;
+		}
+		usort( $posts, static fn( WP_Post $a, WP_Post $b ): int => $rank[ $a->ID ] <=> $rank[ $b->ID ] );
+		return $posts;
+	},
+	10,
+	2
+);
+
 /**
  * Условия фильтра проектов для WP_Query: tax_query и meta_query.
  *

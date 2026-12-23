@@ -304,6 +304,17 @@ function blikplus_project_card( WP_Post $post ): array {
 }
 
 /**
+ * Крупная ли карточка в сетке .grid--cards: когда ряды по четыре не делятся поровну,
+ * первые две занимают полстроки (раздел 5 в main.css).
+ *
+ * @param int $index Номер карточки с нуля.
+ * @param int $count Сколько карточек в сетке.
+ */
+function blikplus_grid_wide( int $index, int $count ): bool {
+	return $index < 2 && in_array( $count % 4, array( 1, 2 ), true );
+}
+
+/**
  * Проекты для главной: сначала отмеченные «Показывать на главной» (новые годы
  * первыми), затем последние добавленные — всего не больше $limit.
  *
@@ -419,68 +430,6 @@ function blikplus_latest_news( int $limit = 4 ): array {
 			'no_found_rows'  => true,
 		)
 	);
-}
-
-/**
- * Неразрывный пробел между числом и единицей («110 кВ», «60 МВт») и после «№»:
- * такие пары не разъезжаются по разным строкам. Работает для заголовков,
- * текстов, лидов и подписей к фото, а в шаблонах — для заголовков разделов,
- * таблиц параметров и этапов.
- *
- * @param mixed $text Текст.
- * @return mixed
- */
-function blikplus_nbsp( $text ) {
-	if ( ! is_string( $text ) ) {
-		return $text; // Фильтры иногда отдают не строку — не трогаем.
-	}
-	$text = (string) preg_replace( '/(\d) (?=(?:кВ|кВА|кВт|МВт|МВА|км|ч)(?![\p{L}\d]))/u', "$1\u{00A0}", $text );
-	return str_replace( '№ ', "№\u{00A0}", $text );
-}
-
-foreach ( array( 'the_title', 'the_content', 'get_the_excerpt', 'wp_get_attachment_caption' ) as $blikplus_filter ) {
-	add_filter( $blikplus_filter, 'blikplus_nbsp', 20 );
-}
-unset( $blikplus_filter );
-
-/**
- * Заголовок с ключевым словом цветом тока: «Электроснабжение под ключ *до 220 кВ*»
- * → <em>до 220 кВ</em>. Без звёздочек выделяется класс напряжения в конце
- * («…до 220 кВ»), если он есть. Возвращает безопасный HTML.
- *
- * @param string $text Текст заголовка (из настроек или записи).
- * @param bool   $auto Искать класс напряжения, если звёздочек нет.
- */
-function blikplus_accent( string $text, bool $auto = true ): string {
-	$html = esc_html( (string) blikplus_nbsp( $text ) );
-	if ( str_contains( $html, '*' ) ) {
-		$html = (string) preg_replace( '/\*([^*]+)\*/u', '<em>$1</em>', $html );
-	} elseif ( $auto ) {
-		$html = (string) preg_replace( '/((?:до|0,4–)\s*\d+[\s\x{00A0}]*кВ)\s*$/u', '<em>$1</em>', $html, 1 );
-	}
-	return blikplus_units( $html );
-}
-
-/**
- * Единицы со строчными буквами («кВ», «кВт», «МВт», «кВА») в обёртке
- * <span class="unit">: в заголовках прописными (text-transform: uppercase)
- * они остаются «кВ», а не превращаются в «КВ» и «МВТ». На вход — уже
- * экранированный HTML.
- *
- * @param string $html Экранированный текст.
- */
-function blikplus_units( string $html ): string {
-	return (string) preg_replace( '/(?<![\p{L}\d])(кВА|кВт|кВ|МВт)(?![\p{L}\d])/u', '<span class="unit">$1</span>', $html );
-}
-
-/**
- * Текст для подписи прописными: экранирует, ставит неразрывные пробелы,
- * сохраняет регистр единиц. Возвращает безопасный HTML.
- *
- * @param string $text Текст (не HTML).
- */
-function blikplus_caps( string $text ): string {
-	return blikplus_units( esc_html( (string) blikplus_nbsp( $text ) ) );
 }
 
 /**

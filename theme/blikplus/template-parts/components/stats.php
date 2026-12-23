@@ -24,7 +24,7 @@ if ( ! $items ) {
 		$count = preg_match( '/^\d+$/', $value ) && (int) $value >= 10 && ( (int) $value < 1900 || (int) $value > 2100 );
 		?>
 		<div class="stat">
-			<dt class="stat__label"><?php echo esc_html( $item['label'] ?? '' ); ?></dt>
+			<dt class="stat__label"><?php echo esc_html( blikplus_glue( blikplus_nbsp( (string) ( $item['label'] ?? '' ) ), true ) ); ?></dt>
 			<dd class="stat__value">
 				<?php if ( ! empty( $item['prefix'] ) ) : ?>
 					<span class="stat__affix"><?php echo esc_html( $item['prefix'] ); ?></span>

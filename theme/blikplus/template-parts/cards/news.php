@@ -32,7 +32,7 @@ $timestamp = $args['date'] ? strtotime( $args['date'] ) : false;
 				<?php echo esc_html( wp_date( 'j F Y', $timestamp ) ); ?>
 			</time>
 		<?php endif; ?>
-		<<?php echo esc_html( $heading ); ?> class="card-news__title"><?php echo esc_html( $args['title'] ); ?></<?php echo esc_html( $heading ); ?>>
+		<<?php echo esc_html( $heading ); ?> class="card-news__title"<?php echo blikplus_fit( $args['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- число собрано в blikplus_fit(). ?>><?php echo blikplus_caps( $args['title'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?></<?php echo esc_html( $heading ); ?>>
 	</div>
 	<span class="card-news__more"><?php echo blikplus_icon( 'arrow-up-right' ); // phpcs:ignore WordPress.Security.EscapeOutput -- статичный SVG. ?></span>
 </a>

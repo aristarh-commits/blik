@@ -10,6 +10,7 @@
 
 	const energy = window.blikEnergy;
 	const freeze = (host) => {
+		host.classList.add('is-still');
 		const image = host.querySelector('img.holo__still');
 		if (image && host.dataset.still) {
 			image.src = host.dataset.still;

@@ -22,9 +22,9 @@ $columns = (int) ceil( $count / ceil( $count / 5 ) );
 	<?php foreach ( $items as $index => $item ) : ?>
 		<li class="step">
 			<span class="step__num" aria-hidden="true"><?php echo esc_html( sprintf( '%02d', $index + 1 ) ); ?></span>
-			<h3 class="step__title"><?php echo esc_html( $item['title'] ?? '' ); ?></h3>
+			<h3 class="step__title"<?php echo blikplus_fit( (string) ( $item['title'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- число собрано в blikplus_fit(). ?>><?php echo blikplus_caps( (string) ( $item['title'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?></h3>
 			<?php if ( ! empty( $item['text'] ) ) : ?>
-				<p class="step__text"><?php echo esc_html( blikplus_nbsp( $item['text'] ) ); ?></p>
+				<p class="step__text"><?php echo blikplus_text( $item['text'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?></p>
 			<?php endif; ?>
 		</li>
 	<?php endforeach; ?>

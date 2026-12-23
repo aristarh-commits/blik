@@ -32,7 +32,7 @@ $alt     = (string) get_post_meta( $id, '_wp_attachment_image_alt', true );
 				'alt'           => $alt,
 				'loading'       => empty( $args['eager'] ) ? 'lazy' : 'eager',
 				'fetchpriority' => empty( $args['eager'] ) ? 'auto' : 'high',
-				'sizes'         => empty( $args['large'] ) ? '(min-width: 1024px) 33vw, 100vw' : '(min-width: 1024px) 66vw, 100vw',
+				'sizes'         => empty( $args['large'] ) ? '(min-width: 768px) 33vw, 50vw' : '(min-width: 1024px) 66vw, 100vw',
 			)
 		);
 		?>

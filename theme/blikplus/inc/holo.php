@@ -3,7 +3,8 @@
  * Чертежи под напряжением: объёмные рисунки из светящихся линий там, где на странице
  * нет живого знака. Рисует их assets/js/holo.js, линии моделей лежат в assets/holo/*.js.
  * Скрипты подключаются только на страницах, где чертёж есть. Без JavaScript, WebGL
- * и при настройке «уменьшить движение» виден неподвижный кадр assets/holo/*.webp.
+ * и при настройке «уменьшить движение» виден неподвижный кадр assets/holo/*.webp,
+ * а у карты проектов — рисунок blikplus_holo_map_still().
  * Откуда модели и как устроен их формат — assets/holo/README.md.
  */
 
@@ -127,6 +128,8 @@ function blikplus_holo( string $name, string $css_class = '', array $data = arra
 			$url
 		);
 		$attributes .= ' data-still="' . $url . '"';
+	} elseif ( ! empty( $data['map'] ) ) {
+		$image = blikplus_holo_map_still( $data['map'] );
 	}
 
 	return sprintf(
@@ -136,6 +139,60 @@ function blikplus_holo( string $name, string $css_class = '', array $data = arra
 		esc_attr( implode( ' ', $models ) ),
 		$attributes,
 		$image
+	);
+}
+
+/**
+ * Неподвижная карта для шапки «Проектов»: её точки зависят от базы, поэтому рисует её
+ * сервер, а не файл .webp. Та же картина, что в holo.js (режим map): Волга, кольца
+ * и столбы над регионами; горят те, что подходят под фильтр.
+ *
+ * @param array{regions: array<int, array<string, mixed>>, river: array<int, array{0: float, 1: float}>} $map Данные blikplus_holo_map().
+ */
+function blikplus_holo_map_still( array $map ): string {
+	$lats   = array_map( static fn( array $region ): float => (float) $region['at'][0], $map['regions'] );
+	$lons   = array_map( static fn( array $region ): float => (float) $region['at'][1], $map['regions'] );
+	$middle = ( max( $lats ) + min( $lats ) ) / 2;
+	$center = ( max( $lons ) + min( $lons ) ) / 2;
+	$shrink = cos( deg2rad( $middle ) );
+	$scale  = 400 / max( ( max( $lons ) - min( $lons ) + 1.6 ) * $shrink, max( $lats ) - min( $lats ) );
+	$put    = static fn( array $at ): array => array(
+		round( 300 + ( $at[1] - $center ) * $shrink * $scale, 1 ),
+		round( 300 + ( $middle - $at[0] ) * $scale * 0.72, 1 ),
+	);
+
+	$river = array();
+	foreach ( $map['river'] as $at ) {
+		if ( $at[0] < max( $lats ) + 0.9 && $at[0] > min( $lats ) - 0.9 ) {
+			$river[] = implode( ' ', $put( $at ) );
+		}
+	}
+
+	// Дальние регионы (севернее) — раньше: ближние столбы стоят поверх них.
+	usort( $map['regions'], static fn( array $a, array $b ): int => $b['at'][0] <=> $a['at'][0] );
+	$towers = '';
+	$frame  = array( INF, INF, -INF, -INF ); // рамка рисунка: столбы вместе с подписями
+	foreach ( $map['regions'] as $region ) {
+		list( $x, $y ) = $put( $region['at'] );
+		$tall          = round( 34 + 26 * sqrt( (float) $region['count'] ) );
+		$half          = 4 + 4.6 * mb_strlen( $region['name'] );
+		$frame         = array( min( $frame[0], $x - $half ), min( $frame[1], $y - $tall - 32 ), max( $frame[2], $x + $half ), max( $frame[3], $y + 16 ) );
+		$towers       .= sprintf(
+			'<g class="holo__region%1$s" transform="translate(%2$s %3$s)"><ellipse rx="25" ry="11"/><ellipse rx="14" ry="6"/><path d="M-5 0V-%4$s M5 0V-%4$s M0 2V-%4$s"/><ellipse cy="-%4$s" rx="5" ry="2.2"/><circle cy="-%4$s" r="3"/><text y="-%5$s">%6$s</text></g>',
+			$region['on'] ? '' : ' is-off',
+			$x,
+			$y,
+			$tall,
+			$tall + 14,
+			esc_html( $region['name'] )
+		);
+	}
+
+	return sprintf(
+		'<svg class="holo__still holo__map" viewBox="%s" preserveAspectRatio="xMidYMid meet" focusable="false">%s%s</svg>',
+		implode( ' ', array_map( 'round', array( $frame[0], $frame[1], $frame[2] - $frame[0], $frame[3] - $frame[1] ) ) ),
+		$river ? '<path class="holo__river" d="M' . implode( 'L', $river ) . '"/>' : '',
+		$towers
 	);
 }
 

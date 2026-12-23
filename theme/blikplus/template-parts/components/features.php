@@ -22,9 +22,9 @@ $heading = in_array( $args['heading'] ?? 'h3', array( 'h2', 'h3', 'h4' ), true )
 	<?php foreach ( $items as $index => $item ) : ?>
 		<li class="feature">
 			<span class="feature__num" aria-hidden="true"><?php echo esc_html( sprintf( '%02d', $index + 1 ) ); ?></span>
-			<<?php echo esc_html( $heading ); ?> class="feature__title"><?php echo esc_html( $item['title'] ?? '' ); ?></<?php echo esc_html( $heading ); ?>>
+			<<?php echo esc_html( $heading ); ?> class="feature__title"<?php echo blikplus_fit( (string) ( $item['title'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- число собрано в blikplus_fit(). ?>><?php echo blikplus_caps( (string) ( $item['title'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?></<?php echo esc_html( $heading ); ?>>
 			<?php if ( ! empty( $item['text'] ) ) : ?>
-				<p class="feature__text"><?php echo esc_html( $item['text'] ); ?></p>
+				<p class="feature__text"><?php echo blikplus_text( $item['text'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_text(). ?></p>
 			<?php endif; ?>
 		</li>
 	<?php endforeach; ?>

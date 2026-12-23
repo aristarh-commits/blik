@@ -56,6 +56,7 @@ if ( ! $video && ! $photos && ! $steps ) {
 									'large',
 									false,
 									array(
+										'alt'     => $caption ? '' : (string) get_post_meta( $photo, '_wp_attachment_image_alt', true ),
 										'loading' => 'lazy',
 										'sizes'   => '(min-width: 1024px) 40vw, 85vw',
 									)

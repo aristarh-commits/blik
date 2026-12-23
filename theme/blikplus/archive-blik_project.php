@@ -97,12 +97,12 @@ get_template_part(
 		</p>
 
 		<?php if ( have_posts() ) : ?>
-			<ul class="grid grid--4" role="list" data-reveal="stagger">
+			<ul class="grid grid--cards" role="list" data-reveal="stagger">
 				<?php
 				while ( have_posts() ) :
 					the_post();
 					?>
-					<li><?php get_template_part( 'template-parts/cards/project', null, blikplus_project_card( get_post() ) + array( 'heading' => 'h2' ) ); ?></li>
+					<li><?php get_template_part( 'template-parts/cards/project', null, blikplus_project_card( get_post() ) + array( 'heading' => 'h2', 'wide' => blikplus_grid_wide( $GLOBALS['wp_query']->current_post, $GLOBALS['wp_query']->post_count ) ) ); ?></li>
 				<?php endwhile; ?>
 			</ul>
 			<?php blikplus_pagination(); ?>

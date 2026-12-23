@@ -45,7 +45,6 @@ if ( $args['dark'] ) {
 	$classes .= ' section--surface';
 }
 $classes = trim( $classes . ' ' . $args['class'] );
-$columns = min( 4, max( 2, count( $args['projects'] ) ) );
 ?>
 <section class="<?php echo esc_attr( $classes ); ?>" aria-labelledby="<?php echo esc_attr( $args['id'] ); ?>">
 	<div class="container">
@@ -61,9 +60,9 @@ $columns = min( 4, max( 2, count( $args['projects'] ) ) );
 			)
 		);
 		?>
-		<ul class="grid grid--<?php echo esc_attr( (string) $columns ); ?>" role="list" data-reveal="stagger">
-			<?php foreach ( $args['projects'] as $project ) : ?>
-				<li><?php get_template_part( 'template-parts/cards/project', null, blikplus_project_card( $project ) ); ?></li>
+		<ul class="grid grid--cards" role="list" data-reveal="stagger">
+			<?php foreach ( array_values( $args['projects'] ) as $index => $project ) : ?>
+				<li><?php get_template_part( 'template-parts/cards/project', null, blikplus_project_card( $project ) + array( 'wide' => blikplus_grid_wide( $index, count( $args['projects'] ) ) ) ); ?></li>
 			<?php endforeach; ?>
 		</ul>
 	</div>
