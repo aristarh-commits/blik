@@ -10,7 +10,7 @@
  *     @type string    $lead     Пояснение. Необязательно.
  *     @type array     $link     [ 'url' => ..., 'label' => ... ]; по умолчанию «Все проекты».
  *     @type bool      $surface  Серый фон.
- *     @type bool      $dark     Графит с чертёжной сеткой (главная).
+ *     @type bool      $dark     На графите (главная).
  *     @type string    $class    Доп. класс секции.
  * }
  */
@@ -40,7 +40,7 @@ if ( ! $args['projects'] ) {
 
 $classes = 'section';
 if ( $args['dark'] ) {
-	$classes .= ' theme-dark blueprint';
+	$classes .= ' theme-dark';
 } elseif ( $args['surface'] ) {
 	$classes .= ' section--surface';
 }

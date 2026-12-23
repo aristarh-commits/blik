@@ -220,7 +220,7 @@ $toc = array(
 get_header();
 ?>
 
-<div class="page-head theme-dark blueprint">
+<div class="page-head theme-dark">
 <div class="container">
 	<nav class="breadcrumbs" aria-label="Хлебные крошки">
 		<ol>

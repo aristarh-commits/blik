@@ -1,6 +1,6 @@
 <?php
 /**
- * Шапка внутренней страницы: графитовая полоса на всю ширину с чертёжной сеткой —
+ * Шапка внутренней страницы: графитовая полоса на всю ширину —
  * хлебные крошки, H1 КАПСОМ, лид, справа — line-art цветом тока.
  *
  * @var array $args {
@@ -55,7 +55,7 @@ if ( $view ) {
 	$args['art'] = '';
 }
 ?>
-<div class="page-head theme-dark blueprint<?php echo esc_attr( $kind ); ?>" data-storm="0.8">
+<div class="page-head theme-dark<?php echo esc_attr( $kind ); ?>" data-storm="0.8">
 <?php echo $view; // phpcs:ignore WordPress.Security.EscapeOutput -- разметка собрана в blikplus_landscape_view() или blikplus_holo(). ?>
 <div class="container">
 	<?php if ( $args['crumbs'] ) : ?>

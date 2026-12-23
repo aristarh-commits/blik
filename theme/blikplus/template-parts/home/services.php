@@ -19,7 +19,7 @@ if ( ! $services ) {
 	return;
 }
 ?>
-<section class="section home-cycle theme-dark blueprint" aria-labelledby="home-services-title">
+<section class="section home-cycle theme-dark" aria-labelledby="home-services-title">
 	<div class="container">
 		<?php
 		get_template_part(

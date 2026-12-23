@@ -565,15 +565,8 @@
 		ctx.lineWidth = 1;
 		ctx.strokeStyle = 'rgb(255 255 255 / 0.07)';
 		ctx.beginPath();
-		for (let i = 0; i <= 12; i += 1) {
-			const x = left + ((right - left) * i) / 12;
-			ctx.moveTo(x, y - height / 2);
-			ctx.lineTo(x, y + height / 2);
-		}
-		[-0.5, 0, 0.5].forEach((level) => {
-			ctx.moveTo(left, y + height * level);
-			ctx.lineTo(right, y + height * level);
-		});
+		ctx.moveTo(left, y);
+		ctx.lineTo(right, y);
 		ctx.stroke();
 		// К краям линия гаснет: рисуем её кусками с разной яркостью.
 		const pieces = 11;
@@ -895,8 +888,6 @@
 				const add = (a, b, order, kind, weight = 1) => rows.push(...a, ...b, order, kind, weight, 0, 0, 0);
 				const line = (list, order, kind) => list.slice(1).forEach((point, i) => add(list[i], point, order(i / list.length), kind));
 				const range = (from, to, step) => Array.from({ length: Math.floor((to - from) / step + 1e-6) + 1 }, (_, i) => from + i * step);
-				range(Math.ceil(south), north, 1).forEach((lat) => line(range(west, east, (east - west) / 14).map((lon) => put([lat, lon])), (t) => t * 0.6, 1));
-				range(Math.ceil(west), east, 1).forEach((lon) => line(range(south, north, (north - south) / 14).map((lat) => put([lat, lon])), (t) => t * 0.6, 1));
 				line(river.filter(([lat]) => lat < north && lat > south).map((point) => put(point, 0.002)), (t) => 0.2 + t * 0.6, 2);
 				holo.regions = regions.map((region) => {
 					const [x, , z] = put(region.at);

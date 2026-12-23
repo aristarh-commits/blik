@@ -43,7 +43,6 @@ $pins  = blikplus_landscape_pins();
 		);
 	}
 	?>
-	<div class="hero__grid blueprint" aria-hidden="true"></div>
 	<div class="hero__scene" <?php echo blikplus_landscape_attributes(); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в функции. ?> aria-hidden="true"></div>
 
 	<div class="container hero__inner">

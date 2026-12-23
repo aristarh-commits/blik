@@ -4,7 +4,7 @@
  * Что происходит: ток заполняет ленты знака, с острия зелёной стрелки уходит
  * волной через буквы и зажигает плюс. Дальше сцена живёт спокойно: блик медленно
  * ходит по граням букв, раз в несколько секунд проходит новый импульс, а за
- * курсором движется свет — он проявляет стекло и чертёжную сетку подвала.
+ * курсором движется свет — он проявляет стекло.
  *
  * Как устроено: WebGL 2, один прямоугольник и один шейдер, без библиотек.
  * Контуры берутся из SVG-логотипа, который уже стоит в подвале (inc/logo.php),
@@ -54,7 +54,6 @@ uniform sampler2D uFlow;   // Координаты вдоль и поперёк 
 uniform vec2 uSize;        // Холст, px.
 uniform vec3 uView;        // Единиц в одном px; левый верхний угол холста.
 uniform vec4 uBox;         // Прямоугольник карты расстояний.
-uniform vec4 uGrid;        // Чертёжная сетка: сдвиг x, y; шаг; толщина — в px холста.
 uniform vec2 uPlus;        // Центр плюса.
 uniform vec2 uTip;         // Остриё зелёной стрелки.
 uniform float uTime;
@@ -207,13 +206,8 @@ void main() {
 	float gap = smoothstep(uTip.x - 2.0, uTip.x + 3.0, p.x) * smoothstep(76.0, 66.0, p.x);
 	air += HOT * uHead.w * gap * exp(-abs(jet.y) / 0.32) * (exp(-jet.x * jet.x / 30.0) + step(jet.x, 0.0) * 0.5 * exp(min(jet.x, 0.0) / 10.0)) * 0.9;
 
-	// Сетка подвала проявляется там, куда падает свет.
-	vec2 cell = mod(frag + uGrid.xy, uGrid.z);
-	float line = 1.0 - min(step(uGrid.w, cell.x), step(uGrid.w, cell.y));
-	vec2 toKey = (p - uKey.xy) / 40.0;
+	// Свет вокруг курсора.
 	vec2 toCursor = (p - uCursor.xy) / 20.0;
-	float seen = uKey.z * 0.35 * exp(-dot(toKey, toKey)) + uCursor.z * exp(-dot(toCursor, toCursor)) + uLit.w * 0.5 * exp(-dot(toPlus, toPlus) / 900.0);
-	air += mix(ENERGY, WARM, 0.25) * line * seen * 0.055;
 	air += WARM * uCursor.z * 0.006 * exp(-dot(toCursor, toCursor));
 
 	// К верхнему краю холста свет сходит на нет, без видимой границы.
@@ -452,7 +446,6 @@ void main() {
 		gl.viewport(0, 0, canvas.width, canvas.height);
 		uniform('uSize', canvas.width, canvas.height);
 		uniform('uView', unit / ratio, (base.left - area.left) * unit, -rise * unit);
-		uniform('uGrid', 0, (base.height - height) * ratio, 80 * ratio, Math.max(1, ratio));
 	};
 
 	/* ---------- Сценарий ---------- */

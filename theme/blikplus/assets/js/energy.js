@@ -10,7 +10,6 @@
  * 6. Шапки страниц и блок консультации.
  * 7. Наведение: ток обегает кнопки и карточки; нажатие — разряд.
  * 8. Перескоки: виды работ → схема, регионы → карта, этапы, цифры, провода.
- * 9. Сетка чертежа загорается под курсором.
  *
  * Файл ничего не делает при «уменьшить движение»: страница остаётся такой же,
  * только неподвижной. Вспышки ограничены: не чаще одной в 0,9 с и не больше
@@ -1061,34 +1060,6 @@ void main() {
 			}
 		});
 	});
-
-	/* ---------- 9. Сетка под курсором ---------- */
-	if (mouse.matches) {
-		document.querySelectorAll('.blueprint:not(.site-footer)').forEach((sheet) => {
-			const host = sheet.matches('.hero__grid') ? sheet.closest('.hero') : sheet;
-			const light = document.createElement('i');
-			light.className = 'blueprint__light';
-			light.setAttribute('aria-hidden', 'true');
-			sheet.append(light);
-			let frame = 0;
-			let point = null;
-			host.addEventListener('pointermove', (event) => {
-				point = event;
-				frame ||= requestAnimationFrame(() => {
-					frame = 0;
-					const box = sheet.getBoundingClientRect();
-					light.style.setProperty('--x', `${(point.clientX - box.left).toFixed(0)}px`);
-					light.style.setProperty('--y', `${(point.clientY - box.top).toFixed(0)}px`);
-					light.classList.add('is-on');
-				});
-			}, { passive: true });
-			host.addEventListener('pointerleave', () => {
-				cancelAnimationFrame(frame);
-				frame = 0;
-				light.classList.remove('is-on');
-			});
-		});
-	}
 
 	// Для чертежей (holo.js) и страниц, где разряд рисует не этот файл.
 	window.blikEnergy = { TONES, toneOf, lightning, stroke, flare, overlay, jump, surge, charge, burst, watch, whileSeen, visible, random, clamp, mouse, wide };

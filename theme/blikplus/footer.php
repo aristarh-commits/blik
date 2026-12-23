@@ -39,7 +39,7 @@ $year    = (int) wp_date( 'Y' );
 ?>
 </main>
 
-<footer class="site-footer blueprint">
+<footer class="site-footer">
 	<div class="container">
 		<div class="site-footer__top">
 			<div class="site-footer__contacts">

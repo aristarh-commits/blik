@@ -27,7 +27,7 @@ $phone = blikplus_company_main_phone();
 $email = blikplus_company( 'email' );
 $form  = home_url( '/contacts/#request' );
 ?>
-<section class="cta theme-dark blueprint" aria-labelledby="cta-title" data-storm="1.1">
+<section class="cta theme-dark" aria-labelledby="cta-title" data-storm="1.1">
 	<?php get_template_part( 'template-parts/components/power-line' ); ?>
 	<div class="wire cta__wire" aria-hidden="true"></div>
 	<div class="container cta__inner">
