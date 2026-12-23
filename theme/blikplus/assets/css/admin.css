@@ -1,0 +1,378 @@
+/*
+ * Админка: поля разделов темы, статусы сроков, страница «Настройки компании».
+ * Цвета — фирменные токены сайта, где они не спорят со стилем WordPress.
+ */
+
+:root {
+	--blik-accent: #1a7540;
+	--blik-accent-tint: #e8f3ec;
+	--blik-danger: #b32d2e;
+	--blik-danger-tint: #fcf0f1;
+	--blik-warning: #8a6100;
+	--blik-warning-tint: #fcf9e8;
+}
+
+/* Поля ------------------------------------------------------------- */
+
+.blik-intro {
+	margin: 0 0 16px;
+	padding: 8px 12px;
+	border-left: 4px solid var(--blik-accent);
+	background: var(--blik-accent-tint);
+}
+
+.blik-fields {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 4px 24px;
+}
+
+.blik-fields--side {
+	grid-template-columns: 1fr;
+}
+
+.blik-field {
+	margin: 0 0 16px;
+	min-width: 0;
+}
+
+.blik-field--wide,
+.blik-field--rows,
+.blik-field--gallery,
+.blik-field--textarea {
+	grid-column: 1 / -1;
+}
+
+.blik-field fieldset {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.blik-label {
+	display: block;
+	margin: 0 0 6px;
+	padding: 0;
+	font-weight: 600;
+}
+
+.blik-help {
+	margin-top: 6px !important;
+}
+
+.blik-number {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.blik-number .small-text {
+	width: 8em;
+}
+
+.blik-check {
+	display: inline-flex;
+	align-items: flex-start;
+	gap: 6px;
+	font-weight: 600;
+}
+
+.blik-check input {
+	margin-top: 2px !important;
+}
+
+.blik-checklist {
+	max-height: 240px;
+	margin: 0;
+	overflow: auto;
+}
+
+.blik-checklist li {
+	margin: 0 0 6px;
+}
+
+/* Файл и галерея */
+
+.blik-media__preview:not(:empty) {
+	margin-bottom: 8px;
+}
+
+.blik-media__thumb {
+	display: block;
+	max-width: 150px;
+	height: auto;
+	border: 1px solid #dcdcde;
+}
+
+.blik-media__file {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-weight: 600;
+	word-break: break-all;
+}
+
+.blik-media__actions {
+	margin: 0;
+}
+
+.blik-media__actions .button-link {
+	margin-left: 8px;
+}
+
+.blik-gallery__list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0 0 8px;
+}
+
+.blik-gallery__list:empty {
+	display: none;
+}
+
+.blik-gallery__item {
+	position: relative;
+	width: 96px;
+	height: 96px;
+	margin: 0;
+	border: 1px solid #dcdcde;
+	background: #f6f7f7;
+	cursor: move;
+}
+
+.blik-gallery__item img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.blik-gallery__remove {
+	position: absolute;
+	top: -8px;
+	right: -8px;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: #1d2327;
+	color: #fff;
+	font-size: 16px;
+	line-height: 24px;
+	cursor: pointer;
+}
+
+.blik-gallery__remove:hover,
+.blik-gallery__remove:focus {
+	background: var(--blik-danger);
+}
+
+.blik-gallery__item.ui-sortable-placeholder {
+	visibility: visible !important;
+	border: 2px dashed #8c8f94;
+	background: transparent;
+}
+
+/* Таблицы строк */
+
+.blik-rows__table {
+	margin-bottom: 8px;
+}
+
+.blik-rows__table td,
+.blik-rows__table th {
+	vertical-align: top;
+}
+
+.blik-rows__handle-col,
+.blik-rows__handle,
+.blik-rows__actions-col,
+.blik-rows__actions {
+	width: 28px;
+	text-align: center;
+}
+
+.blik-rows__handle {
+	color: #8c8f94;
+	cursor: move;
+}
+
+.blik-rows__handle .dashicons,
+.blik-rows__actions .dashicons {
+	margin-top: 6px;
+}
+
+.blik-rows .ui-sortable-helper {
+	display: table;
+	background: #fff;
+	box-shadow: 0 2px 8px rgb(0 0 0 / 15%);
+}
+
+[data-blik-rows-add] .dashicons {
+	margin-top: 4px;
+	font-size: 16px;
+}
+
+/* Статусы сроков ---------------------------------------------------- */
+
+.blik-status {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 2px;
+	font-weight: 600;
+}
+
+.blik-status--expired {
+	background: var(--blik-danger);
+	color: #fff;
+}
+
+.blik-status--soon {
+	background: var(--blik-warning-tint);
+	color: var(--blik-warning);
+	box-shadow: inset 0 0 0 1px #dba617;
+}
+
+.blik-status--valid {
+	background: var(--blik-accent-tint);
+	color: var(--blik-accent);
+}
+
+.blik-status--none {
+	color: #646970;
+	font-weight: 400;
+}
+
+.wp-list-table tr.blik-row--expired > th,
+.wp-list-table tr.blik-row--expired > td {
+	background: var(--blik-danger-tint);
+}
+
+.wp-list-table tr.blik-row--expired > th.check-column {
+	box-shadow: inset 4px 0 0 var(--blik-danger);
+}
+
+.wp-list-table tr.blik-row--soon > th.check-column {
+	box-shadow: inset 4px 0 0 #dba617;
+}
+
+.wp-list-table .column-blik_order {
+	width: 3.5em;
+}
+
+.wp-list-table .column-blik_valid,
+.wp-list-table .column-blik_verified {
+	width: 15em;
+}
+
+.wp-list-table .column-blik_badge,
+.wp-list-table .column-blik_featured {
+	width: 6em;
+}
+
+.blik-yes {
+	color: var(--blik-accent);
+}
+
+/* Виджет на консоли */
+
+.blik-deadlines {
+	margin: 0;
+}
+
+.blik-deadlines li {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 4px 12px;
+	margin: 0;
+	padding: 8px 0;
+	border-bottom: 1px solid #f0f0f1;
+}
+
+.blik-deadlines li:last-child {
+	border-bottom: 0;
+}
+
+/* Настройки компании ------------------------------------------------ */
+
+.blik-settings {
+	max-width: 1100px;
+}
+
+.blik-settings .postbox {
+	margin-top: 20px;
+}
+
+.blik-settings .postbox-header h2 {
+	padding: 8px 12px;
+	font-size: 14px;
+}
+
+.blik-settings .inside {
+	padding-top: 12px;
+}
+
+.blik-settings__lead {
+	max-width: 70ch;
+	font-size: 14px;
+}
+
+/* Заявки ------------------------------------------------------------ */
+
+.blik-request-status {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 2px;
+	font-weight: 600;
+}
+
+.blik-request-status--new {
+	background: var(--blik-accent);
+	color: #fff;
+}
+
+.blik-request-status--work {
+	background: var(--blik-warning-tint);
+	color: var(--blik-warning);
+	box-shadow: inset 0 0 0 1px #dba617;
+}
+
+.blik-request-status--done {
+	color: #646970;
+	font-weight: 400;
+}
+
+.wp-list-table tr.blik-request-row--new .row-title {
+	font-weight: 700;
+}
+
+.wp-list-table tr.blik-request-row--new > th.check-column {
+	box-shadow: inset 4px 0 0 var(--blik-accent);
+}
+
+.wp-list-table tr.blik-request-row--done td,
+.wp-list-table tr.blik-request-row--done .row-title {
+	color: #646970;
+}
+
+.blik-request th {
+	width: 180px;
+}
+
+.blik-request td {
+	word-break: break-word;
+}
+
+.blik-request-meta {
+	margin: 12px 0;
+	padding-top: 12px;
+	border-top: 1px solid #dcdcde;
+}
+
+.blik-request-meta li {
+	margin-bottom: 6px;
+}

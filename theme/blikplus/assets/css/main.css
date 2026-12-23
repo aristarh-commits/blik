@@ -1,0 +1,5859 @@
+/* ==========================================================================
+   БЛИК+ — стили темы. Направление «Под напряжением» (research/04-redizayn.md):
+   графит — витрина, светлая «бумага» — чтение, зелёный — это ток.
+   Шрифты: research/01-analiz-saytov.md, раздел 5.
+   Все компоненты вживую: /styleguide/ (витрина).
+
+   Порядок файла:
+    1. Шрифты            7. Кнопки и ссылки     13. Цифры
+    2. Токены            8. Теги и чипы         14. Этапы
+    3. Основа            9. Заголовки разделов  15. Таблица параметров
+    4. Типографика      10. Шапка страницы      16. Формы
+    5. Раскладка        11. Карточки            17. Модальное окно
+    6. Иконки           12. Заглушки фото       18. CTA
+   19. Шапка сайта  20. Подвал  21. Главная  22. Внутренние страницы
+   23. Витрина      24. Служебное
+   ========================================================================== */
+
+/* ---------- 1. Шрифты: свои файлы (OFL, лицензии в assets/fonts) ---------- */
+@font-face {
+	font-family: "Tektur";
+	font-style: normal;
+	font-weight: 400 900;
+	font-stretch: 75% 100%;
+	font-display: swap;
+	src: url("../fonts/tektur-cyrillic.woff2") format("woff2");
+	unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+	font-family: "Tektur";
+	font-style: normal;
+	font-weight: 400 900;
+	font-stretch: 75% 100%;
+	font-display: swap;
+	src: url("../fonts/tektur-latin.woff2") format("woff2");
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: "Manrope";
+	font-style: normal;
+	font-weight: 200 800;
+	font-display: swap;
+	src: url("../fonts/manrope-cyrillic.woff2") format("woff2");
+	unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+	font-family: "Manrope";
+	font-style: normal;
+	font-weight: 200 800;
+	font-display: swap;
+	src: url("../fonts/manrope-latin.woff2") format("woff2");
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------- 2. Токены ---------- */
+:root {
+	/* Идея «Под напряжением»: тёмный графит — витрина (первый экран, сцены,
+	   проекты, подвал), светлая «бумага» — то, что читают. Зелёный — это ток:
+	   линии, импульсы, одно ключевое слово, активное состояние. Не заливка всего подряд. */
+
+	/* Акцент — зелёный из логотипа «Блик+» (зелёная лента знака). Контраст указан к белому фону. */
+	--color-accent: #37741a;          /* текст, цифры, кнопки — 5.7:1 (5.0:1 к «бумаге») */
+	--color-accent-hover: #3f7f22;    /* наведение — 4.9:1 */
+	--color-accent-bright: #478a28;   /* только крупные элементы — 4.3:1 */
+	--color-energy: #7ccb4f;          /* «ток» на тёмном: линии, импульсы, акцент — 9.6:1 к графиту */
+	--color-energy-hover: #a6de86;
+	--color-energy-glow: rgb(124 203 79 / 0.35);
+	--color-accent-on-dark: var(--color-energy);
+	--color-accent-tint: #edf5e7;     /* светлая подложка уведомлений */
+
+	/* Нейтральная основа */
+	--color-ink: #171719;             /* основной текст на светлом */
+	--color-ink-deep: #070807;
+	--color-night: #0d100f;           /* тёмный графит: фон витринных блоков */
+	--color-night-2: #131715;         /* панели на графите */
+	--color-night-3: #1a1f1c;         /* поднятые панели, наведение */
+	--color-graphite: #47494e;        /* вторичный текст — 9.1:1 */
+	--color-muted: #676973;           /* подписи, рамки полей — 5.5:1 к белому, 4.8:1 к «бумаге» */
+	--color-muted-2: #a4a8ad;         /* текст на тёмном — 8:1 к графиту */
+	--color-surface: #f1f0ec;         /* тёплая «бумага»: светлые блоки и тонкие линии */
+	--color-paper-line: #dcdad3;      /* линии на «бумаге» */
+	--color-white: #fff;
+	--color-line-dark: rgb(255 255 255 / 0.12);
+	--color-line-dark-2: rgb(255 255 255 / 0.22);
+	--color-danger: #b3261e;          /* ошибки форм, истёкшие документы — 6.4:1 */
+	--color-danger-tint: #fbeceb;     /* подложка сообщения об ошибке */
+
+	/* Чертёжная сетка на графите: тонкие линии через 80 px, едва заметные */
+	--blueprint:
+		linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px) 0 0 / 80px 80px,
+		linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px) 0 0 / 80px 80px;
+
+	/* Шрифты */
+	--font-display: "Tektur", "Arial Narrow", "Segoe UI", system-ui, sans-serif;
+	--font-body: "Manrope", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+
+	/* Шкала кеглей: плавно от 375 до 1920 px (мин. 16 px ×1.2, макс. 18 px ×1.25) */
+	--step--2: clamp(0.75rem, 0.7438rem + 0.0265vw, 0.78rem);     /* 12 → 12.5: мельче текст не делаем */
+	--step--1: clamp(0.8333rem, 0.8172rem + 0.069vw, 0.9rem);     /* 13 → 14.4 */
+	--step-0: clamp(1rem, 0.9697rem + 0.1294vw, 1.125rem);        /* 16 → 18 */
+	--step-1: clamp(1.2rem, 1.15rem + 0.2136vw, 1.406rem);        /* 19 → 22.5 */
+	--step-2: clamp(1.44rem, 1.363rem + 0.3291vw, 1.758rem);      /* 23 → 28 */
+	--step-3: clamp(1.728rem, 1.614rem + 0.486vw, 2.197rem);      /* 28 → 35 */
+
+	/* Заголовки: свои границы, чтобы «ЭЛЕКТРОСНАБЖЕНИЕ» КАПСОМ влезало и в 320 px */
+	--fs-display: clamp(2.125rem, 0.9417rem + 5.049vw, 7rem);  /* 34 → 112 */
+	--fs-h1: clamp(1.875rem, 0.9951rem + 3.754vw, 5.5rem);       /* 30 → 88 */
+	--fs-h2: clamp(1.75rem, 1.325rem + 1.812vw, 3.5rem);          /* 28 → 56 */
+	--fs-h3: clamp(1.25rem, 1.068rem + 0.7767vw, 2rem);           /* 20 → 32 */
+	--fs-stat: clamp(2.75rem, 1.961rem + 3.366vw, 6rem);          /* 44 → 96 */
+
+	/* Отступы */
+	--space-3xs: clamp(0.25rem, 0.2197rem + 0.1294vw, 0.375rem);  /* 4 → 6 */
+	--space-2xs: clamp(0.5rem, 0.4697rem + 0.1294vw, 0.625rem);   /* 8 → 10 */
+	--space-xs: clamp(0.75rem, 0.6893rem + 0.2589vw, 1rem);       /* 12 → 16 */
+	--space-s: clamp(1rem, 0.8786rem + 0.5178vw, 1.5rem);         /* 16 → 24 */
+	--space-m: clamp(1.5rem, 1.318rem + 0.7767vw, 2.25rem);       /* 24 → 36 */
+	--space-l: clamp(2rem, 1.636rem + 1.553vw, 3.5rem);           /* 32 → 56 */
+	--space-xl: clamp(3rem, 2.393rem + 2.589vw, 5.5rem);          /* 48 → 88 */
+	--space-2xl: clamp(4rem, 3.029rem + 4.142vw, 8rem);           /* 64 → 128 */
+
+	/* Сетка: контейнер как у эталона — 1520 / 1800 / 2440 px */
+	--container: 1520px;
+	--gutter: clamp(1rem, 0.6359rem + 1.553vw, 2.5rem);           /* 16 → 40 */
+
+	/* Шапка и движение. Шапка плавает: отступ сверху + высота плашек = место,
+	   которое она занимает над страницей (--header-h). */
+	--header-top: 0.75rem;
+	--header-bar: 3rem;
+	--header-h: calc(var(--header-top) + var(--header-bar));
+	--admin-bar: var(--wp-admin--admin-bar--height, 0px);
+	--ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);     /* общий с «ПКБ БЛИК+»: появление, наклон знака */
+	--ease-io: cubic-bezier(0.65, 0, 0.35, 1);     /* общий с «ПКБ БЛИК+»: смена, бегущий ток */
+	--duration: 0.2s;
+	--tracking-caps: 0.07em;
+}
+
+@media (min-width: 768px) {
+	:root {
+		--header-top: 1rem;
+		--header-bar: 3.25rem;
+	}
+}
+
+@media (min-width: 1280px) {
+	:root {
+		--header-top: 1.25rem;
+		--header-bar: 3.5rem;
+	}
+}
+
+@media (min-width: 1920px) {
+	:root {
+		--container: 1800px;
+	}
+}
+
+@media (min-width: 2560px) {
+	:root {
+		--container: 2440px;
+	}
+}
+
+/* ---------- 3. Основа ---------- */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	scroll-padding-top: calc(var(--header-h) + var(--admin-bar) + 1rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		scroll-behavior: smooth;
+	}
+}
+
+html.is-scroll-locked,
+html:has(dialog[open]) {
+	overflow: hidden;
+}
+
+/* Меню на весь экран: место полосы прокрутки сохраняем, чтобы шапка
+   с крестиком не прыгала вбок, и красим его в цвет меню */
+html.is-scroll-locked {
+	scrollbar-gutter: stable;
+	background-color: #090b0a;
+}
+
+body {
+	margin: 0;
+	font-family: var(--font-body);
+	font-size: var(--step-0);
+	line-height: 1.55;
+	color: var(--color-ink);
+	background: var(--color-white);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	margin: 0;
+	font-family: var(--font-display);
+	font-weight: 500;
+	line-height: 1.1;
+	overflow-wrap: break-word;
+	/* Без переносов по слогам: Firefox и Safari рвали заголовки
+	   («КОН-СУЛЬТАЦИЮ»), а Chrome их и так не ставит. Длинное слово,
+	   которому не хватает строки, всё равно переносится (overflow-wrap). */
+	hyphens: manual;
+	text-wrap: balance;
+}
+
+/* Единицы в заголовках прописными остаются «кВ», а не «КВ» (blikplus_units) */
+.unit {
+	text-transform: none;
+}
+
+/* В метке (flex с зазором для значка) единица — отдельный элемент:
+   убираем лишний зазор, «110 кВ» остаётся через обычный пробел */
+.tag > .unit {
+	margin-inline-start: -0.35em;
+}
+
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote,
+table {
+	margin: 0;
+}
+
+ul[class],
+ol[class] {
+	padding: 0;
+	list-style: none;
+}
+
+img,
+svg,
+video {
+	display: block;
+	max-width: 100%;
+}
+
+img {
+	height: auto;
+}
+
+a {
+	color: var(--color-accent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+a:hover {
+	color: var(--color-accent-hover);
+}
+
+button,
+input,
+select,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+
+button {
+	cursor: pointer;
+}
+
+:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 3px;
+}
+
+.section--dark :focus-visible,
+.site-footer :focus-visible {
+	outline-color: var(--color-accent-on-dark);
+}
+
+::selection {
+	background: var(--color-accent);
+	color: var(--color-white);
+}
+
+/* Тёмная тема блока (шапка, шапка внутренней страницы, CTA, проекты на главной).
+   Компоненты красятся через те же токены, поэтому внутри блока они просто
+   переопределены: «белый» — это фон-графит, «чернила» — светлый текст,
+   акцент — ток. Новый компонент на тёмном не требует своих правил. */
+.theme-dark {
+	--color-white: var(--color-night);
+	--color-ink: #eef1ee;
+	--color-graphite: var(--color-muted-2);
+	--color-muted: var(--color-muted-2);
+	--color-surface: var(--color-line-dark);
+	--color-paper-line: var(--color-line-dark);
+	--color-accent: var(--color-energy);
+	--color-accent-hover: var(--color-energy-hover);
+	--color-accent-bright: var(--color-energy);
+	--color-accent-tint: var(--color-night-3);
+	--eyebrow-mark: var(--color-energy);
+
+	background-color: var(--color-night);
+	color: var(--color-ink);
+}
+
+/* Чертёжная сетка — фон витринных блоков */
+.blueprint {
+	background-image:
+		linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+		linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+	background-size: 80px 80px;
+	background-position: center top;
+}
+
+/* Провод с импульсом тока: линия и бегущий по ней блик. Только оформление. */
+.wire {
+	position: relative;
+	height: 1px;
+	background: var(--color-line-dark-2);
+}
+
+/* Два тока, как в знаке и у «ПКБ БЛИК+»: зелёный бежит вперёд, белый — навстречу */
+.wire::before,
+.wire::after {
+	content: "";
+	position: absolute;
+	inset: -1px 0;
+	background: linear-gradient(90deg, transparent, var(--color-energy) 50%, transparent) no-repeat;
+	background-size: 22% 100%;
+	background-position: -30% 0;
+	filter: drop-shadow(0 0 6px var(--color-energy));
+}
+
+.wire::before {
+	background-image: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.85) 50%, transparent);
+	background-size: 12% 100%;
+	background-position: 130% 0;
+	filter: drop-shadow(0 0 5px rgb(255 255 255 / 0.7));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.wire::after {
+		animation: wire-run 6s linear infinite;
+	}
+
+	.wire::before {
+		animation: wire-back 8.5s linear 2s infinite;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wire::after {
+		background-position: 50% 0;
+	}
+
+	.wire::before {
+		display: none;
+	}
+}
+
+@keyframes wire-run {
+	to {
+		background-position: 130% 0;
+	}
+}
+
+@keyframes wire-back {
+	to {
+		background-position: -30% 0;
+	}
+}
+
+/* Логотип (inc/logo.php): знак из двух лент и надпись «БЛИК+».
+   Цвета на тёмном по умолчанию; .logo--on-light — для светлого фона;
+   заливки можно переопределить переменными --logo-g, --logo-d, --logo-word, --logo-plus. */
+.logo-sprite {
+	position: absolute;
+	width: 0;
+	height: 0;
+	overflow: hidden;
+}
+
+.logo {
+	display: block;
+	overflow: visible;
+}
+
+.logo__g {
+	fill: var(--logo-g, url(#blik-grad-g));
+}
+
+.logo__d {
+	fill: var(--logo-d, url(#blik-grad-d));
+}
+
+.logo__letter {
+	fill: var(--logo-word, url(#blik-grad-word));
+}
+
+.logo__plus {
+	fill: var(--logo-plus, url(#blik-grad-plus));
+}
+
+.logo--on-light {
+	--logo-d: url(#blik-grad-d-light);
+	--logo-word: #242a28;
+}
+
+/* Блик: светлая полоса, обрезанная по лентам, пробегает слева направо */
+.logo__glint {
+	opacity: 0;
+	transform: skewX(-20deg);
+	transform-box: fill-box;
+	transform-origin: center;
+	mix-blend-mode: screen;
+}
+
+/* Отсвет за курсором (первый экран, main.js раздел 10) */
+.logo__spec {
+	opacity: 0;
+	transform: translate(var(--sx, 320px), var(--sy, 320px));
+	transition: opacity 0.6s var(--ease);
+	mix-blend-mode: screen;
+}
+
+.is-lit .logo__spec {
+	opacity: 1;
+}
+
+/* Анимация «знак собирается светом» (.logo--intro):
+   1) по средним линиям лент бегут нити света — зелёная и белая;
+   2) за нитью проявляется лента (маска с толстой линией);
+   3) на остриях стрелок вспыхивают искры, по знаку проходит блик;
+   4) поднимаются буквы, последним загорается плюс.
+   Без движения всё это не рисуется: логотип просто стоит. */
+.logo__thread,
+.logo__reveal {
+	fill: none;
+	stroke-linecap: round;
+}
+
+.logo__thread {
+	opacity: 0;
+	stroke: var(--color-energy);
+	stroke-width: 5;
+	filter: drop-shadow(0 0 6px var(--color-energy));
+}
+
+.logo__thread--d {
+	stroke: #fff;
+	filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.8));
+}
+
+.logo__reveal {
+	stroke: #fff;
+	stroke-width: 150;
+}
+
+.logo__spark {
+	opacity: 0;
+	fill: #fff;
+	transform-box: fill-box;
+	transform-origin: center;
+	filter: drop-shadow(0 0 6px var(--color-energy)) drop-shadow(0 0 14px var(--color-energy));
+}
+
+.logo__spark--d {
+	filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px rgb(255 255 255 / 0.6));
+}
+
+.logo__letter {
+	transform-box: fill-box;
+	transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.logo--intro .logo__thread,
+	.logo--intro .logo__reveal {
+		stroke-dasharray: 1 2;
+	}
+
+	.logo--intro .logo__thread {
+		animation:
+			logo-draw 1s var(--ease-out) 0.15s both,
+			logo-fade 0.7s var(--ease) 1.6s forwards;
+	}
+
+	.logo--intro .logo__thread--d {
+		animation-delay: 0.35s, 1.75s;
+	}
+
+	.logo--intro .logo__reveal {
+		animation: logo-reveal 1.15s var(--ease-out) 0.4s both;
+	}
+
+	.logo--intro .logo__reveal--d {
+		animation-delay: 0.6s;
+	}
+
+	.logo--intro .logo__spark {
+		animation: logo-spark 0.9s var(--ease-out) 1.05s both;
+	}
+
+	.logo--intro .logo__spark--d {
+		animation-delay: 1.25s;
+	}
+
+	.logo--intro .logo__glint {
+		animation:
+			logo-glint 1.2s var(--ease) 1.7s both,
+			logo-glint-idle 10s var(--ease) 7s infinite;
+	}
+
+	.logo--intro .logo__letter {
+		animation: logo-letter 0.8s var(--ease-out) calc(0.9s + var(--i) * 0.08s) both;
+	}
+
+	.logo--intro .logo__plus {
+		animation: logo-plus 1s var(--ease-out) 1.45s both;
+	}
+
+	/* Подвал: анимация ждёт, пока блок появится на экране */
+	.reveal-on [data-reveal]:not(.is-revealed) .logo--intro * {
+		animation-play-state: paused;
+	}
+}
+
+@keyframes logo-draw {
+	from {
+		opacity: 1;
+		stroke-dashoffset: 1.05;
+	}
+
+	to {
+		opacity: 1;
+		stroke-dashoffset: 0;
+	}
+}
+
+@keyframes logo-fade {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes logo-reveal {
+	from {
+		stroke-dashoffset: 1.05;
+	}
+
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+@keyframes logo-spark {
+	0% {
+		opacity: 0;
+		transform: scale(0) rotate(-90deg);
+	}
+
+	40% {
+		opacity: 1;
+		transform: scale(1.3) rotate(0deg);
+	}
+
+	100% {
+		opacity: 0;
+		transform: scale(0.4) rotate(45deg);
+	}
+}
+
+@keyframes logo-glint {
+	from {
+		opacity: 1;
+		transform: translateX(0) skewX(-20deg);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateX(560px) skewX(-20deg);
+	}
+}
+
+@keyframes logo-glint-idle {
+	0% {
+		opacity: 1;
+		transform: translateX(0) skewX(-20deg);
+	}
+
+	14% {
+		opacity: 1;
+		transform: translateX(560px) skewX(-20deg);
+	}
+
+	14.1%,
+	100% {
+		opacity: 0;
+		transform: translateX(560px) skewX(-20deg);
+	}
+}
+
+@keyframes logo-letter {
+	from {
+		opacity: 0;
+		transform: translateY(40%);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes logo-plus {
+	0% {
+		opacity: 0;
+		filter: drop-shadow(0 0 0 transparent);
+		transform: scale(0.2) rotate(-90deg);
+	}
+
+	55% {
+		opacity: 1;
+		filter: drop-shadow(0 0 10px var(--color-energy));
+		transform: scale(1.25) rotate(0deg);
+	}
+
+	100% {
+		opacity: 1;
+		filter: drop-shadow(0 0 0 transparent);
+		transform: none;
+	}
+}
+
+/* ---------- 4. Типографика ---------- */
+/* Визуальные уровни отдельно от тегов: h2 может выглядеть как .h3 и наоборот. */
+.display,
+.h1 {
+	font-family: var(--font-display);
+	font-weight: 600;
+	font-stretch: 85%;
+	line-height: 0.98;
+	text-transform: uppercase;
+}
+
+.display {
+	font-size: var(--fs-display);
+	line-height: 0.92;
+}
+
+.h1 {
+	font-size: var(--fs-h1);
+}
+
+.h2 {
+	font-family: var(--font-display);
+	font-size: var(--fs-h2);
+	font-weight: 500;
+	font-stretch: 90%;
+	line-height: 1.02;
+	text-transform: uppercase;
+}
+
+.h3 {
+	font-family: var(--font-display);
+	font-size: var(--fs-h3);
+	font-weight: 500;
+	line-height: 1.15;
+}
+
+.h4 {
+	font-family: var(--font-body);
+	font-size: var(--step-1);
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.eyebrow {
+	display: block;
+	font-family: var(--font-body);
+	font-size: var(--step--1);
+	font-weight: 700;
+	letter-spacing: var(--tracking-caps);
+	line-height: 1.3;
+	text-transform: uppercase;
+	color: var(--color-muted);
+}
+
+/* Метка перед надзаголовком: провод с искрой на конце. Искра ✦ — общая для
+   семьи «БЛИК+» (у «ПКБ БЛИК+» — та же звезда), провод — наш, инженерный.
+   По проводу время от времени пробегает ток и вспыхивает искра. */
+.eyebrow::before {
+	content: "";
+	display: inline-block;
+	width: 2.2em;
+	height: 0.78em;
+	margin-right: 0.6em;
+	vertical-align: -0.04em;
+	background:
+		linear-gradient(90deg, transparent 42%, rgb(255 255 255 / 0.85) 50%, transparent 58%) 100% 0 / 300% 100% no-repeat,
+		var(--eyebrow-mark, var(--color-accent));
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 12'%3E%3Cpath d='M0 5h22v2H0zM29 0c.4 4 1.6 5.6 5 6-3.4.4-4.6 2-5 6-.4-4-1.6-5.6-5-6 3.4-.4 4.6-2 5-6z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 12'%3E%3Cpath d='M0 5h22v2H0zM29 0c.4 4 1.6 5.6 5 6-3.4.4-4.6 2-5 6-.4-4-1.6-5.6-5-6 3.4-.4 4.6-2 5-6z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.eyebrow::before {
+		animation: eyebrow-current 5s var(--ease-io) 1.2s infinite;
+	}
+
+	/* Пока блок не появился на экране, ток не бежит — потом метки идут вразнобой.
+	   У stagger и line появляются пункты, а не сам блок. */
+	.reveal-on [data-reveal=""]:not(.is-revealed) .eyebrow::before,
+	.reveal-on [data-reveal]:not([data-reveal=""]) > :not(.is-revealed) .eyebrow::before {
+		animation-play-state: paused;
+	}
+}
+
+@keyframes eyebrow-current {
+	0% {
+		background-position: 100% 0;
+	}
+
+	30%,
+	100% {
+		background-position: 0 0;
+	}
+}
+
+/* Ключевое слово заголовка — цветом тока (в настройках: *до 220 кВ*) */
+:is(.display, .h1, .h2, .giant, .cta__title) em {
+	font-style: normal;
+	color: var(--color-accent);
+}
+
+.lead {
+	max-width: 62ch;
+	font-size: var(--step-1);
+	line-height: 1.45;
+	color: var(--color-graphite);
+}
+
+.text-muted {
+	color: var(--color-muted);
+}
+
+.small {
+	font-size: var(--step--1);
+}
+
+.num {
+	font-family: var(--font-display);
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+	color: var(--color-accent);
+}
+
+/* Текст из редактора WordPress */
+.prose {
+	max-width: 72ch;
+}
+
+.prose > * + * {
+	margin-top: 1em;
+}
+
+.prose :is(h2, h3) {
+	margin-top: 1.6em;
+}
+
+.prose h2 {
+	font-size: var(--step-3);
+}
+
+.prose h3 {
+	font-size: var(--step-2);
+}
+
+.prose :is(ul, ol) {
+	padding-left: 1.25em;
+}
+
+.prose li + li {
+	margin-top: 0.4em;
+}
+
+.prose li::marker {
+	color: var(--color-accent);
+}
+
+/* Картинки, подписи, таблицы и цитаты из классического редактора */
+.prose :is(img, .wp-caption) {
+	max-width: 100%;
+	height: auto;
+}
+
+.prose :is(figcaption, .wp-caption-text) {
+	margin-top: 0.5em;
+	font-size: var(--step--1);
+	color: var(--color-muted);
+}
+
+.prose .aligncenter {
+	margin-inline: auto;
+}
+
+.prose img.aligncenter {
+	display: block;
+}
+
+@media (min-width: 600px) {
+	.prose .alignleft {
+		float: left;
+		max-width: 50%;
+		margin: 0.3em 1.5em 1em 0;
+	}
+
+	.prose .alignright {
+		float: right;
+		max-width: 50%;
+		margin: 0.3em 0 1em 1.5em;
+	}
+}
+
+.prose::after {
+	content: "";
+	display: table;
+	clear: both;
+}
+
+.prose table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.prose :is(th, td) {
+	padding: 0.5em 0.75em;
+	border-bottom: 1px solid var(--color-surface);
+	text-align: left;
+	vertical-align: top;
+}
+
+.prose blockquote {
+	padding-left: 1em;
+	border-left: 3px solid var(--color-accent);
+}
+
+.section--dark :is(h1, h2, h3, h4, .display, .h1, .h2, .h3, .h4) {
+	color: var(--color-white);
+}
+
+.section--dark :is(.lead, .eyebrow) {
+	color: var(--color-muted-2);
+}
+
+.section--dark a:not([class]) {
+	color: var(--color-accent-on-dark);
+}
+
+/* ---------- 5. Раскладка ---------- */
+.container {
+	width: 100%;
+	max-width: calc(var(--container) + 2 * var(--gutter));
+	margin-inline: auto;
+	padding-inline: var(--gutter);
+}
+
+.section {
+	padding-block: var(--space-2xl);
+}
+
+.section--tight {
+	padding-block: var(--space-xl);
+}
+
+.section--surface {
+	background: var(--color-surface);
+}
+
+.section--dark {
+	--eyebrow-mark: var(--color-energy);
+
+	background-color: var(--color-night);
+	color: var(--color-muted-2);
+}
+
+.section--dark :is(.display, .h1, .h2, .giant) em {
+	color: var(--color-energy);
+}
+
+.section--line {
+	border-top: 1px solid var(--color-surface);
+}
+
+/* Сетки карточек: колонки подстраиваются под ширину сами */
+.grid {
+	display: grid;
+	gap: var(--grid-gap, var(--space-s));
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--grid-min, 18rem)), 1fr));
+}
+
+.grid--2 {
+	--grid-min: 26rem;
+}
+
+.grid--4 {
+	--grid-min: 15rem;
+}
+
+.grid--5 {
+	--grid-min: 14rem;
+}
+
+/* Две карточки делят ширину пополам: без пустой третьей колонки на широком экране */
+@media (min-width: 768px) {
+	.grid--2 {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+/* Пять карточек на планшете — 3 + 2, а не 4 + 1 с одинокой последней */
+@media (min-width: 768px) and (max-width: 1279px) {
+	.grid--5 {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+@media (min-width: 1280px) {
+	.grid--5 {
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+	}
+
+	.grid--4 {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+
+.stack > * + * {
+	margin-top: var(--stack-gap, var(--space-s));
+}
+
+.cluster {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--cluster-gap, var(--space-xs));
+}
+
+/* ---------- 6. Иконки ---------- */
+.icon {
+	flex: none;
+	width: 1.25em;
+	height: 1.25em;
+	stroke-width: 1.5;
+}
+
+[class*="icon--art-"] {
+	width: 4rem;
+	height: 4rem;
+	stroke-width: 1.25;
+}
+
+/* ---------- 7. Кнопки и ссылки ---------- */
+.btn {
+	--btn-bg: transparent;
+	--btn-fg: var(--color-accent);
+	--btn-bd: var(--color-accent);
+	--btn-bg-h: var(--color-accent);
+	--btn-fg-h: var(--color-white);
+	--btn-bd-h: var(--color-accent);
+
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.75em;
+	min-height: 3.25rem;
+	padding: 0.85em 1.5em;
+	border: 1px solid var(--btn-bd);
+	border-radius: 0;
+	background: var(--btn-bg);
+	color: var(--btn-fg);
+	font-family: var(--font-body);
+	font-size: var(--step--1);
+	font-weight: 700;
+	letter-spacing: var(--tracking-caps);
+	line-height: 1.2;
+	text-align: center;
+	text-decoration: none;
+	text-transform: uppercase;
+	cursor: pointer;
+	transition:
+		background-color var(--duration) var(--ease),
+		border-color var(--duration) var(--ease),
+		color var(--duration) var(--ease);
+}
+
+.btn:hover {
+	border-color: var(--btn-bd-h);
+	background: var(--btn-bg-h);
+	color: var(--btn-fg-h);
+}
+
+.btn .icon {
+	width: 1.25rem;
+	height: 1.25rem;
+	transition: transform var(--duration) var(--ease);
+}
+
+.btn:hover .icon--arrow-up-right {
+	transform: translate(2px, -2px);
+}
+
+.btn:hover .icon--arrow-right {
+	transform: translateX(3px);
+}
+
+.btn--primary {
+	--btn-bg: var(--color-accent);
+	--btn-fg: var(--color-white);
+	--btn-bg-h: var(--color-accent-hover);
+	--btn-bd-h: var(--color-accent-hover);
+	--btn-glint: rgb(255 255 255 / 0.3);
+}
+
+/* Блик — фирменный жест «БЛИК+»: светлая полоса пробегает по знаку, по огромной
+   надписи в подвале и по главным кнопкам при наведении (как у «ПКБ БЛИК+»).
+   Назад полоса не возвращается: при уходе курсора она просто гаснет за краем. */
+:is(.btn--primary, .btn--light) {
+	position: relative;
+	overflow: hidden;
+	isolation: isolate;
+}
+
+:is(.btn--primary, .btn--light)::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: linear-gradient(100deg, transparent 30%, var(--btn-glint) 50%, transparent 70%);
+	transform: translateX(-100%);
+	pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	:is(.btn--primary, .btn--light):hover::after {
+		transform: translateX(100%);
+		transition: transform 0.8s var(--ease-out);
+	}
+}
+
+/* На тёмном фоне. Цвета заданы явно: кнопки стоят и в .section--dark,
+   и в .theme-dark, где --color-white означает фон. */
+.btn--light {
+	--btn-bg: var(--color-energy);
+	--btn-fg: var(--color-night);
+	--btn-bd: var(--color-energy);
+	--btn-bg-h: #fff;
+	--btn-fg-h: var(--color-night);
+	--btn-bd-h: #fff;
+	--btn-glint: rgb(124 203 79 / 0.55);
+
+	box-shadow: 0 0 0 0 var(--color-energy-glow);
+	transition:
+		background-color var(--duration) var(--ease),
+		border-color var(--duration) var(--ease),
+		color var(--duration) var(--ease),
+		box-shadow 0.4s var(--ease);
+}
+
+.btn--light:hover {
+	box-shadow: 0 0 32px 0 var(--color-energy-glow);
+}
+
+.btn--ghost-light {
+	--btn-fg: #fff;
+	--btn-bd: rgb(255 255 255 / 0.32);
+	--btn-bg-h: rgb(255 255 255 / 0.06);
+	--btn-fg-h: #fff;
+	--btn-bd-h: #fff;
+}
+
+.btn--sm {
+	min-height: 2.75rem;
+	padding: 0.6em 1.1em;
+}
+
+.btn--block {
+	width: 100%;
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+	opacity: 0.45;
+	pointer-events: none;
+}
+
+/* Ссылка со стрелкой: «Все проекты ↗» */
+.link-arrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4em;
+	color: var(--color-accent);
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.link-arrow .icon {
+	width: 1.1em;
+	height: 1.1em;
+	transition: transform var(--duration) var(--ease);
+}
+
+.link-arrow:hover {
+	color: var(--color-accent-hover);
+	text-decoration: underline;
+}
+
+.link-arrow:hover .icon {
+	transform: translate(2px, -2px);
+}
+
+.section--dark .link-arrow {
+	color: var(--color-accent-on-dark);
+}
+
+/* ---------- 8. Теги и чипы ---------- */
+.tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35em;
+	padding: 0.3em 0.6em;
+	background: var(--color-accent);
+	color: var(--color-white);
+	font-size: var(--step--2);
+	font-weight: 700;
+	letter-spacing: var(--tracking-caps);
+	line-height: 1.2;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+.tag--muted {
+	background: var(--color-surface);
+	color: var(--color-ink);
+}
+
+.tag--light {
+	background: var(--color-white);
+	color: var(--color-ink);
+}
+
+.tag--outline {
+	background: transparent;
+	color: var(--color-accent);
+	box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4em;
+	min-height: 2.5rem;
+	padding: 0.4em 1em;
+	border: 1px solid var(--color-surface);
+	background: var(--color-white);
+	color: var(--color-ink);
+	font-size: var(--step--1);
+	font-weight: 600;
+	line-height: 1.2;
+	text-decoration: none;
+	transition: border-color var(--duration) var(--ease), background-color var(--duration) var(--ease);
+}
+
+:is(a, button).chip:hover {
+	border-color: var(--color-accent);
+	color: var(--color-ink);
+}
+
+.chip[aria-pressed="true"] {
+	border-color: var(--color-ink);
+	background: var(--color-ink);
+	color: var(--color-white);
+}
+
+.chip[aria-pressed="true"]:hover {
+	color: var(--color-white);
+}
+
+.section--dark .chip {
+	border-color: var(--color-line-dark);
+	background: transparent;
+	color: var(--color-white);
+}
+
+.tag-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+/* ---------- 9. Заголовок раздела с номером ---------- */
+.section-head {
+	display: grid;
+	gap: var(--space-s);
+	margin-bottom: var(--space-l);
+}
+
+.section-head__num {
+	display: block;
+	margin-bottom: var(--space-2xs);
+	font-family: var(--font-display);
+	font-size: var(--step-0);
+	font-weight: 500;
+	color: var(--color-accent);
+}
+
+.section--dark .section-head__num {
+	color: var(--color-accent-on-dark);
+}
+
+.section-head__aside {
+	display: grid;
+	gap: var(--space-s);
+	justify-items: start;
+}
+
+@media (min-width: 1024px) {
+	.section-head {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+		align-items: end;
+		column-gap: var(--space-l);
+	}
+}
+
+/* ---------- 10. Шапка страницы и хлебные крошки ---------- */
+.page-head {
+	position: relative;
+	padding-block: var(--space-m) var(--space-xl);
+	border-bottom: 1px solid var(--color-line-dark-2);
+	overflow: hidden;
+}
+
+/* Отсвет за рисунком справа */
+.page-head::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: radial-gradient(ellipse 40% 80% at 88% 70%, rgb(124 203 79 / 0.09), transparent 70%);
+	pointer-events: none;
+}
+
+.page-head > .container {
+	position: relative;
+}
+
+.page-head__title {
+	color: #fff;
+}
+
+/* Под тёмной полосой: блок без своих отступов получает воздух, линия раздела не нужна */
+.page-head + .container {
+	margin-top: var(--space-xl);
+}
+
+.page-head + .section--line {
+	border-top: 0;
+}
+
+.page-head__main {
+	margin-top: var(--space-l);
+}
+
+.page-head__eyebrow {
+	margin-bottom: var(--space-s);
+}
+
+.page-head__lead {
+	margin-top: var(--space-m);
+}
+
+.page-head__tags,
+.page-head__actions {
+	margin-top: var(--space-m);
+}
+
+.page-head__body {
+	display: grid;
+	gap: var(--space-l);
+	align-items: end;
+}
+
+@media (min-width: 1024px) {
+	.page-head__body--art {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.page-head__body--scene {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 34rem);
+	}
+}
+
+/* Сцена вместо line-art: «Обрыв линии» на 404 */
+.page-head__scene {
+	width: 100%;
+	max-width: 34rem;
+	height: auto;
+	color: rgb(255 255 255 / 0.5);
+	stroke-width: 1.25;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.page-head__scene * {
+	vector-effect: non-scaling-stroke;
+}
+
+.page-head__scene .thin {
+	stroke-width: 0.75;
+}
+
+.page-head__scene .dash {
+	stroke-dasharray: 3 6;
+}
+
+.page-head__scene .hl {
+	stroke: var(--color-energy);
+}
+
+.page-head__scene .spark {
+	stroke: var(--color-energy);
+	stroke-width: 1.75;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.page-head__scene .spark {
+		animation: spark 2.4s steps(1, end) infinite;
+	}
+}
+
+@keyframes spark {
+	0%,
+	100% {
+		opacity: 1;
+	}
+
+	8% {
+		opacity: 0.15;
+	}
+
+	12% {
+		opacity: 1;
+	}
+
+	46% {
+		opacity: 0.3;
+	}
+
+	50% {
+		opacity: 0;
+	}
+
+	54% {
+		opacity: 1;
+	}
+
+	70% {
+		opacity: 0.6;
+	}
+}
+
+.page-head__art {
+	width: clamp(6rem, 3rem + 10vw, 13rem);
+	height: auto;
+	color: var(--color-energy);
+	stroke-width: 1;
+	filter: drop-shadow(0 0 18px rgb(124 203 79 / 0.25));
+}
+
+.breadcrumbs ol {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.5rem;
+	font-size: var(--step--1);
+	color: var(--color-muted);
+}
+
+.breadcrumbs li:not(:last-child)::after {
+	content: "/";
+	margin-left: 0.5rem;
+	color: var(--color-muted-2);
+}
+
+.breadcrumbs a {
+	display: inline-block;
+	padding-block: 0.25rem;
+	margin-block: -0.25rem;
+	color: var(--color-muted);
+	text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+	color: var(--color-accent);
+	text-decoration: underline;
+}
+
+.breadcrumbs [aria-current] {
+	color: var(--color-ink);
+}
+
+/* ---------- 11. Карточки ---------- */
+
+/* Вид работ — на тёмном фоне, с line-art и подразделами */
+.card-service {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-m);
+	height: 100%;
+	padding: var(--space-m) var(--space-s);
+	border: 1px solid var(--color-line-dark);
+	color: var(--color-muted-2);
+	transition: border-color var(--duration) var(--ease);
+}
+
+.card-service:hover,
+.card-service:focus-within {
+	border-color: var(--color-accent-on-dark);
+}
+
+.card-service__top {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: var(--space-s);
+}
+
+.card-service__num {
+	font-family: var(--font-display);
+	font-size: var(--step-0);
+	color: var(--color-accent-on-dark);
+}
+
+.card-service__art {
+	width: clamp(4.5rem, 3.6rem + 2.5vw, 6.5rem);
+	height: auto;
+	aspect-ratio: 1;
+	color: var(--color-white);
+}
+
+/* Узкое начертание: в пяти колонках длинные слова («ВЫСОКОВОЛЬТНЫЕ») должны влезать целиком */
+.card-service__title {
+	font-size: clamp(1.15rem, 1.05rem + 0.3vw, 1.4rem);
+	font-stretch: 80%;
+	font-weight: 500;
+	line-height: 1.15;
+	text-transform: uppercase;
+	color: var(--color-white);
+	hyphens: manual;
+}
+
+.card-service__link {
+	color: inherit;
+	text-decoration: none;
+}
+
+.card-service__link:hover {
+	color: var(--color-accent-on-dark);
+}
+
+.card-service__text {
+	font-size: var(--step--1);
+}
+
+.card-service__list {
+	display: grid;
+	margin-top: auto;
+	padding-top: var(--space-xs);
+	border-top: 1px solid var(--color-line-dark);
+}
+
+.card-service__list a {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	padding-block: 0.45rem;
+	color: var(--color-muted-2);
+	font-size: var(--step--1);
+	text-decoration: none;
+}
+
+.card-service__list a:hover {
+	color: var(--color-white);
+}
+
+.card-service__list .icon {
+	color: var(--color-accent-on-dark);
+}
+
+/* Проект — карточка-ссылка целиком */
+.card-project {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	border: 1px solid var(--color-surface);
+	background: var(--color-white);
+	color: var(--color-ink);
+	text-decoration: none;
+	transition: border-color var(--duration) var(--ease);
+}
+
+.card-project:hover {
+	border-color: var(--color-accent);
+	color: var(--color-ink);
+}
+
+.card-project__media {
+	position: relative;
+	aspect-ratio: 4 / 3;
+	overflow: hidden;
+	background: var(--color-surface);
+}
+
+/* Фото в единой обработке: ч/б с контрастом, цвет — при наведении */
+.card-project__media img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	filter: grayscale(1) contrast(1.08);
+	transition: transform 0.8s var(--ease-out), filter 0.6s var(--ease);
+}
+
+.card-project:hover .card-project__media img,
+.card-project:focus-visible .card-project__media img {
+	filter: none;
+	transform: scale(1.04);
+}
+
+/* Стрелка в круге — в правом верхнем углу подписи */
+.card-project__go {
+	position: absolute;
+	top: var(--space-s);
+	right: var(--space-s);
+	display: grid;
+	place-items: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	border: 1px solid var(--color-paper-line);
+	border-radius: 50%;
+	color: var(--color-ink);
+	transition: background-color var(--duration) var(--ease), border-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.card-project__go .icon {
+	width: 1rem;
+	height: 1rem;
+	transition: transform var(--duration) var(--ease);
+}
+
+.card-project:hover .card-project__go {
+	border-color: var(--color-accent);
+	background: var(--color-accent);
+	color: var(--color-white);
+}
+
+.card-project:hover .card-project__go .icon {
+	transform: translate(2px, -2px);
+}
+
+.card-project__tags {
+	position: absolute;
+	top: var(--space-xs);
+	left: var(--space-xs);
+	right: var(--space-xs);
+}
+
+.card-project__body {
+	position: relative;
+	display: grid;
+	gap: var(--space-2xs);
+	padding: var(--space-s) var(--space-s) var(--space-m);
+}
+
+.card-project__title {
+	padding-right: 3rem;
+	font-size: var(--step-1);
+	font-weight: 500;
+	line-height: 1.2;
+	transition: color var(--duration) var(--ease);
+}
+
+.card-project:hover .card-project__title {
+	color: var(--color-accent);
+}
+
+.card-project__meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0;
+	font-size: var(--step--1);
+	color: var(--color-muted);
+}
+
+/* Разделитель в конце пункта: при переносе точка остаётся в конце строки, а не в начале */
+.card-project__meta li:not(:last-child)::after {
+	content: "·";
+	margin-inline: 0.6em;
+}
+
+/* Новость */
+.card-news {
+	container: card-news / inline-size;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: var(--space-m);
+	min-height: 15rem;
+	height: 100%;
+	padding: var(--space-m);
+	border: 1px solid var(--color-surface);
+	background: var(--color-white);
+	color: var(--color-ink);
+	text-decoration: none;
+	transition: border-color var(--duration) var(--ease);
+}
+
+.card-news:hover {
+	border-color: var(--color-accent);
+	color: var(--color-ink);
+}
+
+.card-news__date {
+	font-size: var(--step--1);
+	font-variant-numeric: tabular-nums;
+	color: var(--color-muted);
+}
+
+.card-news__title {
+	margin-top: var(--space-xs);
+	font-family: var(--font-body);
+	font-size: var(--step-1);
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+/* В узкой карточке (четыре в ряд на 1280) заголовок мельче: «электролаборатория»
+   не влезала в строку. Ширина — без полей карточки: ломалось при 231px, влезало при 267px.
+   Переносы по слогам (hyphens) для русского в Chrome работают не везде. */
+@container card-news (max-width: 16rem) {
+	.card-news__title {
+		font-size: var(--step-0);
+	}
+}
+
+.card-news__more {
+	align-self: flex-end;
+	color: var(--color-accent);
+}
+
+.card-news__more .icon {
+	width: 1.75rem;
+	height: 1.75rem;
+	transition: transform var(--duration) var(--ease);
+}
+
+.card-news:hover .card-news__more .icon {
+	transform: translate(3px, -3px);
+}
+
+/* Документ: свидетельство, лицензия, допуск */
+.card-doc {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: var(--space-xs) var(--space-s);
+	align-content: start;
+	align-items: start;
+	height: 100%;
+	padding: var(--space-m);
+	border: 1px solid var(--color-surface);
+	background: var(--color-white);
+}
+
+/* Срок и ссылка на файл — всегда внизу: в ряду карточек одной высоты
+   нижние строки стоят на одной линии */
+.card-doc:has(> .card-doc__footer) {
+	grid-template-rows: 1fr auto;
+	align-content: stretch;
+}
+
+.card-doc__icon {
+	width: 2.5rem;
+	height: 2.5rem;
+	color: var(--color-accent);
+}
+
+.card-doc__title {
+	font-family: var(--font-body);
+	font-size: var(--step-0);
+	font-weight: 700;
+	line-height: 1.35;
+}
+
+.card-doc__meta {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 0.2rem 0.5em;
+	margin-top: 0.4rem;
+	font-size: var(--step--1);
+	color: var(--color-muted);
+}
+
+/* Подписи — в одну колонку, значения — во вторую: «Кем:» не уезжает
+   на отдельную строку, длинное значение переносится в своей колонке */
+.card-doc__meta div {
+	display: contents;
+}
+
+.card-doc__meta dd {
+	color: var(--color-ink);
+}
+
+.card-doc__footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-xs);
+	grid-column: 1 / -1;
+	margin-top: var(--space-xs);
+	padding-top: var(--space-s);
+	border-top: 1px solid var(--color-surface);
+}
+
+.status {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5em;
+	font-size: var(--step--1);
+	font-weight: 700;
+}
+
+.status::before {
+	content: "";
+	width: 0.5rem;
+	height: 0.5rem;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.status--valid {
+	color: var(--color-accent);
+}
+
+.status--expired {
+	color: var(--color-danger);
+}
+
+/* ---------- 12. Заглушка вместо фото ---------- */
+/* Графитовый «лист чертежа»: мелкая сетка, line-art цветом тока, напряжение крупно */
+.placeholder {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	background-color: var(--color-night-2);
+	background-image:
+		radial-gradient(ellipse 70% 60% at 70% 30%, rgb(124 203 79 / 0.1), transparent 70%),
+		linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+		linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+	background-size: auto, 24px 24px, 24px 24px;
+	background-position: center, -1px -1px, -1px -1px;
+	color: var(--color-energy);
+}
+
+.placeholder .icon {
+	width: 46%;
+	max-width: 9rem;
+	height: auto;
+	aspect-ratio: 1;
+	stroke-width: 1;
+	opacity: 0.85;
+	transition: transform 0.8s var(--ease-out), opacity 0.4s var(--ease);
+}
+
+.card-project:hover .placeholder .icon {
+	transform: scale(1.06);
+	opacity: 1;
+}
+
+.placeholder__mark {
+	position: absolute;
+	left: var(--space-s);
+	bottom: var(--space-xs);
+	font-family: var(--font-display);
+	font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.5rem);
+	font-stretch: 85%;
+	font-weight: 500;
+	line-height: 1;
+	color: #fff;
+	white-space: nowrap;
+}
+
+/* ---------- 13. Цифры ---------- */
+/* Ровные ряды: 2 → 3 → 6 колонок; если цифр четыре — 2 → 4 */
+.stats {
+	display: grid;
+	gap: var(--space-l) var(--space-m);
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 768px) {
+	.stats {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.stats:has(> .stat:nth-child(4):last-child) {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+
+@media (min-width: 1600px) {
+	.stats:has(> .stat:nth-child(6):last-child) {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+	}
+}
+
+.stat {
+	--rule: var(--color-paper-line);
+	position: relative;
+	display: grid;
+	align-content: start;
+	gap: var(--space-xs);
+	padding-top: var(--space-s);
+	/* Линия сверху — фоном, а не рамкой: при появлении она «прочерчивается»
+	   (раздел 24) */
+	background: linear-gradient(var(--rule), var(--rule)) no-repeat 0 0 / 100% 1px;
+}
+
+/* Узел на линии — как точка присоединения на схеме */
+.stat::before {
+	content: "";
+	position: absolute;
+	top: -2px;
+	left: 0;
+	width: 5px;
+	height: 5px;
+	background: var(--color-accent);
+}
+
+.stat__value {
+	display: flex;
+	align-items: baseline;
+	gap: 0.12em;
+	font-family: var(--font-display);
+	font-size: var(--fs-stat);
+	font-stretch: 85%;
+	font-weight: 500;
+	font-variant-numeric: lining-nums tabular-nums;
+	line-height: 0.95;
+	color: var(--color-ink);
+}
+
+/* Первая цифра — главная, цветом акцента; остальные — чернилами */
+.stat:first-child .stat__value {
+	color: var(--color-accent);
+}
+
+.stat__value {
+	order: -1;
+}
+
+.stat__affix {
+	font-size: 0.42em;
+	font-stretch: 100%;
+}
+
+.stat__label {
+	max-width: 24ch;
+	font-size: var(--step--1);
+	line-height: 1.45;
+	color: var(--color-graphite);
+}
+
+.section--dark .stat {
+	--rule: var(--color-line-dark);
+}
+
+.section--dark .stat::before {
+	background: var(--color-energy);
+}
+
+.section--dark .stat__value {
+	color: #fff;
+}
+
+.section--dark .stat:first-child .stat__value {
+	color: var(--color-energy);
+}
+
+.section--dark .stat__label {
+	color: var(--color-muted-2);
+}
+
+/* ---------- 14. Этапы работ 01–05 ---------- */
+.steps {
+	display: grid;
+	gap: var(--space-l) var(--space-m);
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+
+/* Число колонок задаёт шаблон (--steps-columns): ряды выходят поровну */
+@media (min-width: 1280px) {
+	.steps {
+		grid-template-columns: repeat(var(--steps-columns, 5), minmax(0, 1fr));
+	}
+}
+
+.step {
+	--rule: var(--color-paper-line);
+	position: relative;
+	display: grid;
+	align-content: start;
+	gap: var(--space-xs);
+	padding-top: var(--space-m);
+	background: linear-gradient(var(--rule), var(--rule)) no-repeat 0 0 / 100% 1px;
+}
+
+/* Этапы — как участки одной линии: квадратный узел в начале каждого */
+.step::before {
+	content: "";
+	position: absolute;
+	top: -5px;
+	left: 0;
+	width: 11px;
+	height: 11px;
+	border: 1px solid var(--color-accent);
+	background: var(--color-white);
+}
+
+.step:first-child::before {
+	background: var(--color-accent);
+}
+
+.step__num {
+	font-family: var(--font-display);
+	font-size: var(--step-3);
+	font-weight: 500;
+	line-height: 1;
+	color: var(--color-accent);
+}
+
+.step__title {
+	font-family: var(--font-body);
+	font-size: var(--step-1);
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.step__text {
+	font-size: var(--step--1);
+	color: var(--color-graphite);
+}
+
+.section--dark .step {
+	--rule: var(--color-line-dark);
+}
+
+.section--dark .step::before {
+	border-color: var(--color-energy);
+	background: var(--color-night);
+}
+
+.section--dark .step:first-child::before {
+	background: var(--color-energy);
+}
+
+.section--dark .step__num {
+	color: var(--color-accent-on-dark);
+}
+
+.section--dark .step__text {
+	color: var(--color-muted-2);
+}
+
+/* ---------- 15. Таблица параметров ---------- */
+.spec {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: var(--step-0);
+}
+
+.spec caption {
+	padding-bottom: var(--space-s);
+	font-family: var(--font-display);
+	font-size: var(--step-1);
+	text-align: left;
+}
+
+.spec th,
+.spec td {
+	padding: var(--space-xs) 0;
+	border-bottom: 1px solid var(--color-surface);
+	text-align: left;
+	vertical-align: top;
+}
+
+.spec tr:first-child :is(th, td) {
+	border-top: 1px solid var(--color-surface);
+}
+
+.spec th {
+	width: 40%;
+	padding-right: var(--space-m);
+	font-weight: 400;
+	color: var(--color-muted);
+}
+
+.spec td {
+	font-weight: 600;
+}
+
+@media (max-width: 575px) {
+	.spec :is(th, td) {
+		display: block;
+		width: auto;
+	}
+
+	.spec th {
+		padding-bottom: 0.15rem;
+		border-bottom: 0;
+	}
+
+	.spec td {
+		padding-top: 0;
+	}
+
+	.spec tr:first-child td {
+		border-top: 0;
+	}
+}
+
+/* ---------- 16. Формы ---------- */
+.form {
+	display: grid;
+	gap: var(--space-s);
+}
+
+.form__row {
+	display: grid;
+	gap: var(--space-s);
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+.form__footer {
+	display: grid;
+	gap: var(--space-s);
+	margin-top: var(--space-2xs);
+}
+
+.form__note {
+	font-size: var(--step--1);
+	color: var(--color-muted);
+}
+
+.field {
+	display: grid;
+	gap: 0.4rem;
+	align-content: start;
+}
+
+.field__label {
+	font-size: var(--step--1);
+	font-weight: 700;
+}
+
+.field__req {
+	color: var(--color-accent);
+}
+
+.field__control {
+	width: 100%;
+	min-height: 3.25rem;
+	padding: 0.75rem 1rem;
+	border: 1px solid var(--color-muted);
+	border-radius: 0;
+	background: var(--color-white);
+	color: var(--color-ink);
+	font-size: var(--step-0);
+	line-height: 1.4;
+	transition: border-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+}
+
+.field__control::placeholder {
+	color: var(--color-muted);
+	opacity: 1;
+}
+
+.field__control:hover {
+	border-color: var(--color-ink);
+}
+
+.field__control:focus {
+	outline: none;
+	border-color: var(--color-accent);
+	box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+textarea.field__control {
+	min-height: 8rem;
+	resize: vertical;
+}
+
+select.field__control {
+	padding-right: 2.75rem;
+	appearance: none;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23171719' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+	background-position: right 0.9rem center;
+	background-repeat: no-repeat;
+	background-size: 1.25rem;
+}
+
+.field__control[type="file"] {
+	padding: 0.5rem;
+	border-style: dashed;
+	font-size: var(--step--1);
+	cursor: pointer;
+}
+
+.field__control[type="file"]::file-selector-button {
+	margin-right: 1rem;
+	padding: 0.55rem 1rem;
+	border: 1px solid var(--color-accent);
+	background: var(--color-white);
+	color: var(--color-accent);
+	font: inherit;
+	font-weight: 700;
+	letter-spacing: var(--tracking-caps);
+	text-transform: uppercase;
+	cursor: pointer;
+}
+
+.field__control:disabled {
+	border-color: var(--color-surface);
+	background: var(--color-surface);
+	color: var(--color-muted);
+	cursor: not-allowed;
+}
+
+.field__hint {
+	font-size: var(--step--1);
+	color: var(--color-muted);
+}
+
+.field__error {
+	display: none;
+	font-size: var(--step--1);
+	font-weight: 600;
+	color: var(--color-danger);
+}
+
+.field.is-invalid .field__control,
+.field__control:user-invalid {
+	border-color: var(--color-danger);
+}
+
+.field.is-invalid .field__control:focus,
+.field__control:user-invalid:focus {
+	box-shadow: inset 0 0 0 1px var(--color-danger);
+}
+
+.field.is-invalid .field__error {
+	display: block;
+}
+
+.check {
+	display: grid;
+	grid-template-columns: 1.25rem minmax(0, 1fr);
+	gap: 0.75rem;
+	align-items: start;
+	font-size: var(--step--1);
+	line-height: 1.45;
+	color: var(--color-graphite);
+	cursor: pointer;
+}
+
+.check input {
+	display: grid;
+	place-content: center;
+	width: 1.25rem;
+	height: 1.25rem;
+	margin: 0.05rem 0 0;
+	border: 1px solid var(--color-muted);
+	border-radius: 0;
+	background: var(--color-white);
+	appearance: none;
+	cursor: pointer;
+}
+
+.check input::before {
+	content: "";
+	width: 0.75rem;
+	height: 0.75rem;
+	background: var(--color-white);
+	clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0, 43% 62%);
+	transform: scale(0);
+	transition: transform 0.12s var(--ease);
+}
+
+.check input:checked {
+	border-color: var(--color-accent);
+	background: var(--color-accent);
+}
+
+.check input:checked::before {
+	transform: scale(1);
+}
+
+.notice {
+	padding: var(--space-s);
+	border-left: 3px solid var(--color-accent);
+	background: var(--color-accent-tint);
+	font-size: var(--step--1);
+	color: var(--color-ink);
+}
+
+.notice[hidden] {
+	display: none;
+}
+
+.notice:focus {
+	outline: none;
+}
+
+.notice--error {
+	border-left-color: var(--color-danger);
+	background: var(--color-danger-tint);
+}
+
+.notice--progress {
+	border-left-color: var(--color-muted);
+	background: var(--color-surface);
+}
+
+/* Ловушка для ботов: поле есть в коде, но человеку не видно и не попадается под Tab */
+.form__trap {
+	position: absolute;
+	left: -10000px;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
+
+/* Невидимая SmartCaptcha: контейнер нужен скрипту, места не занимает */
+.form__captcha:empty {
+	display: none;
+}
+
+.form[aria-busy="true"] .btn {
+	cursor: progress;
+}
+
+/* ---------- 17. Модальное окно (<dialog>) ---------- */
+.modal {
+	width: min(100% - 2 * var(--gutter), 48rem);
+	max-width: none;
+	max-height: calc(100vh - 2 * var(--gutter)); /* для браузеров без svh/dvh */
+	max-height: calc(100dvh - 2 * var(--gutter));
+	padding: 0;
+	border: 0;
+	background: var(--color-white);
+	color: var(--color-ink);
+	box-shadow: 0 30px 80px rgb(7 8 7 / 0.35);
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+
+.modal::backdrop {
+	background: rgb(7 8 7 / 0.6);
+}
+
+/* На время задания капчи окно становится обычным (main.js, liftDialog) — остаётся на месте */
+.modal[data-lifted] {
+	position: fixed;
+	inset: 0;
+	z-index: 90;
+	margin: auto;
+}
+
+.modal[open] {
+	animation: modal-in 0.25s var(--ease);
+}
+
+@keyframes modal-in {
+	from {
+		opacity: 0;
+		transform: translateY(16px);
+	}
+}
+
+.modal__inner {
+	position: relative;
+	padding: var(--space-l) var(--space-m) var(--space-m);
+}
+
+@media (min-width: 768px) {
+	.modal__inner {
+		padding: var(--space-l);
+	}
+}
+
+.modal__close {
+	position: absolute;
+	top: var(--space-2xs);
+	right: var(--space-2xs);
+	display: grid;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	border: 0;
+	background: transparent;
+	color: var(--color-ink);
+}
+
+.modal__close:hover {
+	color: var(--color-accent);
+}
+
+.modal__close .icon {
+	width: 1.5rem;
+	height: 1.5rem;
+}
+
+.modal__title {
+	padding-right: 2.5rem;
+	font-size: var(--fs-h3);
+	text-transform: uppercase;
+}
+
+.modal__lead {
+	margin-top: var(--space-xs);
+	margin-bottom: var(--space-m);
+	color: var(--color-graphite);
+}
+
+/* ---------- 18. CTA в конце страницы ---------- */
+/* Графит, провод с импульсом по верхнему краю, крупный заголовок, кнопки и контакты */
+.cta {
+	position: relative;
+	padding-block: var(--space-2xl);
+	overflow: hidden;
+}
+
+/* Мягкий отсвет справа — «блик» на тёмном */
+.cta::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: radial-gradient(ellipse 50% 70% at 85% 100%, rgb(124 203 79 / 0.1), transparent 70%);
+	pointer-events: none;
+}
+
+.cta__wire {
+	position: absolute;
+	inset: 0 0 auto;
+}
+
+.cta__inner {
+	position: relative;
+	display: grid;
+	gap: var(--space-xl);
+}
+
+.cta__main {
+	display: grid;
+	gap: var(--space-m);
+	justify-items: start;
+}
+
+.cta__title {
+	max-width: 16ch;
+	font-family: var(--font-display);
+	font-size: var(--fs-h1);
+	font-stretch: 85%;
+	font-weight: 600;
+	line-height: 0.98;
+	text-transform: uppercase;
+	color: #fff;
+}
+
+.cta__sub {
+	display: block;
+	margin-top: 0.25em;
+	font-size: 0.45em;
+	font-weight: 500;
+	line-height: 1.1;
+	color: var(--color-energy);
+}
+
+.cta__actions {
+	--cluster-gap: var(--space-xs);
+}
+
+.cta__contacts {
+	display: grid;
+	gap: var(--space-m);
+	align-content: end;
+	color: var(--color-muted-2);
+}
+
+/* Цель нажатия не ниже 24 px (WCAG 2.5.8): поле клика выше строки, раскладка не сдвигается */
+.cta__contacts a {
+	display: inline-block;
+	padding-block: 0.25rem;
+	margin-block: -0.25rem;
+	color: #fff;
+	text-decoration: none;
+	transition: color var(--duration) var(--ease);
+}
+
+.cta__contacts a:hover {
+	color: var(--color-energy);
+}
+
+.cta__phone {
+	font-family: var(--font-display);
+	font-size: var(--fs-h3);
+	line-height: 1.1;
+}
+
+.cta__email {
+	font-size: var(--step-1);
+	font-weight: 600;
+}
+
+@media (min-width: 1024px) {
+	.cta__inner {
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: end;
+	}
+
+	.cta__contacts {
+		padding-left: var(--space-l);
+		border-left: 1px solid var(--color-line-dark);
+	}
+}
+
+/* ---------- 19. Шапка сайта ---------- */
+.skip-link {
+	position: absolute;
+	top: -100px;
+	left: var(--gutter);
+	z-index: 100;
+	padding: 0.75rem 1.25rem;
+	background: var(--color-ink);
+	color: var(--color-white);
+	font-weight: 700;
+}
+
+.skip-link:focus {
+	top: calc(var(--admin-bar) + 0.5rem);
+	color: var(--color-white);
+}
+
+/* Шапка плавает над страницей, как у «ПКБ БЛИК+»: не полоса, а отдельные
+   стеклянные плашки. Их круглым «пилюлям» мы отвечаем срезанными углами
+   под 45° — как у стрелок знака и букв Tektur. Сверху шапка прозрачна и
+   лежит на графитовом первом блоке; при прокрутке вниз уходит вверх,
+   при прокрутке вверх возвращается (main.js, раздел 1). */
+.site-header {
+	position: fixed;
+	inset: var(--admin-bar) 0 auto;
+	z-index: 60;
+	padding-top: var(--header-top);
+	background: none; /* .theme-dark даёт графитовый фон — шапке он не нужен */
+	pointer-events: none; /* щели между плашками пропускают клик к странице */
+	/* transform стоит всегда: мега-меню (position: fixed) отсчитывается от шапки
+	   и уезжает вместе с ней */
+	transform: translateY(0);
+	transition: transform 0.55s var(--ease-out);
+}
+
+.site-header.is-hidden {
+	transform: translateY(calc(-100% - 1.5rem));
+}
+
+.site-header__bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	height: var(--header-bar);
+}
+
+.site-header__bar > * {
+	pointer-events: auto;
+}
+
+/* Плашка: стекло и рамка — на ::before и ::after, а не на самом элементе:
+   срез углов (clip-path) иначе обрезал бы мега-меню внутри плашки меню. */
+.plate {
+	--cut: 0.625rem;
+	--plate-bg: rgb(14 18 16 / 0.58);
+	--plate-line: rgb(255 255 255 / 0.13);
+
+	position: relative;
+	isolation: isolate;
+}
+
+.site-header.is-scrolled .plate {
+	--plate-bg: rgb(14 18 16 / 0.86);
+}
+
+:is(.plate, .mega__card, .mega__cta)::before,
+:is(.plate, .mega, .mega__card, .mega__cta)::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	transition:
+		background-color 0.3s var(--ease),
+		background-position 0.5s var(--ease-out);
+}
+
+:is(.plate, .mega__card, .mega__cta)::before {
+	background-color: var(--plate-bg);
+	clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+	.plate::before {
+		-webkit-backdrop-filter: blur(16px) saturate(1.4);
+		backdrop-filter: blur(16px) saturate(1.4);
+	}
+}
+
+/* Рамка в 1 px — кольцо из двух многоугольников (evenodd): так линия идёт
+   и по срезам. 0.41px — сдвиг среза внутрь на 1 px под 45° (√2 − 1). */
+:is(.plate, .mega, .mega__card, .mega__cta)::after {
+	background-color: var(--plate-line);
+	clip-path: polygon(
+		evenodd,
+		var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut), var(--cut) 0,
+		calc(var(--cut) + 0.41px) 1px, 1px calc(var(--cut) + 0.41px), 1px calc(100% - 1px), calc(100% - var(--cut) - 0.41px) calc(100% - 1px),
+		calc(100% - 1px) calc(100% - var(--cut) - 0.41px), calc(100% - 1px) 1px, calc(var(--cut) + 0.41px) 1px
+	);
+}
+
+/* Ток по верхнему краю экрана — сколько страницы прочитано (main.js, раздел 1).
+   Такая же линия есть у «ПКБ БЛИК+». Стоит отдельно от шапки: шапка прячется,
+   линия — нет. */
+.read-progress {
+	position: fixed;
+	top: var(--admin-bar);
+	left: 0;
+	right: 0;
+	z-index: 61;
+	height: 2px;
+	background: linear-gradient(90deg, var(--color-energy), #b4f06a);
+	box-shadow: 0 0 12px rgb(180 240 106 / 0.6);
+	transform: scaleX(0);
+	transform-origin: 0 50%;
+	pointer-events: none;
+}
+
+/* Логотип */
+.site-header__brand {
+	display: flex;
+	flex: none;
+	align-items: center;
+	height: 100%;
+	padding-inline: 0.875rem 1rem;
+}
+
+.brand {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 0.875rem;
+	color: var(--color-ink);
+	text-decoration: none;
+}
+
+.brand:hover {
+	color: var(--color-ink);
+}
+
+.brand__logo {
+	flex: none;
+	width: auto;
+	height: 1.75rem;
+}
+
+@media (min-width: 768px) {
+	.brand__logo {
+		height: 2rem;
+	}
+}
+
+.brand__desc {
+	display: none;
+	max-width: 10.5em;
+	padding-left: 0.875rem;
+	border-left: 1px solid var(--color-line-dark-2);
+	font-size: var(--step--2);
+	line-height: 1.3;
+	color: var(--color-muted-2);
+}
+
+@media (min-width: 576px) and (max-width: 1279.98px), (min-width: 1920px) {
+	.site-header .brand__desc {
+		display: block;
+	}
+}
+
+.custom-logo-link {
+	display: flex;
+	align-items: center;
+}
+
+.custom-logo {
+	width: auto;
+	max-height: calc(var(--header-bar) - 1rem);
+}
+
+/* При наведении: по знаку пробегает блик, по средним линиям лент — ток
+   (белый по зелёной ленте, зелёный по светлой — чтобы было видно),
+   плюс поворачивается на четверть. Тот же жест, что у логотипа «ПКБ БЛИК+». */
+.logo__run {
+	fill: none;
+	stroke: #fff;
+	stroke-width: 26;
+	stroke-linecap: round;
+	stroke-dasharray: 0.2 1.3;
+	stroke-dashoffset: 0.2;
+	opacity: 0;
+	filter: drop-shadow(0 0 4px rgb(255 255 255 / 0.9));
+}
+
+.logo__run--d {
+	stroke: var(--color-energy);
+	filter: drop-shadow(0 0 4px var(--color-energy));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.brand:is(:hover, :focus-visible) .logo__glint {
+		animation: logo-glint 0.9s var(--ease) both;
+	}
+
+	.brand:is(:hover, :focus-visible) .logo__run {
+		animation: logo-run 1.15s var(--ease-io) both;
+	}
+
+	.brand:is(:hover, :focus-visible) .logo__run--d {
+		animation-delay: 0.14s;
+	}
+
+	.logo--run .logo__plus {
+		transition: transform 0.6s var(--ease-out);
+	}
+
+	.brand:is(:hover, :focus-visible) .logo--run .logo__plus {
+		transform: rotate(90deg);
+	}
+}
+
+@keyframes logo-run {
+	0% {
+		opacity: 1;
+		stroke-dashoffset: 0.2;
+	}
+
+	80% {
+		opacity: 1;
+	}
+
+	100% {
+		opacity: 0;
+		stroke-dashoffset: -1;
+	}
+}
+
+/* Главное меню: одна плашка с пунктами по центру шапки (с 1280 px) */
+.site-nav {
+	display: none;
+}
+
+/* .site-nav перед классом — сильнее общего сброса ul[class] { padding: 0 } */
+.site-nav .site-nav__list {
+	--cut: 0.75rem;
+
+	display: flex;
+	align-items: stretch;
+	gap: 0.125rem;
+	height: var(--header-bar);
+	padding: 0.375rem;
+}
+
+.site-nav__item {
+	position: relative;
+	display: flex;
+	align-items: stretch;
+}
+
+/* Подсветка пункта — своя маленькая плашка со срезами */
+.site-nav__item::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background-color: transparent;
+	clip-path: polygon(0.5rem 0, 100% 0, 100% calc(100% - 0.5rem), calc(100% - 0.5rem) 100%, 0 100%, 0 0.5rem);
+	transition: background-color var(--duration) var(--ease);
+}
+
+.site-nav__item:is(:hover, .is-open)::before {
+	background-color: rgb(255 255 255 / 0.07);
+}
+
+.site-nav__item:is(.is-current, .is-ancestor)::before {
+	background-color: rgb(255 255 255 / 0.09);
+}
+
+/* Текущий раздел: под названием светится короткий провод с током */
+.site-nav__item:is(.is-current, .is-ancestor)::after {
+	content: "";
+	position: absolute;
+	left: 0.875rem;
+	right: 0.875rem;
+	bottom: 0.3rem;
+	height: 2px;
+	background: var(--color-energy);
+	box-shadow: 0 0 8px var(--color-energy);
+	pointer-events: none;
+}
+
+.site-nav__link {
+	display: flex;
+	align-items: center;
+	padding-inline: 0.875rem;
+	color: var(--color-muted-2);
+	font-size: var(--step--1);
+	font-weight: 700;
+	letter-spacing: var(--tracking-caps);
+	line-height: 1.2;
+	text-align: center;
+	text-decoration: none;
+	text-transform: uppercase;
+	transition: color var(--duration) var(--ease);
+}
+
+.site-nav__item:is(:hover, .is-open, .is-current, .is-ancestor) > .site-nav__link,
+.site-nav__link:hover {
+	color: var(--color-ink);
+}
+
+.site-nav__item.has-mega > .site-nav__link {
+	padding-right: 0.125rem;
+}
+
+.site-nav__toggle {
+	display: grid;
+	place-items: center;
+	width: 1.875rem;
+	padding: 0 0.5rem 0 0;
+	border: 0;
+	background: none;
+	color: var(--color-muted-2);
+	cursor: pointer;
+	transition: color var(--duration) var(--ease);
+}
+
+.site-nav__item:is(:hover, .is-open) > .site-nav__toggle {
+	color: var(--color-energy);
+}
+
+.site-nav__toggle .icon {
+	width: 1rem;
+	height: 1rem;
+	transition: transform 0.35s var(--ease-out);
+}
+
+.site-nav__toggle[aria-expanded="true"] .icon {
+	transform: rotate(180deg);
+}
+
+/* Мега-меню: отдельная стеклянная плашка под шапкой во всю ширину контейнера.
+   Раскрывается сверху вниз (clip-path), карточки поднимаются волной. */
+.mega {
+	--cut: 1.25rem;
+	--plate-line: rgb(255 255 255 / 0.12);
+
+	position: fixed;
+	top: calc(var(--header-h) + 0.625rem);
+	left: max(var(--gutter), calc((100% - var(--container)) / 2));
+	right: max(var(--gutter), calc((100% - var(--container)) / 2));
+	z-index: 1;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 2.75fr);
+	gap: var(--space-m);
+	max-height: calc(100vh - var(--admin-bar) - var(--header-h) - 2rem);
+	overflow-y: auto;
+	scrollbar-color: rgb(255 255 255 / 0.25) transparent;
+	scrollbar-width: thin;
+	padding: 0.75rem 0.75rem 0.75rem var(--space-m);
+	background: rgb(12 15 13 / 0.97);
+	clip-path: polygon(var(--cut) 0, 100% 0, 100% 0, calc(100% - var(--cut)) 0, 0 0, 0 0);
+	visibility: hidden;
+	opacity: 0;
+	transition:
+		clip-path 0.45s var(--ease-io),
+		opacity 0.3s var(--ease),
+		visibility 0s linear 0.45s;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+	.mega {
+		background: rgb(12 15 13 / 0.9);
+		-webkit-backdrop-filter: blur(24px) saturate(1.4);
+		backdrop-filter: blur(24px) saturate(1.4);
+	}
+}
+
+.site-nav__item.is-open > .mega,
+html:not(.js) .site-nav__item:is(:hover, :focus-within) > .mega {
+	visibility: visible;
+	opacity: 1;
+	clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+	transition-delay: 0s;
+}
+
+.mega__intro {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--space-xs);
+	padding-block: var(--space-s);
+}
+
+.mega__title {
+	font-family: var(--font-display);
+	font-size: var(--fs-h3);
+	font-stretch: 90%;
+	line-height: 1;
+	text-transform: uppercase;
+	color: #fff;
+}
+
+.mega__desc {
+	max-width: 32ch;
+	font-size: var(--step--1);
+	color: var(--color-muted-2);
+}
+
+.mega__all {
+	margin-top: auto;
+	padding-top: var(--space-s);
+	font-size: var(--step--1);
+	letter-spacing: var(--tracking-caps);
+	text-transform: uppercase;
+}
+
+.mega__list {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0.5rem;
+}
+
+/* Карточка подраздела: номер, искра ✦ и название. При наведении сверху
+   разгорается зелёный отсвет, искра поворачивается — как у «ПКБ БЛИК+». */
+.mega__card {
+	--cut: 0.875rem;
+	--plate-bg: rgb(255 255 255 / 0.035);
+	--plate-line: rgb(255 255 255 / 0.1);
+
+	position: relative;
+	isolation: isolate;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-content: space-between;
+	gap: var(--space-s) 0.5rem;
+	height: 100%;
+	min-height: 7.5rem;
+	padding: 1.125rem 1.25rem 1.25rem;
+	color: var(--color-ink);
+	text-decoration: none;
+}
+
+.mega__card::before {
+	background-image: radial-gradient(110% 80% at 0 0, rgb(124 203 79 / 0.22), transparent 65%);
+	background-position: 0 -9rem;
+	background-repeat: no-repeat;
+}
+
+.mega__card:is(:hover, :focus-visible) {
+	--plate-bg: rgb(255 255 255 / 0.06);
+	--plate-line: rgb(124 203 79 / 0.45);
+
+	color: #fff;
+}
+
+.mega__card:is(:hover, :focus-visible)::before {
+	background-position: 0 0;
+}
+
+.mega__card[aria-current="page"] {
+	--plate-line: rgb(124 203 79 / 0.6);
+}
+
+.mega__num {
+	font-family: var(--font-display);
+	font-size: var(--step--1);
+	letter-spacing: 0.06em;
+	color: var(--color-energy);
+}
+
+.mega__spark {
+	width: 0.875rem;
+	height: 0.875rem;
+	color: var(--color-muted-2);
+	transition:
+		transform 0.5s var(--ease-out),
+		color var(--duration) var(--ease);
+}
+
+.mega__card:is(:hover, :focus-visible) .mega__spark {
+	color: var(--color-energy);
+	transform: rotate(90deg) scale(1.35);
+}
+
+.mega__name {
+	grid-column: 1 / -1;
+	font-size: var(--step-0);
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+/* Последняя карточка — приглашение: зелёная, как «ток» */
+.mega__cta {
+	--cut: 0.875rem;
+	--plate-bg: rgb(124 203 79 / 0.1);
+	--plate-line: rgb(124 203 79 / 0.42);
+
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: var(--space-s);
+	min-height: 7.5rem;
+	padding: 1.125rem 1.25rem 1.25rem;
+	font-size: var(--step--1);
+	font-weight: 600;
+	line-height: 1.4;
+	color: #fff;
+}
+
+.mega__cta::before {
+	background-image: linear-gradient(135deg, rgb(124 203 79 / 0.22), transparent 75%);
+}
+
+/* Затемнение страницы под открытым мега-меню, как у «ПКБ БЛИК+».
+   Клик по нему закрывает меню (main.js, раздел 2). */
+.site-veil {
+	position: fixed;
+	inset: 0;
+	z-index: 55;
+	background: rgb(5 7 6 / 0.55);
+	visibility: hidden;
+	opacity: 0;
+	transition:
+		opacity 0.35s var(--ease),
+		visibility 0s linear 0.35s;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+	.site-veil {
+		-webkit-backdrop-filter: blur(6px);
+		backdrop-filter: blur(6px);
+	}
+}
+
+html.is-mega-open .site-veil {
+	visibility: visible;
+	opacity: 1;
+	transition-delay: 0s;
+}
+
+/* Правая группа: телефон (с 1920 px), «Запросить расчёт», «бургер» */
+.site-header__end {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 0.5rem;
+	height: 100%;
+}
+
+.site-header__phone {
+	display: none;
+	align-items: center;
+	gap: 0.5rem;
+	height: 100%;
+	padding-inline: 1rem 1.125rem;
+	color: var(--color-ink);
+	font-size: var(--step--1);
+	font-weight: 700;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.site-header__phone .icon {
+	width: 1.125rem;
+	height: 1.125rem;
+	color: var(--color-energy);
+}
+
+.site-header__phone:hover {
+	--plate-line: rgb(124 203 79 / 0.5);
+
+	color: #fff;
+}
+
+@media (min-width: 1920px) {
+	.site-header__phone {
+		display: inline-flex;
+	}
+}
+
+/* Главная кнопка — того же среза, что и плашки; искра ✦ на ней поворачивается */
+.site-header__cta {
+	--cut: 0.625rem;
+
+	display: none;
+	gap: 0.6em;
+	height: 100%;
+	min-height: 0;
+	padding: 0 1.25rem;
+	white-space: nowrap;
+	clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+
+.site-header__cta .icon--spark {
+	width: 0.875rem;
+	height: 0.875rem;
+	transition: transform 0.5s var(--ease-out);
+}
+
+.site-header__cta:hover .icon--spark {
+	transform: rotate(90deg) scale(1.2);
+}
+
+@media (min-width: 768px) {
+	.site-header__cta {
+		display: inline-flex;
+	}
+}
+
+/* «Бургер»: две линии — белая и зелёная, как две ленты знака. В меню на весь
+   экран они сходятся в крест. */
+.burger {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: var(--header-bar);
+	height: 100%;
+	color: var(--color-ink);
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.burger:hover {
+	--plate-line: rgb(124 203 79 / 0.5);
+
+	color: #fff;
+}
+
+.burger__lines {
+	position: relative;
+	display: block;
+	width: 1.375rem;
+	height: 0.75rem;
+}
+
+.burger__lines i {
+	position: absolute;
+	right: 0;
+	height: 2px;
+	background: currentColor;
+	transition:
+		transform 0.45s var(--ease-out),
+		width 0.35s var(--ease-out);
+}
+
+.burger__lines i:first-child {
+	top: 0;
+	width: 100%;
+}
+
+.burger__lines i:last-child {
+	bottom: 0;
+	width: 62%;
+	background: var(--color-energy);
+}
+
+.burger:hover .burger__lines i:last-child,
+.burger[aria-expanded="true"] .burger__lines i {
+	width: 100%;
+}
+
+.burger[aria-expanded="true"] .burger__lines i:first-child {
+	transform: translateY(calc(0.375rem - 1px)) rotate(45deg);
+}
+
+.burger[aria-expanded="true"] .burger__lines i:last-child {
+	transform: translateY(calc(1px - 0.375rem)) rotate(-45deg);
+}
+
+/* С 1280 px меню — плашкой в шапке. Когда открыто меню на весь экран,
+   плашка гаснет: всё то же есть в нём. */
+@media (min-width: 1280px) {
+	.site-nav {
+		display: block;
+		min-width: 0;
+		margin-inline: auto; /* по центру между логотипом и кнопками */
+		transition:
+			opacity 0.3s var(--ease),
+			visibility 0s;
+	}
+
+	.site-header.is-nav-open .site-nav {
+		visibility: hidden;
+		opacity: 0;
+		transition:
+			opacity 0.2s var(--ease),
+			visibility 0s linear 0.2s;
+	}
+}
+
+/* 1280–1439: шести пунктам тесно — кегль и отступы чуть меньше.
+   Если названия в админке станут длиннее, текст пункта перенесётся
+   на две строки, а не вылезет за край шапки. */
+@media (min-width: 1280px) and (max-width: 1439.98px) {
+	.site-nav__link {
+		padding-inline: 0.7rem;
+		font-size: 0.78rem;
+		letter-spacing: 0.05em;
+	}
+
+	.site-nav__item.has-mega > .site-nav__link {
+		padding-right: 0;
+	}
+
+	.site-nav__toggle {
+		width: 1.625rem;
+		padding-right: 0.375rem;
+	}
+
+	.site-nav__item:is(.is-current, .is-ancestor)::after {
+		left: 0.7rem;
+		right: 0.7rem;
+	}
+
+	.site-header__cta {
+		padding-inline: 1rem;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html.js .mega__intro,
+	html.js .mega__list > li {
+		transition:
+			opacity 0.45s var(--ease-out),
+			transform 0.45s var(--ease-out);
+		transition-delay: calc(0.08s + var(--i, 0) * 40ms);
+	}
+
+	html.js .site-nav__item:not(.is-open) > .mega :is(.mega__intro, .mega__list > li) {
+		opacity: 0;
+		transform: translateY(0.5rem);
+		transition-duration: 0s;
+		transition-delay: 0.45s;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mega {
+		transition:
+			opacity 0.2s var(--ease),
+			visibility 0s linear 0.2s;
+	}
+}
+
+/* Меню на весь экран (template-parts/header/menu.php). Раскрывается кругом
+   из «бургера» (центр круга ставит main.js), пункты поднимаются по очереди. */
+.site-menu {
+	--menu-at: var(--menu-x, calc(100% - var(--gutter) - 1.5rem)) var(--menu-y, calc(var(--header-top) + 1.5rem));
+
+	position: fixed;
+	inset: var(--admin-bar) 0 0;
+	z-index: 58;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-color: rgb(255 255 255 / 0.25) transparent; /* своя полоса прокрутки — тёмная, как меню */
+	scrollbar-width: thin;
+	background:
+		radial-gradient(55% 45% at 8% 100%, rgb(124 203 79 / 0.13), transparent 70%),
+		radial-gradient(40% 40% at 100% 0, rgb(124 203 79 / 0.06), transparent 70%),
+		var(--blueprint),
+		#090b0a;
+	clip-path: circle(0 at var(--menu-at));
+	visibility: hidden;
+	transition:
+		clip-path 0.75s var(--ease-io),
+		visibility 0s linear 0.75s;
+}
+
+.site-menu.is-open {
+	visibility: visible;
+	clip-path: circle(150% at var(--menu-at));
+	transition-delay: 0s;
+}
+
+.site-menu__inner {
+	display: grid;
+	gap: var(--space-l);
+	align-content: start;
+	min-height: 100%;
+	padding-top: calc(var(--header-h) + var(--space-l));
+	padding-bottom: var(--space-l);
+}
+
+.site-menu__nav {
+	display: grid;
+	gap: var(--space-l);
+	align-content: start;
+}
+
+.site-menu__list {
+	display: grid;
+}
+
+/* Каждый пункт в своей «щели»: текст выезжает снизу */
+.site-menu__list > li {
+	overflow: hidden;
+}
+
+.site-menu__link {
+	display: flex;
+	align-items: baseline;
+	gap: 0.875rem;
+	padding-block: 0.08em;
+	color: var(--color-muted-2);
+	font-family: var(--font-display);
+	font-size: clamp(1.5rem, 8.6vw, 3.25rem);
+	font-stretch: 85%;
+	font-weight: 500;
+	line-height: 1.08;
+	text-decoration: none;
+	text-transform: uppercase;
+	transition: color 0.3s var(--ease);
+}
+
+.site-menu__num {
+	flex: none;
+	min-width: 1.6rem;
+	font-size: var(--step--1);
+	font-stretch: 100%;
+	letter-spacing: 0.06em;
+	color: rgb(255 255 255 / 0.38);
+	transition: color 0.3s var(--ease);
+}
+
+.site-menu__text {
+	position: relative;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+/* За названием — провод с искрой: ток «дошёл» до пункта под курсором и до текущего */
+.site-menu__text::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: calc(100% + 0.3em);
+	width: 0.95em;
+	height: 0.34em;
+	margin-top: -0.17em;
+	background: var(--color-energy);
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 12'%3E%3Cpath d='M0 5h22v2H0zM29 0c.4 4 1.6 5.6 5 6-3.4.4-4.6 2-5 6-.4-4-1.6-5.6-5-6 3.4-.4 4.6-2 5-6z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 12'%3E%3Cpath d='M0 5h22v2H0zM29 0c.4 4 1.6 5.6 5 6-3.4.4-4.6 2-5 6-.4-4-1.6-5.6-5-6 3.4-.4 4.6-2 5-6z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+	transform: scaleX(0);
+	transform-origin: 0 50%;
+	transition: transform 0.45s var(--ease-out);
+}
+
+.site-menu__link:is(:hover, :focus-visible, [aria-current="page"]) {
+	color: #fff;
+}
+
+.site-menu__link:is(:hover, :focus-visible, [aria-current="page"]) .site-menu__num {
+	color: var(--color-energy);
+}
+
+.site-menu__link:is(:hover, :focus-visible, [aria-current="page"]) .site-menu__text::after {
+	transform: none;
+}
+
+.site-menu__groups {
+	display: grid;
+	gap: var(--space-m);
+	align-content: start;
+}
+
+.site-menu__label {
+	margin-bottom: var(--space-2xs);
+	font-size: var(--step--2);
+}
+
+.site-menu__sub a {
+	display: block;
+	padding-block: 0.3rem;
+	color: var(--color-muted-2);
+	font-weight: 600;
+	line-height: 1.35;
+	text-decoration: none;
+	transition: color var(--duration) var(--ease);
+}
+
+.site-menu__sub a:hover,
+.site-menu__sub a[aria-current="page"] {
+	color: #fff;
+}
+
+.site-menu__sub a[aria-current="page"] {
+	box-shadow: inset 2px 0 0 var(--color-energy);
+	padding-left: 0.75rem;
+}
+
+.site-menu__side {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--space-s);
+}
+
+.site-menu__contacts {
+	display: grid;
+	gap: var(--space-xs);
+}
+
+.site-menu__phone {
+	display: grid;
+	color: #fff;
+	font-family: var(--font-display);
+	font-size: var(--step-2);
+	line-height: 1.15;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.site-menu__phone:hover {
+	color: var(--color-energy);
+}
+
+.site-menu__hint {
+	font-family: var(--font-body);
+	font-size: var(--step--2);
+	font-weight: 700;
+	letter-spacing: var(--tracking-caps);
+	line-height: 1.6;
+	text-transform: uppercase;
+	color: var(--color-muted-2);
+}
+
+.site-menu__email {
+	color: var(--color-energy);
+	font-weight: 600;
+}
+
+.site-menu__email:hover {
+	color: var(--color-energy-hover);
+}
+
+.site-menu__note {
+	max-width: 30ch;
+	font-size: var(--step--1);
+	color: var(--color-muted-2);
+}
+
+@media (min-width: 576px) {
+	.site-menu__groups {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (min-width: 768px) {
+	.site-menu__link {
+		font-size: clamp(2.5rem, 6vw, 3.5rem);
+	}
+}
+
+@media (min-width: 1024px) {
+	.site-menu__inner {
+		grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+		column-gap: var(--space-xl);
+	}
+
+	.site-menu__nav {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+		column-gap: var(--space-xl);
+	}
+
+	.site-menu__groups {
+		grid-template-columns: minmax(0, 1fr);
+		padding-top: 0.5rem;
+	}
+
+	.site-menu__side {
+		padding-top: 0.5rem;
+	}
+
+	.site-menu__link {
+		font-size: min(4.1vw, 5rem);
+	}
+
+	.site-menu__note {
+		margin-top: auto;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html.js .site-menu__link {
+		transform: translateY(110%);
+		transition:
+			transform 0s linear 0.75s,
+			color 0.3s var(--ease);
+	}
+
+	html.js .site-menu.is-open .site-menu__link {
+		transform: none;
+		transition:
+			transform 0.8s var(--ease-out) calc(0.18s + var(--i, 0) * 55ms),
+			color 0.3s var(--ease);
+	}
+
+	html.js :is(.site-menu__groups, .site-menu__side) {
+		opacity: 0;
+		transform: translateY(1rem);
+		transition:
+			opacity 0s linear 0.75s,
+			transform 0s linear 0.75s;
+	}
+
+	html.js .site-menu.is-open :is(.site-menu__groups, .site-menu__side) {
+		opacity: 1;
+		transform: none;
+		transition:
+			opacity 0.6s var(--ease) 0.42s,
+			transform 0.8s var(--ease-out) 0.42s;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.site-menu {
+		clip-path: none;
+		opacity: 0;
+		transition:
+			opacity 0.2s var(--ease),
+			visibility 0s linear 0.2s;
+	}
+
+	.site-menu.is-open {
+		clip-path: none;
+		opacity: 1;
+	}
+}
+
+/* Без JavaScript меню стоит в конце страницы, «бургер» ведёт к нему якорем */
+html:not(.js) .site-menu {
+	position: static;
+	visibility: visible;
+	clip-path: none;
+}
+
+html:not(.js) .site-menu__inner {
+	padding-top: var(--space-xl);
+}
+
+/* Место под шапку: она плавает, поэтому страница начинается под ней.
+   Графитовый первый блок (первый экран, шапка страницы) заходит под шапку
+   целиком — плашки лежат на нём, как у «ПКБ БЛИК+». */
+.site-main {
+	padding-top: var(--header-h);
+}
+
+.site-main > :is(.hero, .page-head):first-child {
+	margin-top: calc(-1 * var(--header-h));
+}
+
+.site-main > .page-head:first-child {
+	padding-top: calc(var(--header-h) + var(--space-m));
+}
+
+/* ---------- 20. Подвал ---------- */
+.site-footer {
+	padding-top: var(--space-2xl);
+	overflow: hidden;
+	background-color: var(--color-night);
+	color: var(--color-muted-2);
+	font-size: var(--step--1);
+}
+
+.site-footer a {
+	color: var(--color-muted-2);
+	text-decoration: none;
+}
+
+.site-footer a:hover {
+	color: var(--color-white);
+}
+
+.site-footer__top {
+	display: grid;
+	gap: var(--space-xl);
+	padding-bottom: var(--space-xl);
+}
+
+@media (min-width: 1024px) {
+	.site-footer__top {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	}
+}
+
+.site-footer .site-footer__brand,
+.site-footer .site-footer__brand:hover {
+	color: var(--color-white);
+}
+
+.site-footer .brand__logo {
+	height: 3rem;
+}
+
+.site-footer__contacts {
+	display: grid;
+	gap: var(--space-m);
+	align-content: start;
+}
+
+.footer-phones {
+	display: grid;
+	gap: var(--space-xs);
+}
+
+.site-footer .footer-phones a {
+	display: block;
+	color: var(--color-white);
+	font-family: var(--font-display);
+	font-size: var(--fs-h3);
+	line-height: 1.1;
+}
+
+.site-footer .footer-phones a:hover {
+	color: var(--color-accent-on-dark);
+}
+
+.footer-label {
+	display: block;
+	margin-bottom: 0.2rem;
+	color: var(--color-muted-2);
+	font-size: var(--step--2);
+	font-weight: 700;
+	letter-spacing: var(--tracking-caps);
+	text-transform: uppercase;
+}
+
+.site-footer .footer-email {
+	color: var(--color-white);
+	font-size: var(--step-1);
+	font-weight: 600;
+}
+
+.site-footer .footer-email:hover {
+	color: var(--color-accent-on-dark);
+}
+
+.footer-address {
+	max-width: 36ch;
+	font-style: normal;
+	line-height: 1.5;
+}
+
+.site-footer__nav {
+	display: grid;
+	gap: var(--space-l) var(--space-m);
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+	align-content: start;
+}
+
+.footer-col__title {
+	display: block;
+	margin-bottom: var(--space-s);
+	color: var(--color-white);
+	font-family: var(--font-body);
+	font-size: var(--step--1);
+	font-weight: 700;
+	letter-spacing: var(--tracking-caps);
+	text-transform: uppercase;
+}
+
+.site-footer .footer-col__title a {
+	color: inherit;
+}
+
+.site-footer .footer-col__title a:hover {
+	color: var(--color-accent-on-dark);
+}
+
+.footer-col__list {
+	display: grid;
+	gap: 0.65rem;
+}
+
+.site-footer__badges {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-xs);
+	padding-block: var(--space-m);
+	border-top: 1px solid var(--color-line-dark);
+}
+
+.badge {
+	position: relative;
+	display: grid;
+	gap: 0.15rem;
+	padding: 0.65rem 0.9rem 0.65rem 1.5rem;
+	border: 1px solid var(--color-line-dark);
+	background: rgb(255 255 255 / 0.02);
+	font-size: var(--step--2);
+	line-height: 1.35;
+}
+
+/* Метка «действует» — зелёный квадрат, как выключатель на схеме */
+.badge::before {
+	content: "";
+	position: absolute;
+	top: 0.95rem;
+	left: 0.75rem;
+	width: 0.35rem;
+	height: 0.35rem;
+	background: var(--color-energy);
+	box-shadow: 0 0 8px var(--color-energy-glow);
+}
+
+.badge strong {
+	color: var(--color-white);
+	font-size: var(--step--1);
+	font-weight: 600;
+}
+
+/* «Группа «БЛИК+»»: один знак — разные компании, как сервисы одной семьи */
+.site-footer__group {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-xs) var(--space-m);
+	padding-block: var(--space-m);
+	border-top: 1px solid var(--color-line-dark);
+}
+
+.site-footer__group .footer-label {
+	margin: 0;
+}
+
+.family {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-xs);
+}
+
+.family__item {
+	display: flex;
+	align-items: center;
+	gap: 0.7rem;
+	min-height: 3rem;
+	padding: 0.5rem 0.9rem;
+	border: 1px solid var(--color-line-dark);
+	font-size: var(--step--1);
+	line-height: 1.35;
+}
+
+.family__item.is-current {
+	border-color: transparent;
+	padding-inline-start: 0;
+}
+
+.family__sign {
+	flex: none;
+	width: auto;
+	height: 1.6rem;
+}
+
+.family__item strong {
+	margin-right: 0.35em;
+	color: #fff;
+	font-weight: 700;
+}
+
+.family__link {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	color: inherit;
+	text-decoration: none;
+}
+
+.family__link .icon {
+	width: 1rem;
+	height: 1rem;
+	margin-left: 0.4em;
+	color: var(--color-energy);
+	transition: transform var(--duration) var(--ease);
+}
+
+.family__item:has(.family__link) {
+	transition: border-color var(--duration) var(--ease), background-color var(--duration) var(--ease);
+}
+
+.family__item:has(.family__link:hover) {
+	border-color: var(--color-line-dark-2);
+	background: rgb(255 255 255 / 0.03);
+}
+
+.family__link:hover {
+	color: #fff;
+}
+
+.family__link:hover .icon {
+	transform: translate(2px, -2px);
+}
+
+.site-footer__bottom {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: var(--space-xs) var(--space-m);
+	padding-block: var(--space-m);
+	border-top: 1px solid var(--color-line-dark);
+}
+
+.site-footer__legal {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2xs) var(--space-m);
+}
+
+/* Ссылки подвала — цель нажатия не ниже 24 px (WCAG 2.5.8): поле клика
+   шире текста за счёт отступов, раскладка не сдвигается */
+.footer-col__list a,
+.footer-col__title a,
+.site-footer__legal a,
+.site-footer__legal .link-button {
+	display: inline-block;
+}
+
+.footer-col__list a,
+.footer-col__title a,
+.site-footer .footer-phones a,
+.site-footer__legal a,
+.site-footer__legal .link-button {
+	padding-block: 0.25rem;
+	margin-block: -0.25rem;
+}
+
+/* Кнопка, которая выглядит как ссылка («Настройки cookie») */
+.link-button {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.site-footer .link-button:hover {
+	color: var(--color-white);
+}
+
+/* Огромный логотип по нижнему краю: во всю ширину, приглушён, низ растворяется.
+   Когда подвал входит в экран, знак «собирается светом» (раздел «Логотип»). */
+.site-footer__mark {
+	margin-top: var(--space-xl);
+	margin-bottom: calc(-1 * var(--space-l));
+	-webkit-mask-image: linear-gradient(180deg, #000 20%, transparent 95%);
+	mask-image: linear-gradient(180deg, #000 20%, transparent 95%);
+}
+
+.site-footer__mark .logo {
+	--logo-d: rgb(255 255 255 / 0.1);
+	--logo-word: rgb(255 255 255 / 0.1);
+	--logo-g: rgb(124 203 79 / 0.45);
+	--logo-plus: rgb(124 203 79 / 0.45);
+
+	width: 100%;
+	height: auto;
+}
+
+/* Без JavaScript плашки нет — и настраивать нечего */
+html:not(.js) .site-footer__cookies {
+	display: none;
+}
+
+/* ---------- Плашка про cookie ---------- */
+.cookie-banner {
+	position: fixed;
+	inset: auto 0 0;
+	z-index: 80;
+	padding-block: var(--space-s);
+	border-top: 1px solid var(--color-surface);
+	background: var(--color-white);
+	color: var(--color-ink);
+	box-shadow: 0 -12px 40px rgb(7 8 7 / 0.12);
+	font-size: var(--step--1);
+}
+
+/* Открыто мобильное меню — плашка не закрывает его низ (вернётся, когда меню закроют) */
+.site-header.is-nav-open ~ .cookie-banner,
+.cookie-banner[hidden] {
+	display: none;
+}
+
+.cookie-banner__inner {
+	display: grid;
+	gap: var(--space-xs) var(--space-m);
+	align-items: center;
+}
+
+@media (min-width: 1024px) {
+	.cookie-banner__inner {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+}
+
+.cookie-banner__title {
+	margin-bottom: 0.25em;
+	font-family: var(--font-body);
+	font-size: var(--step-0);
+	font-weight: 700;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+.cookie-banner__text p {
+	max-width: 70ch;
+	color: var(--color-graphite);
+}
+
+.cookie-banner__text a {
+	color: var(--color-accent);
+}
+
+.cookie-banner__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2xs);
+}
+
+@media (max-width: 479px) {
+	.cookie-banner__actions .btn {
+		flex: 1 1 0;
+	}
+}
+
+/* ---------- 21. Главная ---------- */
+
+/* Три колонки для трёх карточек (новости, проекты), чтобы не оставалось пустой */
+@media (min-width: 1024px) {
+	.grid--3 {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+/* 1. Первый экран: графит (или фото в графитовой обработке), чертёжная сетка.
+   Слева — слоган и кнопки, справа — живой знак «БЛИК+» с надписью под ним,
+   как у «ПКБ БЛИК+» (research/05-edinyy-golos.md). По нижнему краю бегут
+   два импульса тока (.wire). */
+.hero {
+	position: relative;
+	isolation: isolate;
+	display: grid;
+	/* Шапка плавает над первым экраном: он начинается от верха окна,
+	   а сверху оставляет место под плашки (--header-h) */
+	min-height: min(calc(100vh - var(--admin-bar)), calc(60rem + var(--header-h))); /* для браузеров без svh/dvh */
+	min-height: min(calc(100svh - var(--admin-bar)), calc(60rem + var(--header-h)));
+	padding-block: calc(var(--header-h) + var(--space-l)) var(--space-xl);
+	overflow: hidden;
+	color: var(--color-muted-2);
+}
+
+.hero__grid {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	-webkit-mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.6) 60%, transparent 100%);
+	mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.6) 60%, transparent 100%);
+}
+
+.hero__inner {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-content: end;
+	gap: var(--space-m);
+}
+
+.hero__eyebrow {
+	margin-bottom: var(--space-s);
+	color: var(--color-energy);
+}
+
+.hero__text {
+	container-type: inline-size;
+}
+
+/* Самое длинное слово («ЭЛЕКТРОСНАБЖЕНИЕ») — 8,15 em: кегль не больше ширины колонки / 8,2,
+   чтобы слово никогда не рвалось посередине */
+.hero__title {
+	font-size: min(var(--fs-display), 5.5vw); /* для браузеров без единиц контейнера: мельче, но слово не рвётся */
+	font-size: min(var(--fs-display), 12cqi);
+	letter-spacing: -0.005em;
+	color: #fff;
+	hyphens: manual;
+	overflow-wrap: normal;
+}
+
+.hero__title em {
+	color: var(--color-energy);
+	text-shadow: 0 0 48px var(--color-energy-glow);
+}
+
+.hero__aside {
+	display: grid;
+	gap: var(--space-m);
+	justify-items: start;
+	align-content: end;
+}
+
+.hero__lead {
+	max-width: 36rem;
+	color: #c9ceca;
+}
+
+/* Знак на первом экране. Квадрат — кадр «Энергетического ландшафта» (1080 × 1080),
+   под ним надпись «БЛИК+». За знаком — зелёное зарево. */
+.hero__brand {
+	position: relative;
+	justify-self: center;
+	width: min(100%, 21rem);
+	perspective: 1200px;
+}
+
+.hero__brand::before {
+	content: "";
+	position: absolute;
+	top: 44%;
+	left: 50%;
+	z-index: -1;
+	width: 150%;
+	height: 115%;
+	border-radius: 50%;
+	background: radial-gradient(closest-side, rgb(124 203 79 / 0.2), rgb(124 203 79 / 0.06) 55%, transparent);
+	transform: translate(-50%, -50%);
+	pointer-events: none;
+}
+
+/* На фото под знаком — тёмная подложка, чтобы ландшафт не терялся в снимке */
+.hero--photo .hero__brand::before {
+	background:
+		radial-gradient(closest-side, rgb(124 203 79 / 0.18), rgb(124 203 79 / 0.04) 55%, transparent),
+		radial-gradient(closest-side, rgb(13 16 15 / 0.88), rgb(13 16 15 / 0.6) 55%, transparent);
+}
+
+.hero__tilt {
+	transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+	transition: transform 0.8s var(--ease-out);
+}
+
+.hero__brand.is-tilting .hero__tilt {
+	transition-duration: 0.15s;
+}
+
+.hero__mark {
+	position: relative;
+	aspect-ratio: 1;
+}
+
+.hero__land,
+.hero__still,
+.hero__live,
+.hero__sheen {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+/* Живой ландшафт виден, только когда уже рисует WebGL (main.js, раздел 10);
+   до этого и без WebGL стоит наш неподвижный кадр */
+.hero__live {
+	display: block;
+	visibility: hidden;
+}
+
+.hero__mark.is-live .hero__live {
+	visibility: visible;
+}
+
+.hero__mark.is-live .hero__still {
+	visibility: hidden;
+}
+
+/* Отсвет за курсором — только по силуэту знака (main.js, раздел 10) */
+.hero__sheen {
+	opacity: 0;
+	background: radial-gradient(circle at var(--sx, 50%) var(--sy, 50%), rgb(255 255 255 / 0.28), rgb(216 255 176 / 0.08) 18%, transparent 36%);
+	mix-blend-mode: screen;
+	-webkit-mask: url("../landscape/blik-land.png") center / 100% no-repeat;
+	mask: url("../landscape/blik-land.png") center / 100% no-repeat;
+	transition: opacity 0.6s var(--ease);
+	pointer-events: none;
+}
+
+.hero__mark.is-lit .hero__sheen {
+	opacity: 1;
+}
+
+.hero__word {
+	width: 40%;
+	height: auto;
+	margin: -2% auto 0;
+	filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.4));
+}
+
+/* Зарево за знаком медленно дышит */
+@media (prefers-reduced-motion: no-preference) {
+	.hero__brand::before {
+		animation: hero-glow 6s ease-in-out 2s infinite;
+	}
+}
+
+@keyframes hero-glow {
+	50% {
+		opacity: 0.65;
+	}
+}
+
+.hero__wire {
+	position: absolute;
+	inset: auto 0 0;
+}
+
+/* Телефоны и планшеты: знак сверху, под ним слоган и кнопки */
+@media (max-width: 1023px) {
+	.hero:not(.hero--photo) {
+		min-height: 0;
+	}
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+	.hero__brand {
+		width: min(100%, 24rem);
+	}
+}
+
+/* Десктоп: текст слева внизу, знак справа во всю высоту экрана */
+@media (min-width: 1024px) {
+	.hero__inner {
+		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+		grid-template-rows: 1fr auto;
+		grid-template-areas:
+			"text brand"
+			"aside brand";
+		column-gap: var(--space-xl);
+		row-gap: var(--space-l);
+	}
+
+	.hero__text {
+		grid-area: text;
+		align-self: end;
+	}
+
+	.hero__aside {
+		grid-area: aside;
+		padding-bottom: 0.4em;
+	}
+
+	.hero__brand {
+		grid-area: brand;
+		align-self: center;
+		width: min(100%, 34rem, calc((100vh - var(--header-h) - var(--admin-bar) - 8rem) * 0.86)); /* для браузеров без svh/dvh */
+		width: min(100%, 34rem, calc((100svh - var(--header-h) - var(--admin-bar) - 8rem) * 0.86));
+	}
+}
+
+/* С фото: графитовая обработка — все снимки разных лет выглядят как одна серия */
+.hero--photo {
+	padding-bottom: var(--space-2xl);
+}
+
+.hero--photo .hero__inner {
+	grid-template-rows: auto;
+	align-content: end;
+}
+
+.hero__photo {
+	position: absolute;
+	inset: 0;
+	z-index: -3;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	filter: grayscale(1) contrast(1.12) brightness(0.8);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.hero__photo {
+		animation: hero-settle 2.4s var(--ease-out) both;
+	}
+}
+
+@keyframes hero-settle {
+	from {
+		transform: scale(1.06);
+	}
+}
+
+/* Затемнение сильнее внизу, где текст; сверху справа — холодный отсвет */
+.hero--photo::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -2;
+	background:
+		radial-gradient(ellipse 60% 55% at 78% 18%, rgb(124 203 79 / 0.14), transparent 70%),
+		linear-gradient(0deg, rgb(13 16 15 / 0.97) 0%, rgb(13 16 15 / 0.86) 38%, rgb(13 16 15 / 0.45) 72%, rgb(13 16 15 / 0.6) 100%),
+		linear-gradient(90deg, rgb(13 16 15 / 0.7), transparent 70%);
+}
+
+/* 2. «Полный цикл на одной схеме»: виды работ слева, однолинейная схема справа.
+   Активный вид работ (наведение, фокус или авто-обход из main.js) подсвечивает
+   свой участок схемы, остальные притухают. */
+.home-cycle {
+	border-top: 1px solid var(--color-line-dark);
+}
+
+.section-head__eyebrow {
+	margin-bottom: var(--space-s);
+}
+
+.cycle {
+	display: grid;
+	gap: var(--space-l);
+}
+
+.cycle__list {
+	border-top: 1px solid var(--color-line-dark-2);
+}
+
+.cycle__row {
+	position: relative;
+	display: grid;
+	grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+	gap: var(--space-s);
+	align-items: start;
+	padding-block: var(--space-s);
+	border-bottom: 1px solid var(--color-line-dark);
+	transition: background-color 0.4s var(--ease);
+}
+
+/* Метка активного пункта — «ток» по левому краю */
+.cycle__row::before {
+	content: "";
+	position: absolute;
+	inset: -1px auto -1px 0;
+	width: 2px;
+	background: var(--color-energy);
+	box-shadow: 0 0 12px var(--color-energy);
+	transform: scaleY(0);
+	transform-origin: top;
+	transition: transform 0.45s var(--ease-out);
+}
+
+.cycle__num {
+	padding-top: 0.3em;
+	padding-left: 0.75rem;
+	font-family: var(--font-display);
+	font-size: var(--step--1);
+	font-variant-numeric: tabular-nums;
+	color: var(--color-muted-2);
+	transition: color 0.3s var(--ease);
+}
+
+.cycle__title {
+	font-size: clamp(1.25rem, 0.95rem + 1.2vw, 2.25rem);
+	font-stretch: 85%;
+	font-weight: 500;
+	line-height: 1.05;
+	text-transform: uppercase;
+	hyphens: manual;
+}
+
+.cycle__link {
+	color: #fff;
+	text-decoration: none;
+}
+
+/* Вся строка — ссылка */
+.cycle__link::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+.cycle__link:focus-visible {
+	outline: none;
+}
+
+.cycle__row:has(.cycle__link:focus-visible) {
+	outline: 2px solid var(--color-energy);
+	outline-offset: -2px;
+}
+
+.cycle__text {
+	max-width: 52ch;
+	margin-top: var(--space-2xs);
+	font-size: var(--step--1);
+	color: var(--color-muted-2);
+}
+
+.cycle__go {
+	display: grid;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	border: 1px solid var(--color-line-dark-2);
+	border-radius: 50%;
+	color: #fff;
+	transition: border-color 0.3s var(--ease), background-color 0.3s var(--ease), color 0.3s var(--ease);
+}
+
+.cycle__go .icon {
+	width: 1.1rem;
+	height: 1.1rem;
+	transition: transform 0.3s var(--ease);
+}
+
+.cycle__row.is-active {
+	background: linear-gradient(90deg, rgb(124 203 79 / 0.07), transparent 70%);
+}
+
+.cycle__row.is-active::before {
+	transform: scaleY(1);
+}
+
+.cycle__row.is-active .cycle__num {
+	color: var(--color-energy);
+}
+
+.cycle__row:hover .cycle__go,
+.cycle__row:focus-within .cycle__go {
+	border-color: var(--color-energy);
+	background: var(--color-energy);
+	color: var(--color-night);
+}
+
+.cycle__row:hover .cycle__go .icon,
+.cycle__row:focus-within .cycle__go .icon {
+	transform: translate(2px, -2px);
+}
+
+.cycle__figure {
+	order: -1;
+	max-width: 40rem;
+}
+
+/* Схема: тонкие линии чертежа; ток — зелёным */
+.scheme {
+	width: 100%;
+	height: auto;
+	overflow: visible;
+	color: rgb(255 255 255 / 0.5);
+	stroke-width: 1.4;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.scheme * {
+	vector-effect: non-scaling-stroke;
+}
+
+.scheme .thin {
+	stroke-width: 0.8;
+}
+
+.scheme .dash {
+	stroke-dasharray: 3 5;
+}
+
+.scheme .bus {
+	stroke-width: 3;
+}
+
+.scheme__nodes {
+	fill: currentColor;
+}
+
+.scheme text {
+	fill: var(--color-muted-2);
+	stroke: none;
+	font-family: var(--font-body);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	transition: fill 0.4s var(--ease);
+}
+
+.scheme__zone {
+	transition: color 0.4s var(--ease), opacity 0.4s var(--ease);
+}
+
+.cycle[data-active] .scheme__zone {
+	opacity: 0.3;
+}
+
+.cycle[data-active="design"] .scheme__zone[data-zone="design"],
+.cycle[data-active="power-lines"] .scheme__zone[data-zone="power-lines"],
+.cycle[data-active="substations"] .scheme__zone[data-zone="substations"],
+.cycle[data-active="electrical-installation"] .scheme__zone[data-zone="electrical-installation"],
+.cycle[data-active="testing"] .scheme__zone[data-zone="testing"] {
+	opacity: 1;
+	color: var(--color-energy);
+}
+
+.cycle[data-active="design"] .scheme__zone[data-zone="design"] text,
+.cycle[data-active="power-lines"] .scheme__zone[data-zone="power-lines"] text,
+.cycle[data-active="substations"] .scheme__zone[data-zone="substations"] text,
+.cycle[data-active="electrical-installation"] .scheme__zone[data-zone="electrical-installation"] text,
+.cycle[data-active="testing"] .scheme__zone[data-zone="testing"] text {
+	fill: var(--color-energy);
+}
+
+/* Импульс тока: короткий светящийся отрезок бежит от линии к потребителю */
+.scheme__pulse {
+	stroke: var(--color-energy);
+	stroke-width: 2.5;
+	stroke-dasharray: 7 93;
+	stroke-dashoffset: 100;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.scheme__pulse {
+		animation: scheme-flow 5s linear infinite;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.scheme__pulse {
+		display: none;
+	}
+}
+
+@keyframes scheme-flow {
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+@media (max-width: 575px) {
+	.scheme text {
+		font-size: 16px;
+	}
+}
+
+@media (min-width: 1024px) {
+	.cycle {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+		column-gap: var(--space-xl);
+		align-items: start;
+	}
+
+	.cycle__figure {
+		order: 0;
+		position: sticky;
+		top: calc(var(--header-h) + var(--admin-bar) + var(--space-m));
+		max-width: none;
+	}
+}
+
+/* 3. О компании: короткий заголовок, крупное заявление, цифры во всю ширину */
+.home-about__intro {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--space-m) var(--space-xl);
+	margin-bottom: var(--space-xl);
+}
+
+.home-about__head .eyebrow {
+	margin-bottom: var(--space-s);
+}
+
+.home-about__body {
+	display: grid;
+	gap: var(--space-m);
+	justify-items: start;
+}
+
+.home-about__statement {
+	max-width: 34ch;
+	/* На телефоне на ступень мельче: крупным кеглем абзац занимал десять строк */
+	font-size: var(--step-2);
+	font-weight: 500;
+	line-height: 1.3;
+	letter-spacing: -0.01em;
+	color: var(--color-ink);
+	text-wrap: pretty;
+}
+
+@media (min-width: 768px) {
+	.home-about__statement {
+		font-size: var(--step-3);
+	}
+}
+
+@media (min-width: 1024px) {
+	.home-about__intro {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		align-items: start;
+	}
+}
+
+/* 4. Отрасли: огромный серый заголовок и аккордеон */
+.home-industries__head {
+	display: grid;
+	gap: var(--space-s);
+	margin-bottom: var(--space-l);
+}
+
+.giant {
+	font-family: var(--font-display);
+	font-size: clamp(3rem, 0.9rem + 9vw, 11rem);
+	font-stretch: 80%;
+	font-weight: 600;
+	line-height: 0.85;
+	text-transform: uppercase;
+	color: var(--color-ink);
+}
+
+@media (min-width: 1024px) {
+	.home-industries__head {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+		align-items: end;
+		column-gap: var(--space-l);
+	}
+}
+
+.accordion {
+	border-top: 1px solid var(--color-ink);
+}
+
+.accordion__item {
+	border-bottom: 1px solid rgb(23 23 25 / 0.2);
+}
+
+.accordion__summary {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	grid-template-areas:
+		"num title icon"
+		"num tags  icon";
+	align-items: center;
+	gap: var(--space-2xs) var(--space-s);
+	padding-block: var(--space-s);
+	cursor: pointer;
+	list-style: none;
+	transition: color var(--duration) var(--ease);
+}
+
+.accordion__summary::-webkit-details-marker {
+	display: none;
+}
+
+.accordion__num {
+	grid-area: num;
+	align-self: start;
+	padding-top: 0.35em;
+	font-family: var(--font-display);
+	font-size: var(--step-0);
+	color: var(--color-accent);
+}
+
+.accordion__title {
+	grid-area: title;
+	font-family: var(--font-display);
+	font-size: clamp(1.35rem, 0.9rem + 1.9vw, 3rem);
+	font-stretch: 85%;
+	font-weight: 500;
+	line-height: 1.05;
+	text-transform: uppercase;
+}
+
+.accordion__tags {
+	grid-area: tags;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+}
+
+.accordion__icon {
+	grid-area: icon;
+	display: grid;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	border: 1px solid currentColor;
+	border-radius: 50%;
+	transition: transform var(--duration) var(--ease), background-color var(--duration) var(--ease);
+}
+
+.accordion__summary:hover,
+.accordion__item[open] > .accordion__summary {
+	color: var(--color-accent);
+}
+
+.accordion__item[open] .accordion__icon {
+	transform: rotate(45deg);
+	background: var(--color-accent);
+	border-color: var(--color-accent);
+	color: var(--color-white);
+}
+
+.accordion__summary:focus-visible {
+	outline-offset: 4px;
+}
+
+.accordion__body {
+	display: grid;
+	gap: var(--space-m);
+	padding: 0 0 var(--space-l);
+}
+
+.accordion__text {
+	max-width: 60ch;
+	font-size: var(--step-0);
+	color: var(--color-graphite);
+}
+
+.accordion__projects {
+	display: grid;
+	gap: var(--space-s);
+	justify-items: start;
+}
+
+.accordion__list {
+	display: grid;
+	width: 100%;
+	border-top: 1px solid rgb(23 23 25 / 0.12);
+}
+
+.accordion__list a {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--space-s);
+	padding-block: 0.7rem;
+	border-bottom: 1px solid rgb(23 23 25 / 0.12);
+	color: var(--color-ink);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.accordion__list a:hover {
+	color: var(--color-accent);
+}
+
+.accordion__list .icon {
+	flex: none;
+	color: var(--color-accent);
+}
+
+/* Раскрытие: содержимое проявляется, а где браузер умеет (Chrome 131+),
+   ещё и плавно растёт высота. Закрывается сразу — при переключении пунктов
+   страница не «плывёт», а сдвиг ловит main.js (раздел 5). */
+.accordion__item[open] .accordion__body {
+	animation: accordion-in 0.5s var(--ease-out) both;
+}
+
+@keyframes accordion-in {
+	from {
+		opacity: 0;
+		transform: translateY(-0.5rem);
+	}
+}
+
+@supports (interpolate-size: allow-keywords) {
+	.accordion {
+		interpolate-size: allow-keywords;
+	}
+
+	.accordion__item::details-content {
+		block-size: 0;
+		overflow: clip;
+	}
+
+	.accordion__item[open]::details-content {
+		block-size: auto;
+		transition:
+			block-size 0.5s var(--ease-out),
+			content-visibility 0.5s allow-discrete;
+	}
+}
+
+@media (min-width: 768px) {
+	.accordion__summary {
+		grid-template-columns: 3rem minmax(0, 1fr) auto auto;
+		grid-template-areas: "num title tags icon";
+	}
+
+	.accordion__num {
+		align-self: center;
+		padding-top: 0;
+	}
+
+	.accordion__tags {
+		justify-content: flex-end;
+		max-width: 22rem;
+	}
+
+	.accordion__body {
+		padding-left: calc(3rem + var(--space-s));
+	}
+}
+
+@media (min-width: 1024px) {
+	.accordion__body {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+		column-gap: var(--space-xl);
+	}
+}
+
+/* 5. Как мы работаем: видео или лента фото над этапами */
+.home-process__video {
+	margin-bottom: var(--space-xl);
+	background: var(--color-ink);
+}
+
+.home-process__video video {
+	display: block;
+	width: 100%;
+	max-height: 80vh; /* для браузеров без svh/dvh */
+	max-height: 80svh;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+}
+
+.photo-strip {
+	margin-bottom: var(--space-xl);
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: thin;
+}
+
+.photo-strip:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 4px;
+}
+
+.photo-strip__list {
+	display: grid;
+	grid-auto-columns: min(85%, 36rem);
+	grid-auto-flow: column;
+	gap: var(--space-s);
+	padding-bottom: var(--space-s);
+}
+
+.photo-strip__item {
+	scroll-snap-align: start;
+}
+
+.photo-strip__item img {
+	width: 100%;
+	aspect-ratio: 3 / 2;
+	object-fit: cover;
+	background: var(--color-surface);
+	filter: grayscale(1) contrast(1.08);
+	transition: filter 0.6s var(--ease);
+}
+
+.photo-strip__item:hover img {
+	filter: none;
+}
+
+.photo-strip__item figcaption {
+	margin-top: var(--space-2xs);
+	font-size: var(--step--1);
+	color: var(--color-muted);
+}
+
+/* ---------- 22. Внутренние страницы ---------- */
+
+/* Текст страницы сразу под шапкой (без своей секции) */
+.page-text {
+	padding-bottom: var(--space-xl);
+}
+
+/* Две колонки: текст + таблица параметров; на телефоне — одна под другой */
+.split {
+	display: grid;
+	gap: var(--space-xl);
+	align-items: start;
+}
+
+@media (min-width: 1024px) {
+	.split {
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+	}
+
+	.split--reverse {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	}
+
+	.split > :only-child {
+		grid-column: 1 / -1;
+	}
+}
+
+.split__title {
+	margin-bottom: var(--space-s);
+}
+
+.split__main > * + .split__title {
+	margin-top: var(--space-l);
+}
+
+.split__link {
+	margin-top: var(--space-m);
+}
+
+/* Длинный текст «О компании» — в две колонки, как у эталона */
+@media (min-width: 1024px) {
+	.prose--columns {
+		max-width: none;
+		column-count: 2;
+		column-gap: var(--space-xl);
+	}
+
+	.prose--columns > * {
+		break-inside: avoid;
+	}
+
+	.prose--columns > :first-child {
+		margin-top: 0;
+	}
+}
+
+/* Пустой список */
+.empty {
+	display: grid;
+	gap: var(--space-s);
+	justify-items: start;
+	padding-block: var(--space-l);
+	color: var(--color-graphite);
+}
+
+/* Список ссылок со стрелкой: «Что мы делали», разделы на 404 */
+.link-list {
+	border-top: 1px solid var(--color-surface);
+}
+
+.link-list__link {
+	display: flex;
+	align-items: center;
+	gap: var(--space-s);
+	padding-block: var(--space-xs);
+	border-bottom: 1px solid var(--color-surface);
+	color: var(--color-ink);
+	font-weight: 600;
+	text-decoration: none;
+	transition: color var(--duration) var(--ease);
+}
+
+.link-list__link > span {
+	flex: 1;
+}
+
+.link-list__link:hover {
+	color: var(--color-accent);
+}
+
+.link-list__link .icon--arrow-up-right {
+	color: var(--color-accent);
+	transition: transform var(--duration) var(--ease);
+}
+
+.link-list__link:hover .icon--arrow-up-right {
+	transform: translate(2px, -2px);
+}
+
+.link-list__art {
+	width: 2.75rem;
+	height: 2.75rem;
+	color: var(--color-accent);
+}
+
+.link-list--grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+	column-gap: var(--space-m);
+	border-top: 0;
+}
+
+.link-list--grid .link-list__link {
+	border-top: 1px solid var(--color-surface);
+	border-bottom: 0;
+	padding-block: var(--space-s);
+	font-size: var(--step-1);
+}
+
+.not-found__home {
+	margin-top: var(--space-l);
+}
+
+/* Постраничная навигация */
+.pagination {
+	margin-top: var(--space-l);
+}
+
+.pagination .nav-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.pagination .page-numbers {
+	display: inline-grid;
+	place-items: center;
+	min-width: 2.75rem;
+	min-height: 2.75rem;
+	padding-inline: 0.5rem;
+	border: 1px solid var(--color-surface);
+	background: var(--color-white);
+	color: var(--color-ink);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.pagination a.page-numbers:hover {
+	border-color: var(--color-accent);
+	color: var(--color-accent);
+}
+
+.pagination .page-numbers.current {
+	border-color: var(--color-ink);
+	background: var(--color-ink);
+	color: var(--color-white);
+}
+
+.pagination .page-numbers.dots {
+	border-color: transparent;
+	background: transparent;
+}
+
+/* Фильтр проектов: группы чипов-ссылок */
+.filter {
+	display: grid;
+	gap: var(--space-s);
+	scroll-margin-top: calc(var(--header-h) + var(--admin-bar) + 1rem);
+}
+
+.filter__group {
+	display: grid;
+	gap: var(--space-2xs);
+}
+
+@media (min-width: 768px) {
+	.filter__group {
+		grid-template-columns: 8rem minmax(0, 1fr);
+		align-items: center;
+		gap: var(--space-s);
+	}
+}
+
+.filter__label {
+	font-size: var(--step--1);
+	font-weight: 700;
+	letter-spacing: var(--tracking-caps);
+	text-transform: uppercase;
+	color: var(--color-graphite);
+}
+
+.filter__chips {
+	--cluster-gap: 0.5rem;
+}
+
+.filter__active {
+	--cluster-gap: 0.5rem;
+}
+
+.chip[aria-current="true"] {
+	border-color: var(--color-ink);
+	background: var(--color-ink);
+	color: var(--color-white);
+}
+
+.chip[aria-current="true"]:hover {
+	color: var(--color-white);
+}
+
+.chip .icon--close {
+	width: 1rem;
+	height: 1rem;
+}
+
+.filter__count {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: var(--space-s);
+	margin-block: var(--space-l) var(--space-m);
+	padding-top: var(--space-s);
+	border-top: 1px solid rgb(23 23 25 / 0.12);
+	font-weight: 700;
+}
+
+.filter__reset {
+	font-weight: 600;
+}
+
+/* Фото: лента-сетка, первое фото крупнее */
+.gallery {
+	display: grid;
+	gap: var(--space-xs);
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+
+/* Одно фото проекта — на всю ширину, а не миниатюрой в первой колонке */
+.gallery--single {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+/* Альбомы «Фотохроники» на телефоне — в две колонки: 40 фото в одну — слишком длинная лента */
+@media (max-width: 767px) {
+	.album .gallery {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (min-width: 768px) {
+	.project-media .gallery:not(.gallery--single) {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+
+	.project-media .gallery:not(.gallery--single) .gallery__item:first-child {
+		grid-column: span 2;
+		grid-row: span 2;
+	}
+}
+
+/* Фото тянется на высоту ячейки сетки, подпись — под ним, внутри ячейки */
+.photo {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+
+.photo__link {
+	display: block;
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow: hidden;
+	background: var(--color-surface);
+}
+
+.photo__link img {
+	width: 100%;
+	height: 100%;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	transition: transform 0.6s var(--ease);
+}
+
+.photo__link:hover img {
+	transform: scale(1.03);
+}
+
+.gallery--single .photo__link img {
+	aspect-ratio: 16 / 9;
+	max-height: 70vh; /* для браузеров без svh/dvh */
+	max-height: 70svh;
+}
+
+.photo__caption {
+	margin-top: 0.5rem;
+	font-size: var(--step--1);
+	color: var(--color-muted);
+}
+
+/* Карточка проекта: без фото — крупный line-art на штриховке */
+.project-media__placeholder {
+	aspect-ratio: 16 / 10; /* на телефоне выше: в узкой полосе 21:9 рисунок выходил мелким */
+	max-height: 26rem;
+}
+
+@media (min-width: 768px) {
+	.project-media__placeholder {
+		aspect-ratio: 21 / 9;
+	}
+}
+
+.project-media__placeholder .icon {
+	width: auto;
+	max-width: none;
+	height: 55%;
+}
+
+.project-media__placeholder .placeholder__mark {
+	font-size: var(--fs-h2);
+}
+
+/* Новость */
+.article__inner {
+	display: grid;
+	gap: var(--space-l);
+}
+
+.article__media {
+	max-width: 60rem;
+}
+
+.article__media img {
+	width: 100%;
+}
+
+.article__back {
+	justify-self: start;
+}
+
+/* Навигация по видам работ 01–05 */
+.service-nav__title {
+	margin-bottom: var(--space-l);
+}
+
+.service-nav__list {
+	display: grid;
+	gap: var(--space-xs);
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+}
+
+@media (min-width: 1280px) {
+	.service-nav__list:has(> :nth-child(5):last-child) {
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+	}
+}
+
+.service-nav__link {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-areas:
+		"num art"
+		"name art";
+	align-items: start;
+	gap: var(--space-2xs) var(--space-s);
+	height: 100%;
+	padding: var(--space-s);
+	border: 1px solid var(--color-line-dark);
+	color: var(--color-white);
+	text-decoration: none;
+	transition: border-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.service-nav__link:hover {
+	border-color: var(--color-accent-on-dark);
+	color: var(--color-accent-on-dark);
+}
+
+.service-nav__link[aria-current="page"] {
+	border-color: var(--color-accent-on-dark);
+	background: rgb(135 212 168 / 0.08);
+}
+
+.service-nav__num {
+	grid-area: num;
+	font-family: var(--font-display);
+	color: var(--color-accent-on-dark);
+}
+
+.service-nav__name {
+	grid-area: name;
+	font-family: var(--font-display);
+	font-size: var(--step-0);
+	font-stretch: 85%;
+	line-height: 1.2;
+	text-transform: uppercase;
+	hyphens: manual;
+}
+
+.service-nav__art {
+	grid-area: art;
+	width: 3rem;
+	height: 3rem;
+	color: var(--color-muted-2);
+}
+
+/* Ресурсы и направления: карточки 01–06 в рамке */
+.features {
+	display: grid;
+	gap: var(--space-xs);
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+}
+
+@media (min-width: 1024px) {
+	.features {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+.feature {
+	display: grid;
+	align-content: start;
+	gap: var(--space-xs);
+	padding: var(--space-m) var(--space-s);
+	border: 1px solid var(--color-surface);
+}
+
+.feature__num {
+	font-family: var(--font-display);
+	color: var(--color-accent);
+}
+
+.feature__title {
+	font-family: var(--font-body);
+	font-size: var(--step-1);
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.feature__text {
+	font-size: var(--step--1);
+	color: var(--color-graphite);
+}
+
+.section--dark .feature {
+	border-color: var(--color-line-dark);
+}
+
+.section--dark .feature__num {
+	color: var(--color-accent-on-dark);
+}
+
+.section--dark .feature__text {
+	color: var(--color-muted-2);
+}
+
+.process-intro {
+	margin-bottom: var(--space-l);
+}
+
+/* Обычная страница разделами: «Техника и оснащение». Заголовки и абзацы
+   приходят из редактора, поэтому стили — по тегам внутри карточки. */
+.page-sections__intro {
+	margin-bottom: var(--space-l);
+}
+
+.page-sections {
+	gap: var(--space-s);
+}
+
+@media (min-width: 768px) {
+	.page-sections {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+.page-sections__item {
+	position: relative;
+	gap: var(--space-s);
+	padding: var(--space-l) var(--space-m);
+	background: var(--color-white);
+	transition: border-color var(--duration) var(--ease);
+}
+
+/* Тонкая линия тока по верху карточки — как у этапов */
+.page-sections__item::before {
+	content: "";
+	position: absolute;
+	top: -1px;
+	left: -1px;
+	width: 3rem;
+	height: 2px;
+	background: var(--color-accent);
+	transition: width 0.5s var(--ease-out);
+}
+
+.page-sections__item:hover {
+	border-color: var(--color-paper-line);
+}
+
+.page-sections__item:hover::before {
+	width: calc(100% + 2px);
+}
+
+.page-sections__item .feature__num {
+	font-size: var(--step-2);
+	line-height: 1;
+}
+
+.page-sections__item h2 {
+	font-family: var(--font-body);
+	font-size: var(--step-2);
+	font-weight: 700;
+	line-height: 1.25;
+	text-transform: none;
+}
+
+.page-sections__item p {
+	max-width: 52ch;
+	color: var(--color-graphite);
+}
+
+.page-sections__item a {
+	color: var(--color-accent);
+}
+
+/* История: в линию на широком экране, столбиком на телефоне. Линия идёт
+   без разрывов от года к году (отступы — внутри пунктов, а не между ними). */
+.timeline {
+	display: grid;
+}
+
+.timeline__item {
+	--rule: var(--color-paper-line);
+	position: relative;
+	display: grid;
+	align-content: start;
+	gap: var(--space-2xs);
+	padding: 0 0 var(--space-l) var(--space-m);
+	background: linear-gradient(var(--rule), var(--rule)) no-repeat 0 0 / 1px 100%;
+}
+
+.timeline__item:last-child {
+	padding-bottom: 0;
+}
+
+.timeline__item::before {
+	content: "";
+	position: absolute;
+	top: 0.55em;
+	left: calc(-0.375rem + 0.5px);
+	width: 0.75rem;
+	height: 0.75rem;
+	border: 2px solid var(--color-accent);
+	border-radius: 50%;
+	background: var(--color-white);
+}
+
+.timeline__year {
+	font-family: var(--font-display);
+	font-size: var(--fs-h3);
+	font-weight: 500;
+	line-height: 1;
+	color: var(--color-accent);
+}
+
+.timeline__title {
+	font-family: var(--font-body);
+	font-size: var(--step-0);
+	font-weight: 700;
+	line-height: 1.35;
+}
+
+.timeline__text {
+	font-size: var(--step--1);
+	color: var(--color-graphite);
+}
+
+@media (min-width: 1024px) {
+	.timeline {
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
+	}
+
+	.timeline__item,
+	.timeline__item:last-child {
+		padding: var(--space-m) var(--space-m) 0 0;
+		background-size: 100% 1px;
+	}
+
+	.timeline__item:last-child {
+		padding-right: 0;
+	}
+
+	.timeline__item::before {
+		top: calc(-0.375rem + 0.5px);
+		left: 0;
+	}
+}
+
+/* География: список регионов и схема */
+.geo__body {
+	display: grid;
+	gap: var(--space-xl);
+	align-items: center;
+}
+
+@media (min-width: 1024px) {
+	.geo__body {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+	}
+}
+
+.geo__list {
+	border-top: 1px solid var(--color-line-dark);
+}
+
+.geo__link {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto auto;
+	align-items: baseline;
+	gap: var(--space-s);
+	padding-block: var(--space-s);
+	border-bottom: 1px solid var(--color-line-dark);
+	color: var(--color-white);
+	text-decoration: none;
+	transition: color var(--duration) var(--ease);
+}
+
+.geo__link:hover {
+	color: var(--color-accent-on-dark);
+}
+
+.geo__name {
+	font-family: var(--font-display);
+	font-size: var(--step-2);
+	font-stretch: 90%;
+	line-height: 1.1;
+}
+
+.geo__count {
+	font-size: var(--step--1);
+	color: var(--color-muted-2);
+	white-space: nowrap;
+}
+
+.geo__link .icon {
+	align-self: center;
+	color: var(--color-accent-on-dark);
+}
+
+.geo-map {
+	width: 100%;
+	max-height: 75vh; /* для браузеров без svh/dvh */
+	max-height: 75svh;
+	overflow: visible;
+}
+
+.geo-map__grid line {
+	stroke: rgb(255 255 255 / 0.1);
+	stroke-width: 1;
+	vector-effect: non-scaling-stroke;
+}
+
+.geo-map__grid text {
+	fill: var(--color-muted);
+	font-family: var(--font-body);
+	font-size: 15px;
+}
+
+.geo-map__river {
+	fill: none;
+	stroke: rgb(255 255 255 / 0.4);
+	stroke-width: 1.5;
+	stroke-linejoin: round;
+	stroke-dasharray: 2 5;
+	vector-effect: non-scaling-stroke;
+}
+
+.geo-map__river-label {
+	fill: var(--color-muted-2);
+	font-family: var(--font-body);
+	font-size: 15px;
+	font-style: italic;
+}
+
+.geo-map__halo {
+	fill: rgb(135 212 168 / 0.16);
+	stroke: var(--color-accent-on-dark);
+	stroke-width: 1;
+	vector-effect: non-scaling-stroke;
+}
+
+.geo-map__dot {
+	fill: var(--color-accent-on-dark);
+}
+
+.geo-map__label {
+	fill: var(--color-white);
+	font-family: var(--font-display);
+	font-size: 20px;
+	font-stretch: 90%;
+}
+
+/* Наведение на регион в списке подсвечивает его точку, остальные гаснут */
+.geo-map__point {
+	transition: opacity var(--duration) var(--ease);
+}
+
+.geo-map__halo {
+	transform-box: fill-box;
+	transform-origin: center;
+	transition: transform 0.35s var(--ease-out), fill 0.35s var(--ease-out);
+}
+
+.geo-map.is-focused .geo-map__point:not(.is-active) {
+	opacity: 0.3;
+}
+
+.geo-map__point.is-active .geo-map__halo {
+	fill: rgb(135 212 168 / 0.32);
+	transform: scale(1.25);
+}
+
+.geo-map__point.is-active .geo-map__label {
+	fill: var(--color-accent-on-dark);
+}
+
+/* Приборы ЭТЛ: таблица в три колонки */
+.devices th[scope="row"] {
+	width: auto;
+	color: var(--color-ink);
+	font-weight: 700;
+}
+
+.devices thead th {
+	padding-block: 0 var(--space-xs);
+	border-top: 0;
+	font-size: var(--step--1);
+	font-weight: 700;
+	letter-spacing: var(--tracking-caps);
+	text-transform: uppercase;
+	color: var(--color-muted);
+}
+
+.devices td {
+	font-weight: 400;
+}
+
+.devices .status {
+	white-space: nowrap;
+}
+
+@media (min-width: 576px) {
+	.devices th[scope="row"] {
+		width: 30%;
+	}
+}
+
+@media (max-width: 575px) {
+	.devices thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+}
+
+/* Контакты: 01 Компания · 02 Связь · 03 Адрес */
+.contacts__grid {
+	display: grid;
+	gap: var(--space-xl) var(--space-l);
+}
+
+@media (min-width: 1024px) {
+	.contacts__grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+.contacts__head {
+	display: flex;
+	align-items: baseline;
+	gap: var(--space-xs);
+	margin-bottom: var(--space-m);
+	padding-bottom: var(--space-xs);
+	border-bottom: 1px solid var(--color-ink);
+	font-size: var(--fs-h3);
+	text-transform: uppercase;
+}
+
+.contacts__num {
+	font-size: var(--step-0);
+	color: var(--color-accent);
+}
+
+.contacts__list {
+	display: grid;
+	gap: var(--space-s);
+}
+
+.contacts__list dt {
+	font-size: var(--step--1);
+	color: var(--color-muted);
+}
+
+.contacts__list dd {
+	font-weight: 600;
+}
+
+.contacts__inline {
+	display: flex;
+	gap: 0.5em;
+}
+
+.contacts__inline + .contacts__inline {
+	margin-top: calc(var(--space-s) * -0.6);
+}
+
+.contacts__big {
+	font-family: var(--font-display);
+	font-size: var(--step-2);
+	font-weight: 500;
+	color: var(--color-ink);
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+
+.contacts__big:hover {
+	color: var(--color-accent);
+}
+
+.contacts__link {
+	margin-top: var(--space-m);
+}
+
+/* Форма заявки на странице «Контакты» */
+.request {
+	scroll-margin-top: calc(var(--header-h) + var(--admin-bar));
+}
+
+.request:focus {
+	outline: none;
+}
+
+.request__inner {
+	display: grid;
+	gap: var(--space-l);
+}
+
+@media (min-width: 1024px) {
+	.request__inner {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: var(--space-xl);
+	}
+}
+
+.request__intro .lead {
+	margin-top: var(--space-s);
+}
+
+.request__form {
+	padding: var(--space-m);
+	background: var(--color-white);
+}
+
+/* Карта партнёра */
+.partner-card__inner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-m);
+}
+
+.partner-card__text {
+	margin-top: var(--space-2xs);
+	color: var(--color-graphite);
+}
+
+.partner-card__meta {
+	font-weight: 400;
+	opacity: 0.8;
+}
+
+/* ---------- 23. Витрина компонентов (/styleguide/) ---------- */
+.sg-toc {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-top: var(--space-m);
+}
+
+.sg-block + .sg-block {
+	margin-top: var(--space-xl);
+}
+
+.sg-label {
+	display: block;
+	margin-bottom: var(--space-xs);
+	font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+	font-size: var(--step--2);
+	color: var(--color-muted);
+}
+
+.section--dark .sg-label {
+	color: var(--color-muted-2);
+}
+
+.sg-logos {
+	display: grid;
+	gap: var(--space-s);
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+
+.sg-logo__stage {
+	display: grid;
+	place-items: center;
+	height: 11rem;
+	padding: var(--space-m);
+	background: var(--color-night);
+}
+
+.sg-logo__stage--light {
+	background: #fff;
+	border: 1px solid var(--color-surface);
+}
+
+.sg-logo__stage .logo {
+	width: 100%;
+	max-width: 14rem;
+	height: auto;
+}
+
+/* Логотип-ссылка, как в шапке: наведите — по лентам пробежит ток */
+.sg-logo__stage .brand {
+	justify-content: center;
+	width: 100%;
+	max-width: 14rem;
+}
+
+.sg-logo__stage--tall :is(.logo, .pkb-mark) {
+	width: auto;
+	max-width: none;
+	height: 8.5rem;
+}
+
+.sg-logo .sg-label {
+	margin-top: var(--space-xs);
+}
+
+.sg-swatches {
+	display: grid;
+	gap: var(--space-s);
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+}
+
+.sg-swatch {
+	border: 1px solid var(--color-surface);
+	font-size: var(--step--1);
+}
+
+.sg-swatch__color {
+	height: 5.5rem;
+	background: var(--swatch);
+}
+
+.sg-swatch__body {
+	display: grid;
+	gap: 0.15rem;
+	padding: var(--space-xs);
+}
+
+.sg-swatch__body code {
+	font-size: var(--step--2);
+	color: var(--color-muted);
+}
+
+.sg-type {
+	display: grid;
+	gap: var(--space-m);
+}
+
+.sg-type__row {
+	display: grid;
+	gap: var(--space-2xs);
+	padding-bottom: var(--space-m);
+	border-bottom: 1px solid var(--color-surface);
+}
+
+.sg-dark {
+	padding: var(--space-m);
+	background: var(--color-ink);
+}
+
+.sg-panel {
+	padding: var(--space-m);
+	background: var(--color-white);
+}
+
+/* ---------- 24. Служебное ---------- */
+/* Появление при прокрутке: main.js ставит html.reveal-on, только если движение
+   не отключено; без JS и до срабатывания всё видно как обычно.
+   data-reveal — блок целиком; data-reveal="stagger" — пункты сетки по очереди;
+   data-reveal="line" — этапы, цифры, история: линия прочерчивается слева
+   направо, узлы загораются, когда до них доходит «ток», следом текст.
+   --reveal-index (0…8) ставит main.js: порядковый номер среди появившихся
+   вместе, от него задержка. */
+.reveal-on [data-reveal=""],
+.reveal-on [data-reveal="stagger"] > * {
+	transition:
+		opacity 0.9s var(--ease-out) calc(var(--reveal-index, 0) * 90ms),
+		transform 0.9s var(--ease-out) calc(var(--reveal-index, 0) * 90ms);
+}
+
+.reveal-on [data-reveal=""]:not(.is-revealed),
+.reveal-on [data-reveal="stagger"] > :not(.is-revealed) {
+	opacity: 0;
+	transform: translateY(1.5rem);
+}
+
+.reveal-on [data-reveal="line"] > * {
+	--reveal-at: calc(var(--reveal-index, 0) * 0.28s);
+	transition: background-size 0.5s cubic-bezier(0.45, 0, 0.55, 1) var(--reveal-at);
+}
+
+.reveal-on [data-reveal="line"] > *::before {
+	transition:
+		transform 0.35s var(--ease-out) var(--reveal-at),
+		box-shadow 0.6s var(--ease-out) var(--reveal-at);
+}
+
+.reveal-on [data-reveal="line"] > * > * {
+	transition:
+		opacity 0.7s var(--ease-out) calc(var(--reveal-at) + 0.15s),
+		transform 0.7s var(--ease-out) calc(var(--reveal-at) + 0.15s);
+}
+
+.reveal-on [data-reveal="line"] > :not(.is-revealed) {
+	background-size: 0 1px;
+}
+
+.reveal-on .timeline[data-reveal="line"] > :not(.is-revealed) {
+	background-size: 1px 0;
+}
+
+.reveal-on [data-reveal="line"] > :not(.is-revealed)::before {
+	transform: scale(0);
+	box-shadow: 0 0 0 6px rgb(124 203 79 / 0.35);
+}
+
+.reveal-on [data-reveal="line"] > :not(.is-revealed) > * {
+	opacity: 0;
+	transform: translateY(0.75rem);
+}
+
+@media (min-width: 1024px) {
+	.reveal-on .timeline[data-reveal="line"] > :not(.is-revealed) {
+		background-size: 0 1px;
+	}
+}
+
+/* Переход между страницами (Chrome 126+, Safari 18.2+): шапка стоит на месте,
+   старая страница гаснет, новая проявляется с лёгким подъёмом. Остальные
+   браузеры и «уменьшить движение» — обычный переход без анимации. */
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
+}
+
+/* Имя шапке — только на время перехода: с постоянным view-transition-name
+   Chrome не размывает фон под стеклянными плашками (backdrop-filter видит
+   только саму шапку). */
+html:active-view-transition .site-header {
+	view-transition-name: site-header;
+}
+
+::view-transition-old(root) {
+	animation: page-out 0.18s var(--ease) both;
+}
+
+::view-transition-new(root) {
+	animation: page-in 0.45s var(--ease-out) both;
+}
+
+@keyframes page-out {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes page-in {
+	from {
+		opacity: 0;
+		transform: translateY(0.75rem);
+	}
+}
+
+@media print {
+	.reveal-on [data-reveal]:not(.is-revealed),
+	.reveal-on [data-reveal] > :not(.is-revealed),
+	.reveal-on [data-reveal] > :not(.is-revealed) > * {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+.screen-reader-text {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}

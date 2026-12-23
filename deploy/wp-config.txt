@@ -1,0 +1,32 @@
+Строки для wp-config.php на хостинге. Вставить выше строки
+«/* Это всё, дальше не редактируем. Успехов! */» (в английской версии
+«/* That's all, stop editing! Happy publishing. */»).
+
+Пароли от базы и ключи безопасности в wp-config.php уже записал установщик
+Beget — их не трогаем. Если в файле уже есть строка с WP_DEBUG, вторую
+не добавляем, а меняем значение в существующей на false.
+
+--- начало ---
+
+/* Блик+ */
+// Тестовый адрес (new.blikplus.ru) — 'staging': Метрика не считает визиты,
+// витрина компонентов /styleguide/ открыта. После переключения домена — 'production'.
+define( 'WP_ENVIRONMENT_TYPE', 'staging' );
+
+// Правка файлов темы из админки выключена: ошибка в коде роняет весь сайт.
+define( 'DISALLOW_FILE_EDIT', true );
+
+// Хранить 10 последних версий записи, а не все.
+define( 'WP_POST_REVISIONS', 10 );
+
+// Админка — только по https.
+define( 'FORCE_SSL_ADMIN', true );
+
+// Почта для заявок через ящик на домене (README, раздел «Заявки»). Пароль
+// вписывает владелец ящика, в репозиторий и в переписку он не попадает.
+// define( 'BLIKPLUS_SMTP_HOST', 'smtp.beget.com' );
+// define( 'BLIKPLUS_SMTP_PORT', 465 );
+// define( 'BLIKPLUS_SMTP_USER', 'site@blikplus.ru' );
+// define( 'BLIKPLUS_SMTP_PASS', '' );
+
+--- конец ---
