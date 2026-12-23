@@ -56,7 +56,7 @@ $pins  = blikplus_landscape_pins();
 					<?php foreach ( $pins as $pin ) : ?>
 						<li class="hero-pin hero-pin--<?php echo esc_attr( $pin['side'] ); ?>" style="left: <?php echo esc_attr( (string) $pin['x'] ); ?>%; top: <?php echo esc_attr( (string) $pin['y'] ); ?>%">
 							<button class="hero-pin__button" type="button" data-hero-view="<?php echo esc_attr( $pin['view'] ); ?>">
-								<span class="hero-pin__label"><?php echo blikplus_caps( $pin['label'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?></span>
+								<span class="hero-pin__label"><?php echo str_replace( '–', '–&#8288;', blikplus_caps( $pin['label'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?></span>
 							</button>
 						</li>
 					<?php endforeach; ?>
