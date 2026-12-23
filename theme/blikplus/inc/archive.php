@@ -172,6 +172,24 @@ add_action(
 );
 
 /*
+ * У проектов и новостей с одинаковой датой порядок в базе не определён: карточки
+ * менялись местами от загрузки к загрузке. При равной дате — в порядке добавления.
+ */
+add_action(
+	'pre_get_posts',
+	static function ( WP_Query $query ): void {
+		$type = $query->get( 'post_type' );
+		if ( is_admin() || ! in_array( $type, array( 'blik_project', 'blik_news' ), true ) ) {
+			return;
+		}
+		if ( in_array( $query->get( 'orderby' ), array( '', 'date' ), true ) ) {
+			$query->set( 'orderby', array( 'date' => $query->get( 'order' ) ? $query->get( 'order' ) : 'DESC', 'ID' => 'ASC' ) );
+		}
+	},
+	20
+);
+
+/*
  * В разделе «Проекты» объекты с фотографиями стоят первыми: им достаются крупные
  * карточки. Внутри каждой группы порядок прежний — новые выше.
  */
