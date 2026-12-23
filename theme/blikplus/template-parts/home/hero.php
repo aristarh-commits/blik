@@ -2,30 +2,31 @@
 /**
  * Главная, блок 1: первый экран. Слева — слоган компании монументальным капсом
  * (класс напряжения — цветом тока, blikplus_accent), лид и кнопки. Справа —
- * фирменный знак, как у «ПКБ БЛИК+»: крупно, с надписью «БЛИК+» под ним.
+ * фирменный знак «БЛИК+» во всю высоту экрана: миниатюрная энергосистема,
+ * на которой всё движется.
  *
- * Знак — живой «Энергетический ландшафт» (research/05-edinyy-golos.md): ветропарк,
- * ГЭС и солнечные панели на зелёной стрелке, АЭС с градирнями, ЛЭП и подстанция
- * на графитовой. Он сразу идёт как есть, без сборки; надпись «БЛИК+» стоит под
- * знаком, знак наклоняется за курсором (main.js, раздел 10).
- * Ландшафт — веб-компонент <blik-landscape> (assets/landscape/). Скрипт тяжёлый,
- * поэтому main.js подключает его только здесь и только когда движение разрешено,
- * трафик не экономят и WebGL 2 работает. До запуска и вместо него стоит тот же
- * кадр неподвижной картинкой blik-land.png — подмена не видна.
+ * Что происходит: в грозовом небе бьёт молния, удар включает обесточенный знак,
+ * по проводам бежит ток, крутятся ветряки, идёт пар, едут машины. Дальше молнии
+ * изредка бьют в ветряки и опоры. Метки на знаке подлетают к объекту и ведут
+ * в отрасль или вид работ; нажатие по пустому месту — разряд туда.
  *
- * Фон — фото из «Главная страница» в графитовой обработке, поверх — чертёжная
- * сетка; по нижнему краю бегут два импульса тока.
+ * Сцена — веб-компонент <blik-landscape> (assets/landscape/README.md), гроза —
+ * assets/js/energy.js (разделы 3–5). Знак встаёт в .hero__mark, а рисуется
+ * на весь первый экран, чтобы крупный план не упирался в рамку. До запуска
+ * и вместо сцены (нет WebGL 2, экономия трафика, «уменьшить движение»)
+ * в том же месте стоит неподвижный кадр mark.webp.
+ *
+ * Фон — фото из «Главная страница» в графитовой обработке, едва заметное:
+ * его проявляют вспышки молний (--flash).
  */
 
 defined( 'ABSPATH' ) || exit;
 
 $image = (int) blikplus_home( 'hero_image' );
 $image = $image && wp_attachment_is_image( $image ) ? $image : 0;
-
-$landscape     = '/assets/landscape/blik-landscape.js';
-$landscape_src = add_query_arg( 'ver', (string) filemtime( BLIKPLUS_DIR . $landscape ), BLIKPLUS_URI . $landscape );
+$pins  = blikplus_landscape_pins();
 ?>
-<section class="hero theme-dark<?php echo $image ? ' hero--photo' : ''; ?>" aria-labelledby="hero-title">
+<section class="hero theme-dark<?php echo $image ? ' hero--photo' : ''; ?>" aria-labelledby="hero-title" data-hero data-view="all">
 	<?php
 	if ( $image ) {
 		echo wp_get_attachment_image(
@@ -33,30 +34,35 @@ $landscape_src = add_query_arg( 'ver', (string) filemtime( BLIKPLUS_DIR . $lands
 			'full',
 			false,
 			array(
-				'class'         => 'hero__photo',
-				'alt'           => '',
-				'loading'       => 'eager',
-				'fetchpriority' => 'high',
-				'decoding'      => 'async',
-				'sizes'         => '100vw',
+				'class'    => 'hero__photo',
+				'alt'      => '',
+				'loading'  => 'eager',
+				'decoding' => 'async',
+				'sizes'    => '100vw',
 			)
 		);
 	}
 	?>
 	<div class="hero__grid blueprint" aria-hidden="true"></div>
+	<div class="hero__scene" <?php echo blikplus_landscape_attributes(); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в функции. ?> aria-hidden="true"></div>
 
 	<div class="container hero__inner">
-		<div class="hero__brand" data-hero-logo role="img" aria-label="<?php esc_attr_e( 'Знак «БЛИК+» — энергетический ландшафт: зелёная стрелка с ветропарком, ГЭС и солнечными панелями, графитовая — с электростанцией, ЛЭП и подстанцией', 'blikplus' ); ?>">
-			<div class="hero__tilt">
-				<div class="hero__mark" data-landscape="<?php echo esc_url( $landscape_src ); ?>">
-					<div class="hero__land">
-						<img class="hero__still" src="<?php echo esc_url( BLIKPLUS_URI . '/assets/landscape/blik-land.png' ); ?>" width="1080" height="1080" alt="" fetchpriority="high">
-						<blik-landscape class="hero__live" aria-hidden="true"></blik-landscape>
-					</div>
-					<i class="hero__sheen" aria-hidden="true"></i>
-				</div>
-				<?php echo blikplus_logo( 'word', array( 'class' => 'hero__word' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- разметка собрана в blikplus_logo(). ?>
+		<div class="hero__brand">
+			<div class="hero__mark" data-landscape-slot role="img" aria-label="<?php esc_attr_e( 'Знак «БЛИК+» — энергетический ландшафт: зелёная стрелка с ветропарком, ГЭС и солнечными панелями, графитовая — с электростанцией, ЛЭП и подстанцией', 'blikplus' ); ?>">
+				<img class="hero__still" src="<?php echo esc_url( blikplus_landscape_url( 'mark.webp' ) ); ?>" width="1200" height="1200" alt="" fetchpriority="high">
 			</div>
+			<?php if ( $pins ) : ?>
+				<ul class="hero__pins" role="list" data-hero-pins aria-label="<?php esc_attr_e( 'Объекты на знаке', 'blikplus' ); ?>">
+					<?php foreach ( $pins as $pin ) : ?>
+						<li class="hero-pin hero-pin--<?php echo esc_attr( $pin['side'] ); ?>" style="left: <?php echo esc_attr( (string) $pin['x'] ); ?>%; top: <?php echo esc_attr( (string) $pin['y'] ); ?>%">
+							<button class="hero-pin__button" type="button" data-hero-view="<?php echo esc_attr( $pin['view'] ); ?>">
+								<span class="hero-pin__label"><?php echo blikplus_caps( $pin['label'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?></span>
+							</button>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			<?php endif; ?>
+			<?php echo blikplus_logo( 'word', array( 'class' => 'hero__word' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- разметка собрана в blikplus_logo(). ?>
 		</div>
 
 		<div class="hero__text">
@@ -80,6 +86,25 @@ $landscape_src = add_query_arg( 'ver', (string) filemtime( BLIKPLUS_DIR . $lands
 			</div>
 		</div>
 	</div>
+
+	<?php foreach ( $pins as $pin ) : ?>
+		<div class="hero-card" data-hero-card="<?php echo esc_attr( $pin['view'] ); ?>" hidden>
+			<div>
+				<span class="hero-card__note"><?php echo esc_html( $pin['note'] ); ?></span>
+				<p class="hero-card__title"><?php echo blikplus_caps( $pin['label'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?></p>
+			</div>
+			<a class="link-arrow" href="<?php echo esc_url( $pin['url'] ); ?>">
+				<?php echo esc_html( $pin['link'] ); ?>
+				<span class="screen-reader-text"><?php echo esc_html( ': ' . $pin['label'] ); ?></span>
+				<?php echo blikplus_icon( 'arrow-up-right' ); // phpcs:ignore WordPress.Security.EscapeOutput -- статичный SVG. ?>
+			</a>
+			<button class="hero-card__back" type="button" data-hero-back><?php esc_html_e( 'Весь знак', 'blikplus' ); ?></button>
+		</div>
+	<?php endforeach; ?>
+
+	<button class="hero__pause" type="button" data-hero-pause aria-pressed="false">
+		<span class="screen-reader-text"><?php esc_html_e( 'Остановить анимацию', 'blikplus' ); ?></span>
+	</button>
 
 	<div class="wire hero__wire" aria-hidden="true"></div>
 </section>

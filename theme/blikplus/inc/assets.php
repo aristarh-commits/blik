@@ -34,6 +34,18 @@ add_action(
 				'in_footer' => true,
 			)
 		);
+
+		// Молнии и ток. Отдельно от main.js: без этого файла сайт работает так же.
+		wp_enqueue_script(
+			'blikplus-energy',
+			BLIKPLUS_URI . '/assets/js/energy.js',
+			array( 'blikplus-main' ),
+			blikplus_asset_version( 'assets/js/energy.js' ),
+			array(
+				'strategy'  => 'defer',
+				'in_footer' => true,
+			)
+		);
 	}
 );
 

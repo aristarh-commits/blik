@@ -18,7 +18,7 @@
  * 8. Схема «Полный цикл» на главной: наведение на вид работ подсвечивает
  *    его участок; пока схема на экране и мышь не над списком — обход по очереди.
  * 9. Появление блоков при прокрутке ([data-reveal]).
- * 10. Знак на первом экране: живой ландшафт, наклон и отсвет за курсором.
+ * 10. Знак на первом экране, молнии и ток — в отдельном файле energy.js.
  * 11. «География»: регион в списке подсвечивает свою точку на схеме.
  * 12. Цифры: число набирается от нуля при появлении.
  * 13. Знак в подвале: сцену со светом (footer-mark.js) грузим, когда подвал близко.
@@ -836,92 +836,6 @@
 			}
 		});
 		root.classList.add('reveal-on');
-	}
-
-	/* ---------- 10. Знак на первом экране ---------- */
-	// Живой «Энергетический ландшафт» <blik-landscape> идёт сразу, без сборки.
-	// Скрипт подключаем, как только разобрана страница, но только если движение
-	// разрешено, трафик не экономят, устройство не слабое и WebGL 2 работает;
-	// иначе остаётся тот же кадр картинкой. Знак наклоняется за курсором,
-	// по силуэту скользит отсвет (--rx/--ry, --sx/--sy).
-	const heroLogo = document.querySelector('[data-hero-logo]');
-	const heroMark = heroLogo?.querySelector('[data-landscape]');
-	if (heroLogo && heroMark) {
-		const live = heroMark.querySelector('blik-landscape');
-		const connection = navigator.connection;
-		const lean =
-			connection?.saveData ||
-			/(^|-)2g$/.test(connection?.effectiveType || '') ||
-			(navigator.deviceMemory || 8) < 4;
-		// Без WebGL 2 компонент всё равно покажет неподвижный кадр — тогда
-		// и 2,4 МБ скрипта качать незачем. Пробный контекст сразу освобождаем.
-		const canDraw = () => {
-			try {
-				const probe = document.createElement('canvas').getContext('webgl2');
-				probe?.getExtension('WEBGL_lose_context')?.loseContext();
-				return Boolean(probe);
-			} catch {
-				return false;
-			}
-		};
-		if (live && !reduceMotion.matches && !lean && 'WebGL2RenderingContext' in window && canDraw()) {
-			// Картинка уходит, только когда компонент уже рисует сам (statechange
-			// без static-image): первый кадр WebGL встаёт в тот же миг и совпадает
-			// с картинкой. Если WebGL отвалился, снова показываем картинку.
-			live.addEventListener('statechange', () => {
-				heroMark.classList.toggle('is-live', !live.hasAttribute('static-image'));
-			});
-			const script = document.createElement('script');
-			script.src = heroMark.dataset.landscape;
-			script.async = true;
-			document.head.append(script);
-		}
-
-		const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-		if (finePointer.matches && !reduceMotion.matches) {
-			const area = heroLogo.closest('.hero') || heroLogo;
-			let frame = 0;
-			let pointer = null;
-
-			const follow = () => {
-				frame = 0;
-				const box = heroLogo.getBoundingClientRect();
-				const space = area.getBoundingClientRect();
-				const clamp = (value) => Math.max(-1, Math.min(1, value));
-				// −1…1: насколько курсор левее/правее и выше/ниже знака,
-				// в долях первого экрана — наклон плавный, без рывков у самого знака.
-				const x = clamp((pointer.clientX - box.left - box.width / 2) / (space.width / 2));
-				const y = clamp((pointer.clientY - box.top - box.height / 2) / (space.height / 2));
-				heroLogo.style.setProperty('--ry', `${(x * 16).toFixed(2)}deg`);
-				heroLogo.style.setProperty('--rx', `${(-y * 10).toFixed(2)}deg`);
-
-				// Отсвет — в долях кадра знака, чтобы он лёг ровно под курсор.
-				const mark = heroMark.getBoundingClientRect();
-				heroMark.style.setProperty('--sx', `${(((pointer.clientX - mark.left) / mark.width) * 100).toFixed(1)}%`);
-				heroMark.style.setProperty('--sy', `${(((pointer.clientY - mark.top) / mark.height) * 100).toFixed(1)}%`);
-			};
-
-			area.addEventListener('pointermove', (event) => {
-				if (event.pointerType !== 'mouse') {
-					return;
-				}
-				pointer = event;
-				heroLogo.classList.add('is-tilting');
-				heroMark.classList.add('is-lit');
-				if (!frame) {
-					frame = requestAnimationFrame(follow);
-				}
-			});
-
-			area.addEventListener('pointerleave', () => {
-				cancelAnimationFrame(frame);
-				frame = 0;
-				heroLogo.classList.remove('is-tilting');
-				heroMark.classList.remove('is-lit');
-				heroLogo.style.removeProperty('--rx');
-				heroLogo.style.removeProperty('--ry');
-			});
-		}
 	}
 
 	/* ---------- 11. География ---------- */

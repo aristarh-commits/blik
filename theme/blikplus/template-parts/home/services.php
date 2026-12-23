@@ -120,7 +120,8 @@ if ( ! $services ) {
 						<rect x="36" y="316" width="156" height="112" rx="3"/>
 						<rect class="thin" x="50" y="330" width="128" height="54"/>
 						<path class="thin dash" d="M50 357H178"/>
-						<path d="M56 357q7-16 14 0t14 0 14 0 14 0 14 0 14 0 14 0 14 0"/>
+						<clipPath id="scheme-screen"><rect x="52" y="332" width="124" height="50"/></clipPath>
+						<g clip-path="url(#scheme-screen)"><path class="scheme__wave" d="M42 357q7-16 14 0t14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0"/></g>
 						<circle cx="66" cy="406" r="8"/>
 						<circle cx="96" cy="406" r="8"/>
 						<path class="thin" d="M66 406l4-5M96 406l-4-5"/>

@@ -32,6 +32,7 @@ while ( have_posts() ) :
 			'art'    => (string) blikplus_meta( 'art' ),
 			'tags'   => $blikplus_voltage ? array( $blikplus_voltage ) : array(),
 			'button' => true,
+			'view'   => blikplus_landscape_view_for( $blikplus_service->post_name ),
 		)
 	);
 	?>

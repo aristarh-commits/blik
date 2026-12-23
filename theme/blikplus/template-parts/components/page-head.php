@@ -13,6 +13,7 @@
  *     @type string   $date    Дата Y-m-d для <time> в строке над заголовком. Необязательно.
  *     @type string[] $tags    Метки под лидом: отрасль, класс напряжения. Необязательно.
  *     @type bool     $button  Кнопка «Запросить расчёт» под лидом.
+ *     @type string   $view    Крупный план живого знака справа (blikplus_landscape_view()) вместо line-art. Необязательно.
  *     @type string   $scene   Файл рисунка-сцены из assets/img (например, broken-line.svg) вместо line-art. Необязательно.
  * }
  */
@@ -32,14 +33,22 @@ $args = wp_parse_args(
 		'tags'    => array(),
 		'button'  => false,
 		'scene'   => '',
+		'view'    => '',
 	)
 );
 
 $tag   = in_array( $args['tag'], array( 'h1', 'h2', 'p' ), true ) ? $args['tag'] : 'h1';
 $scene = $args['scene'] ? BLIKPLUS_DIR . '/assets/img/' . basename( (string) $args['scene'] ) : '';
 $scene = $scene && is_readable( $scene ) && str_ends_with( $scene, '.svg' ) ? $scene : '';
+
+// Крупный план живого знака справа; тогда рисунок-line-art не нужен.
+$view = $args['view'] ? blikplus_landscape_view( (string) $args['view'], 'page-head__view' ) : '';
+if ( $view ) {
+	$args['art'] = '';
+}
 ?>
-<div class="page-head theme-dark blueprint">
+<div class="page-head theme-dark blueprint<?php echo $view ? ' page-head--view' : ''; ?>" data-storm="0.8">
+<?php echo $view; // phpcs:ignore WordPress.Security.EscapeOutput -- разметка собрана в blikplus_landscape_view(). ?>
 <div class="container">
 	<?php if ( $args['crumbs'] ) : ?>
 		<nav class="breadcrumbs" aria-label="<?php esc_attr_e( 'Хлебные крошки', 'blikplus' ); ?>">

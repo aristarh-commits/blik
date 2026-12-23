@@ -1,7 +1,8 @@
 <?php
 /**
  * CTA в конце каждой страницы: графитовая полоса, по верхнему краю — провод
- * с импульсом тока, крупный заголовок, две кнопки и прямые контакты.
+ * с импульсом тока, крупный заголовок, две кнопки и прямые контакты. За текстом —
+ * гроза над линией электропередачи (power-line.php, energy.js).
  * «Запросить расчёт» открывает форму заявки, «Вопрос инженеру» — короткую
  * форму «Консультация» (имя, телефон, вопрос). Без JavaScript обе ведут
  * на форму на странице контактов.
@@ -26,7 +27,8 @@ $phone = blikplus_company_main_phone();
 $email = blikplus_company( 'email' );
 $form  = home_url( '/contacts/#request' );
 ?>
-<section class="cta theme-dark blueprint" aria-labelledby="cta-title">
+<section class="cta theme-dark blueprint" aria-labelledby="cta-title" data-storm="1.1">
+	<?php get_template_part( 'template-parts/components/power-line' ); ?>
 	<div class="wire cta__wire" aria-hidden="true"></div>
 	<div class="container cta__inner">
 		<div class="cta__main" data-reveal>

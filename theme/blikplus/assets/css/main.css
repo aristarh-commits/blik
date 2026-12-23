@@ -329,6 +329,166 @@ button {
 	background-position: center top;
 }
 
+/* Под курсором линии сетки загораются (energy.js, раздел 9) */
+.blueprint:not(.hero__grid) {
+	position: relative;
+	isolation: isolate;
+}
+
+.blueprint__light {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background-image:
+		radial-gradient(circle 22rem at var(--x, 50%) var(--y, 50%), rgb(124 203 79 / 0.07), transparent),
+		linear-gradient(rgb(124 203 79 / 0.5) 1px, transparent 1px),
+		linear-gradient(90deg, rgb(124 203 79 / 0.5) 1px, transparent 1px);
+	background-size: auto, 80px 80px, 80px 80px;
+	background-position: 0 0, center top, center top;
+	-webkit-mask-image: radial-gradient(circle 17rem at var(--x, 50%) var(--y, 50%), #000, transparent);
+	mask-image: radial-gradient(circle 17rem at var(--x, 50%) var(--y, 50%), #000, transparent);
+	opacity: 0;
+	transition: opacity 0.6s var(--ease);
+	pointer-events: none;
+}
+
+.blueprint__light.is-on {
+	opacity: 1;
+}
+
+/* Гроза (energy.js, раздел 3): облака с зарницами — под содержимым блока,
+   молнии — над рисунком, но под текстом */
+.storm__sky,
+.storm__bolts,
+.sparks {
+	display: block;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+
+.storm__sky,
+.storm__bolts {
+	position: absolute;
+	inset: 0;
+}
+
+.storm__sky {
+	z-index: -1;
+}
+
+.storm__bolts {
+	z-index: 0;
+}
+
+/* Общий слой искр: дуги на кнопках и карточках, разряды между блоками */
+.sparks {
+	position: fixed;
+	inset: 0;
+	z-index: 110;
+}
+
+.storm__bolts[hidden],
+.sparks[hidden] {
+	display: none;
+}
+
+/* Крупный план знака: кадр, поверх него — живая сцена */
+.landscape {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+}
+
+.landscape__still,
+.landscape blik-landscape {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.landscape__still {
+	object-fit: cover;
+}
+
+.landscape blik-landscape,
+.landscape.is-live .landscape__still {
+	visibility: hidden;
+}
+
+.landscape.is-live blik-landscape {
+	visibility: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.landscape.is-charged .landscape__still {
+		animation: struck 0.8s var(--ease-out);
+	}
+}
+
+/* Заголовок загорается, как лампа: два коротких провала и ровный свет */
+@media (prefers-reduced-motion: no-preference) {
+	.js :is(.hero__title, .page-head__title),
+	.reveal-on .is-revealed :is(.h2, .giant, .cta__title) {
+		animation: ignite 1s linear 0.12s backwards;
+	}
+}
+
+@keyframes ignite {
+	0% {
+		opacity: 0.12;
+	}
+
+	10% {
+		opacity: 1;
+		text-shadow: 0 0 34px var(--color-energy-glow);
+	}
+
+	16% {
+		opacity: 0.35;
+	}
+
+	34% {
+		opacity: 1;
+		text-shadow: 0 0 40px var(--color-energy-glow);
+	}
+
+	40% {
+		opacity: 0.66;
+	}
+
+	52% {
+		opacity: 1;
+	}
+}
+
+/* Узел, через который прошёл импульс: этап, год, цифра */
+@media (prefers-reduced-motion: no-preference) {
+	:is(.step, .timeline__item, .stat).is-charged::before {
+		animation: node-charge 0.7s var(--ease-out);
+	}
+
+	:is(.step__num, .timeline__year, .stat__value) {
+		transition: text-shadow 0.5s var(--ease);
+	}
+
+	.is-charged > :is(.step__num, .timeline__year, .stat__value) {
+		text-shadow: 0 0 22px rgb(124 203 79 / 0.75);
+		transition-duration: 0.08s;
+	}
+}
+
+@keyframes node-charge {
+	0% {
+		box-shadow: 0 0 0 0 rgb(124 203 79 / 0.9), 0 0 18px var(--color-energy);
+	}
+
+	100% {
+		box-shadow: 0 0 0 0.9rem rgb(124 203 79 / 0), 0 0 0 transparent;
+	}
+}
+
 /* Провод с импульсом тока: линия и бегущий по ней блик. Только оформление. */
 .wire {
 	position: relative;
@@ -1077,6 +1237,48 @@ button {
 
 .page-head > .container {
 	position: relative;
+	z-index: 1;
+}
+
+/* Крупный план живого знака: справа во всю высоту, к тексту тает */
+.page-head--view {
+	display: flex;
+	flex-direction: column;
+	padding-bottom: 0;
+}
+
+.page-head--view > .container {
+	width: 100%;
+}
+
+.page-head__view {
+	position: relative;
+	inset: auto;
+	order: 1;
+	height: clamp(15rem, 68vw, 26rem);
+	-webkit-mask-image: linear-gradient(180deg, transparent, #000 22%);
+	mask-image: linear-gradient(180deg, transparent, #000 22%);
+}
+
+@media (min-width: 1024px) {
+	.page-head--view {
+		display: block;
+		min-height: 34rem;
+		padding-bottom: var(--space-xl);
+	}
+
+	.page-head__view {
+		position: absolute;
+		inset: 0 0 0 auto;
+		width: min(58vw, 70rem);
+		height: auto;
+		-webkit-mask-image: linear-gradient(90deg, transparent, #000 34%);
+		mask-image: linear-gradient(90deg, transparent, #000 34%);
+	}
+
+	.page-head--view .page-head__main {
+		max-width: 46rem;
+	}
 }
 
 .page-head__title {
@@ -1200,6 +1402,33 @@ button {
 	color: var(--color-energy);
 	stroke-width: 1;
 	filter: drop-shadow(0 0 18px rgb(124 203 79 / 0.25));
+	transition: filter 0.9s var(--ease), color 0.9s var(--ease);
+}
+
+/* В рисунок ударила молния */
+.page-head__art.is-charged {
+	color: #d8ffc0;
+	filter: drop-shadow(0 0 8px var(--color-energy)) drop-shadow(0 0 34px rgb(124 203 79 / 0.8));
+	transition-duration: 0.08s;
+}
+
+/* Line-art собирается из штрихов в сплошные линии */
+@media (prefers-reduced-motion: no-preference) {
+	.page-head__art,
+	.reveal-on .is-revealed .placeholder .icon {
+		animation: draw 1.8s var(--ease-io) 0.2s backwards;
+	}
+}
+
+@keyframes draw {
+	from {
+		stroke-dasharray: 0 26;
+		opacity: 0;
+	}
+
+	to {
+		stroke-dasharray: 26 0;
+	}
 }
 
 .breadcrumbs ol {
@@ -2194,8 +2423,111 @@ select.field__control {
 	inset: 0 0 auto;
 }
 
+/* Линия электропередачи на горизонте: опоры, провода, бегущие импульсы */
+.power-line {
+	/* Ближняя опора стоит на 900 единицах из 1400 — по ней рисунок и ставим */
+	--w: min(210vw, 61rem);
+	position: absolute;
+	left: calc(88% - var(--w) * 0.643);
+	bottom: 0;
+	width: var(--w);
+	max-width: none;
+	height: auto;
+	color: rgb(255 255 255 / 0.26);
+	stroke-linejoin: round;
+	-webkit-mask-image: linear-gradient(90deg, transparent 8%, #000 40%);
+	mask-image: linear-gradient(90deg, transparent 8%, #000 40%);
+	opacity: 0.6;
+	pointer-events: none;
+	transition: color 1.1s var(--ease);
+}
+
+.power-line * {
+	vector-effect: non-scaling-stroke;
+}
+
+.power-line__wires {
+	stroke-width: 0.8;
+	opacity: 0.75;
+}
+
+.power-line__pylon {
+	stroke-width: calc(0.5px + var(--depth) * 0.3px);
+	opacity: calc(0.4 + var(--depth) * 0.2);
+}
+
+.power-line__web {
+	stroke-width: 0.6;
+	opacity: 0.7;
+}
+
+/* Сигнальный огонь на верхушке */
+.power-line__top {
+	fill: #ff5a36;
+	stroke: none;
+}
+
+.power-line__current {
+	stroke: var(--color-energy);
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-dasharray: 2.4 97.6;
+	stroke-dashoffset: 100;
+	filter: drop-shadow(0 0 5px var(--color-energy));
+}
+
+.power-line.is-charged {
+	color: rgb(205 255 170 / 0.85);
+	transition-duration: 0.06s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.power-line__top {
+		animation: beacon 2.4s ease-in-out infinite;
+	}
+
+	.power-line__current path {
+		animation: line-current 4.6s cubic-bezier(0.55, 0.1, 0.9, 0.7) infinite;
+	}
+
+	.power-line__current path:nth-child(2) {
+		animation-delay: -1.7s;
+	}
+
+	.power-line__current path:nth-child(3) {
+		animation-delay: -3.1s;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.power-line__current {
+		display: none;
+	}
+}
+
+@keyframes line-current {
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+@keyframes beacon {
+	50% {
+		opacity: 0.25;
+	}
+}
+
+@media (min-width: 1024px) {
+	.power-line {
+		--w: min(80vw, 94rem);
+		left: calc(71% - var(--w) * 0.643);
+		opacity: 1;
+	}
+}
+
 .cta__inner {
 	position: relative;
+	z-index: 1;
 	display: grid;
 	gap: var(--space-xl);
 }
@@ -3726,21 +4058,47 @@ html:not(.js) .site-footer__cookies {
 	}
 }
 
-/* 1. Первый экран: графит (или фото в графитовой обработке), чертёжная сетка.
-   Слева — слоган и кнопки, справа — живой знак «БЛИК+» с надписью под ним,
-   как у «ПКБ БЛИК+» (research/05-edinyy-golos.md). По нижнему краю бегут
+/* 1. Первый экран: гроза над графитом, справа во всю высоту — живой знак
+   «БЛИК+». Слои снизу вверх: фото (едва видно, проявляется вспышками),
+   затемнение, облака, сетка, знак, молнии, текст. По нижнему краю бегут
    два импульса тока (.wire). */
 .hero {
+	/* Сторона квадрата со знаком. Сам знак занимает в нём 57 % ширины и 93 % высоты. */
+	--mark: min(108vw, 50vh);
+	--mark: min(108vw, 50svh);
+
 	position: relative;
 	isolation: isolate;
 	display: grid;
 	/* Шапка плавает над первым экраном: он начинается от верха окна,
 	   а сверху оставляет место под плашки (--header-h) */
-	min-height: min(calc(100vh - var(--admin-bar)), calc(60rem + var(--header-h))); /* для браузеров без svh/dvh */
-	min-height: min(calc(100svh - var(--admin-bar)), calc(60rem + var(--header-h)));
-	padding-block: calc(var(--header-h) + var(--space-l)) var(--space-xl);
+	min-height: min(calc(100vh - var(--admin-bar)), calc(64rem + var(--header-h))); /* для браузеров без svh/dvh */
+	min-height: min(calc(100svh - var(--admin-bar)), calc(64rem + var(--header-h)));
+	padding-block: calc(var(--header-h) + var(--space-2xs)) var(--space-xl);
 	overflow: hidden;
 	color: var(--color-muted-2);
+}
+
+.hero__photo {
+	position: absolute;
+	inset: 0;
+	z-index: -3;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	filter: grayscale(1) contrast(1.15) brightness(0.8);
+	/* Вспышка молнии проявляет подстанцию за знаком */
+	opacity: calc(0.2 + 0.5 * var(--flash, 0));
+}
+
+.hero::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -2;
+	background:
+		linear-gradient(0deg, var(--color-night) 0%, rgb(13 16 15 / 0.75) 34%, transparent 80%),
+		linear-gradient(90deg, rgb(13 16 15 / 0.8), transparent 60%);
 }
 
 .hero__grid {
@@ -3752,11 +4110,48 @@ html:not(.js) .site-footer__cookies {
 	mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.6) 60%, transparent 100%);
 }
 
+/* Знак рисуется на весь экран, поэтому крупный план не упирается в рамку */
+.hero__scene,
+.hero__scene blik-landscape {
+	position: absolute;
+	inset: 0;
+}
+
+.hero__scene {
+	z-index: 0;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.hero__scene.is-live {
+	visibility: visible;
+}
+
+/* Когда камера подлетела к объекту, слева остаётся тень под текстом */
+.hero__scene::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(0deg, rgb(13 16 15 / 0.94) 12%, rgb(13 16 15 / 0.7) 46%, transparent 72%);
+	opacity: 0;
+	transition: opacity 0.9s var(--ease);
+}
+
+.hero:not([data-view="all"]) .hero__scene::after {
+	opacity: 1;
+}
+
 .hero__inner {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	align-content: end;
 	gap: var(--space-m);
+}
+
+.hero__text,
+.hero__aside {
+	position: relative;
+	z-index: 1;
 }
 
 .hero__eyebrow {
@@ -3779,9 +4174,12 @@ html:not(.js) .site-footer__cookies {
 	overflow-wrap: normal;
 }
 
+/* Класс напряжения светится, а вспышки молний его подзаряжают */
 .hero__title em {
 	color: var(--color-energy);
-	text-shadow: 0 0 48px var(--color-energy-glow);
+	text-shadow:
+		0 0 48px var(--color-energy-glow),
+		0 0 calc(var(--flash, 0) * 34px) rgb(176 255 120 / calc(var(--flash, 0) * 0.9));
 }
 
 .hero__aside {
@@ -3796,108 +4194,308 @@ html:not(.js) .site-footer__cookies {
 	color: #c9ceca;
 }
 
-/* Знак на первом экране. Квадрат — кадр «Энергетического ландшафта» (1080 × 1080),
-   под ним надпись «БЛИК+». За знаком — зелёное зарево. */
 .hero__brand {
 	position: relative;
+	z-index: 0;
 	justify-self: center;
-	width: min(100%, 21rem);
-	perspective: 1200px;
-}
-
-.hero__brand::before {
-	content: "";
-	position: absolute;
-	top: 44%;
-	left: 50%;
-	z-index: -1;
-	width: 150%;
-	height: 115%;
-	border-radius: 50%;
-	background: radial-gradient(closest-side, rgb(124 203 79 / 0.2), rgb(124 203 79 / 0.06) 55%, transparent);
-	transform: translate(-50%, -50%);
+	width: var(--mark);
+	margin-inline: -50vw; /* квадрат шире колонки: по краям у него пусто */
 	pointer-events: none;
 }
 
-/* На фото под знаком — тёмная подложка, чтобы ландшафт не терялся в снимке */
-.hero--photo .hero__brand::before {
-	background:
-		radial-gradient(closest-side, rgb(124 203 79 / 0.18), rgb(124 203 79 / 0.04) 55%, transparent),
-		radial-gradient(closest-side, rgb(13 16 15 / 0.88), rgb(13 16 15 / 0.6) 55%, transparent);
-}
-
-.hero__tilt {
-	transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-	transition: transform 0.8s var(--ease-out);
-}
-
-.hero__brand.is-tilting .hero__tilt {
-	transition-duration: 0.15s;
-}
-
 .hero__mark {
-	position: relative;
 	aspect-ratio: 1;
 }
 
-.hero__land,
-.hero__still,
-.hero__live,
-.hero__sheen {
-	position: absolute;
-	inset: 0;
+.hero__still {
 	width: 100%;
 	height: 100%;
-}
-
-/* Живой ландшафт виден, только когда уже рисует WebGL (main.js, раздел 10);
-   до этого и без WebGL стоит наш неподвижный кадр */
-.hero__live {
-	display: block;
-	visibility: hidden;
-}
-
-.hero__mark.is-live .hero__live {
-	visibility: visible;
 }
 
 .hero__mark.is-live .hero__still {
 	visibility: hidden;
 }
 
-/* Отсвет за курсором — только по силуэту знака (main.js, раздел 10) */
-.hero__sheen {
-	opacity: 0;
-	background: radial-gradient(circle at var(--sx, 50%) var(--sy, 50%), rgb(255 255 255 / 0.28), rgb(216 255 176 / 0.08) 18%, transparent 36%);
-	mix-blend-mode: screen;
-	-webkit-mask: url("../landscape/blik-land.png") center / 100% no-repeat;
-	mask: url("../landscape/blik-land.png") center / 100% no-repeat;
-	transition: opacity 0.6s var(--ease);
-	pointer-events: none;
+/* Знак обесточен, пока в него не ударит первая молния (energy.js ставит .is-lit).
+   Если скрипт не загрузился, питание само включится через 3 секунды. */
+@media (prefers-reduced-motion: no-preference) {
+	.js .hero__still {
+		filter: brightness(0.34) saturate(0.45);
+		animation: hero-power 0.5s var(--ease) 3s forwards;
+	}
+
+	.js .hero.is-lit .hero__still {
+		filter: none;
+		animation: none;
+		transition: filter 0.6s var(--ease);
+	}
+
+	.js .hero .is-struck .hero__still {
+		animation: struck 0.8s var(--ease-out);
+	}
 }
 
-.hero__mark.is-lit .hero__sheen {
-	opacity: 1;
+@keyframes hero-power {
+	to {
+		filter: none;
+	}
+}
+
+@keyframes struck {
+	0% {
+		filter: brightness(2.1) saturate(1.2);
+	}
+
+	14% {
+		filter: brightness(1.1);
+	}
+
+	24% {
+		filter: brightness(1.8);
+	}
 }
 
 .hero__word {
-	width: 40%;
+	display: block;
+	width: 26%;
 	height: auto;
-	margin: -2% auto 0;
+	margin: -4% auto 0;
 	filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.4));
+	transition: opacity 0.5s var(--ease);
 }
 
-/* Зарево за знаком медленно дышит */
+.hero:not([data-view="all"]) .hero__word {
+	opacity: 0;
+}
+
+/* Метки на знаке: точка на объекте, выноска и подпись. Работают вместе с живой сценой. */
+.hero__pins {
+	position: absolute;
+	inset: 0 0 auto;
+	aspect-ratio: 1;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	visibility: hidden;
+	opacity: 0;
+	transition: opacity 0.2s var(--ease), visibility 0s 0.2s;
+}
+
+.hero.is-live.is-lit[data-view="all"] .hero__pins {
+	visibility: visible;
+	opacity: 1;
+	transition: opacity 0.8s var(--ease) 0.6s, visibility 0s;
+}
+
+.hero-pin {
+	position: absolute;
+	width: 0;
+	height: 0;
+}
+
+.hero-pin__button {
+	position: absolute;
+	top: -1.375rem;
+	left: -1.375rem;
+	display: flex;
+	align-items: center;
+	min-width: 2.75rem;
+	height: 2.75rem;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: #fff;
+	pointer-events: auto;
+}
+
+.hero-pin--left .hero-pin__button {
+	right: -1.375rem;
+	left: auto;
+	flex-direction: row-reverse;
+}
+
+/* Точка */
+.hero-pin__button::before {
+	content: "";
+	flex: none;
+	width: 0.625rem;
+	height: 0.625rem;
+	margin-inline: 1.0625rem;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	background: var(--color-energy);
+	box-shadow: 0 0 0 0 rgb(124 203 79 / 0.6), 0 0 14px rgb(13 16 15 / 0.9);
+	transition: transform 0.3s var(--ease);
+}
+
 @media (prefers-reduced-motion: no-preference) {
-	.hero__brand::before {
-		animation: hero-glow 6s ease-in-out 2s infinite;
+	.hero-pin__button::before {
+		animation: pin-pulse 2.6s var(--ease-out) infinite;
 	}
 }
 
-@keyframes hero-glow {
-	50% {
-		opacity: 0.65;
+@keyframes pin-pulse {
+	70%,
+	100% {
+		box-shadow: 0 0 0 0.9rem rgb(124 203 79 / 0), 0 0 14px rgb(13 16 15 / 0.9);
 	}
+}
+
+.hero-pin__label {
+	position: absolute;
+	overflow: hidden;
+	width: 1px;
+	height: 1px;
+	white-space: nowrap;
+}
+
+.hero-pin__button:hover::before,
+.hero-pin__button:focus-visible::before {
+	transform: scale(1.35);
+}
+
+/* Подписи — в широком окне. В более высоком знак крупнее, и они задели бы заголовок:
+   там остаются точки. */
+@media (min-width: 1200px) and (min-aspect-ratio: 3 / 2) {
+	/* Выноска */
+	.hero-pin__button::after {
+		content: "";
+		width: 1.75rem;
+		height: 1px;
+		margin-inline: -0.75rem 0.6rem;
+		background: linear-gradient(90deg, var(--color-energy), rgb(255 255 255 / 0.5));
+	}
+
+	.hero-pin--left .hero-pin__button::after {
+		margin-inline: 0.6rem -0.75rem;
+		background: linear-gradient(270deg, var(--color-energy), rgb(255 255 255 / 0.5));
+	}
+
+	.hero-pin__label {
+		position: static;
+		flex: none;
+		order: 1;
+		width: min-content; /* две-три короткие строки не дотягиваются до заголовка */
+		min-width: 9.5em;
+		height: auto;
+		line-height: 1.25;
+		white-space: normal;
+		font-size: var(--step--2);
+		font-weight: 700;
+		letter-spacing: var(--tracking-caps);
+		text-transform: uppercase;
+		text-shadow: 0 0 10px var(--color-night), 0 0 3px var(--color-night);
+		transition: color 0.3s var(--ease);
+	}
+
+	.hero-pin--left .hero-pin__label {
+		text-align: right;
+	}
+
+	.hero-pin__button:hover .hero-pin__label,
+	.hero-pin__button:focus-visible .hero-pin__label {
+		color: var(--color-energy-hover);
+	}
+}
+
+/* Карточка объекта, к которому подлетела камера */
+.hero-card {
+	position: absolute;
+	inset: calc(var(--header-h) + var(--mark) - 2.5rem) var(--gutter) auto;
+	z-index: 1;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-xs) var(--space-m);
+	padding: var(--space-s);
+	border: 1px solid var(--color-line-dark-2);
+	background: rgb(13 16 15 / 0.82);
+	-webkit-backdrop-filter: blur(12px);
+	backdrop-filter: blur(12px);
+}
+
+.hero-card[hidden] {
+	display: none;
+}
+
+.hero-card__note {
+	font-size: var(--step--2);
+	color: var(--color-energy);
+}
+
+.hero-card__title {
+	font-family: var(--font-display);
+	font-size: var(--step-1);
+	font-stretch: 85%;
+	font-weight: 500;
+	line-height: 1.1;
+	text-transform: uppercase;
+	color: #fff;
+}
+
+.hero-card__back {
+	min-height: 2.75rem;
+	padding: 0 0.9em;
+	border: 1px solid var(--color-line-dark-2);
+	background: none;
+	color: #fff;
+	font-size: var(--step--1);
+	font-weight: 700;
+	transition: border-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.hero-card__back:hover {
+	border-color: var(--color-energy);
+	color: var(--color-energy);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.hero-card {
+		animation: card-in 0.6s var(--ease-out) 0.9s backwards;
+	}
+}
+
+@keyframes card-in {
+	from {
+		opacity: 0;
+		transform: translateY(1rem);
+	}
+}
+
+/* Пауза: движение дольше пяти секунд посетитель может остановить (WCAG 2.2.2) */
+.hero__pause {
+	position: absolute;
+	right: calc(var(--gutter) - 0.75rem);
+	bottom: 0.5rem;
+	z-index: 1;
+	display: none;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--color-muted-2);
+}
+
+.hero.is-lit .hero__pause {
+	display: grid;
+}
+
+.hero__pause::before {
+	content: "";
+	width: 0.75rem;
+	height: 0.8rem;
+	background: linear-gradient(90deg, currentColor 34%, transparent 34% 66%, currentColor 66%);
+}
+
+.hero__pause[aria-pressed="true"]::before {
+	background: currentColor;
+	clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.hero__pause:hover {
+	color: var(--color-energy);
 }
 
 .hero__wire {
@@ -3905,21 +4503,19 @@ html:not(.js) .site-footer__cookies {
 	inset: auto 0 0;
 }
 
-/* Телефоны и планшеты: знак сверху, под ним слоган и кнопки */
-@media (max-width: 1023px) {
-	.hero:not(.hero--photo) {
-		min-height: 0;
-	}
-}
-
-@media (min-width: 640px) and (max-width: 1023px) {
-	.hero__brand {
-		width: min(100%, 24rem);
-	}
-}
-
 /* Десктоп: текст слева внизу, знак справа во всю высоту экрана */
 @media (min-width: 1024px) {
+	.hero {
+		--mark: min(60vw, 60rem, calc((100vh - var(--admin-bar) - var(--header-h)) * 0.97));
+		--mark: min(60vw, 60rem, calc((100svh - var(--admin-bar) - var(--header-h)) * 0.97));
+
+		padding-bottom: var(--space-xl);
+	}
+
+	.hero__scene::after {
+		background: linear-gradient(90deg, rgb(13 16 15 / 0.96) 12%, rgb(13 16 15 / 0.72) 38%, transparent 62%);
+	}
+
 	.hero__inner {
 		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
 		grid-template-rows: 1fr auto;
@@ -3940,56 +4536,16 @@ html:not(.js) .site-footer__cookies {
 		padding-bottom: 0.4em;
 	}
 
+	/* Высота не участвует в раскладке: знак стоит от шапки до нижнего провода */
 	.hero__brand {
 		grid-area: brand;
 		align-self: center;
-		width: min(100%, 34rem, calc((100vh - var(--header-h) - var(--admin-bar) - 8rem) * 0.86)); /* для браузеров без svh/dvh */
-		width: min(100%, 34rem, calc((100svh - var(--header-h) - var(--admin-bar) - 8rem) * 0.86));
+		margin-block: -20vh;
 	}
-}
 
-/* С фото: графитовая обработка — все снимки разных лет выглядят как одна серия */
-.hero--photo {
-	padding-bottom: var(--space-2xl);
-}
-
-.hero--photo .hero__inner {
-	grid-template-rows: auto;
-	align-content: end;
-}
-
-.hero__photo {
-	position: absolute;
-	inset: 0;
-	z-index: -3;
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-	filter: grayscale(1) contrast(1.12) brightness(0.8);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-	.hero__photo {
-		animation: hero-settle 2.4s var(--ease-out) both;
+	.hero-card {
+		inset: auto calc(var(--gutter) + 3rem) var(--space-l) auto;
 	}
-}
-
-@keyframes hero-settle {
-	from {
-		transform: scale(1.06);
-	}
-}
-
-/* Затемнение сильнее внизу, где текст; сверху справа — холодный отсвет */
-.hero--photo::before {
-	content: "";
-	position: absolute;
-	inset: 0;
-	z-index: -2;
-	background:
-		radial-gradient(ellipse 60% 55% at 78% 18%, rgb(124 203 79 / 0.14), transparent 70%),
-		linear-gradient(0deg, rgb(13 16 15 / 0.97) 0%, rgb(13 16 15 / 0.86) 38%, rgb(13 16 15 / 0.45) 72%, rgb(13 16 15 / 0.6) 100%),
-		linear-gradient(90deg, rgb(13 16 15 / 0.7), transparent 70%);
 }
 
 /* 2. «Полный цикл на одной схеме»: виды работ слева, однолинейная схема справа.
@@ -4185,6 +4741,7 @@ html:not(.js) .site-footer__cookies {
 .cycle[data-active="testing"] .scheme__zone[data-zone="testing"] {
 	opacity: 1;
 	color: var(--color-energy);
+	filter: drop-shadow(0 0 7px rgb(124 203 79 / 0.55));
 }
 
 .cycle[data-active="design"] .scheme__zone[data-zone="design"] text,
@@ -4193,6 +4750,19 @@ html:not(.js) .site-footer__cookies {
 .cycle[data-active="electrical-installation"] .scheme__zone[data-zone="electrical-installation"] text,
 .cycle[data-active="testing"] .scheme__zone[data-zone="testing"] text {
 	fill: var(--color-energy);
+}
+
+/* Осциллограмма на приборе бежит */
+@media (prefers-reduced-motion: no-preference) {
+	.scheme__wave {
+		animation: scope 1.1s linear infinite;
+	}
+}
+
+@keyframes scope {
+	to {
+		transform: translateX(-28px);
+	}
 }
 
 /* Импульс тока: короткий светящийся отрезок бежит от линии к потребителю */
@@ -4866,6 +5436,17 @@ html:not(.js) .site-footer__cookies {
 	width: auto;
 	max-width: none;
 	height: 55%;
+}
+
+.project-media__placeholder .landscape {
+	-webkit-mask-image: linear-gradient(90deg, transparent, #000 45%);
+	mask-image: linear-gradient(90deg, transparent, #000 45%);
+}
+
+.project-media__placeholder .landscape__still,
+.project-media__placeholder blik-landscape {
+	left: auto;
+	width: 72%;
 }
 
 .project-media__placeholder .placeholder__mark {

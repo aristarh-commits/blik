@@ -14,6 +14,7 @@ require_once BLIKPLUS_DIR . '/inc/cleanup.php';
 require_once BLIKPLUS_DIR . '/inc/assets.php';
 require_once BLIKPLUS_DIR . '/inc/icons.php';
 require_once BLIKPLUS_DIR . '/inc/logo.php';
+require_once BLIKPLUS_DIR . '/inc/landscape.php';
 require_once BLIKPLUS_DIR . '/inc/fields.php';
 require_once BLIKPLUS_DIR . '/inc/options-pages.php';
 require_once BLIKPLUS_DIR . '/inc/content-types.php';
