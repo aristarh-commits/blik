@@ -1568,7 +1568,7 @@ html:not(.js) .holo__map,
 /* На телефоне карта мельче — подписи в ней крупнее, чтобы читались */
 @media (max-width: 639.98px) {
 	.holo__region text {
-		font-size: 20px;
+		font-size: 18px;
 	}
 }
 
