@@ -5960,18 +5960,6 @@ html:not(.js) .site-footer__cookies {
 	overflow: visible;
 }
 
-.geo-map__grid line {
-	stroke: rgb(255 255 255 / 0.1);
-	stroke-width: 1;
-	vector-effect: non-scaling-stroke;
-}
-
-.geo-map__grid text {
-	fill: var(--color-muted);
-	font-family: var(--font-body);
-	font-size: 15px;
-}
-
 .geo-map__river {
 	fill: none;
 	stroke: rgb(255 255 255 / 0.4);

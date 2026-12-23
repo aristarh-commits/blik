@@ -1,6 +1,6 @@
 <?php
 /**
- * Схема «География работы»: сетка широт и долгот, Волга и точки регионов
+ * Схема «География работы»: Волга и точки регионов
  * (в областных центрах; чем больше проектов, тем крупнее точка).
  *
  * Своя линейная схема в стиле рисунков сайта, а не встроенная карта:
@@ -103,23 +103,6 @@ foreach ( $marks as $i => $mark ) {
 			<rect width="<?php echo esc_attr( (string) round( $width ) ); ?>" height="<?php echo esc_attr( (string) round( $height ) ); ?>"/>
 		</clipPath>
 	</defs>
-	<g class="geo-map__grid">
-		<?php for ( $lat = (int) ceil( $lat_min ); $lat <= $lat_max; $lat++ ) : ?>
-			<?php list( , $y ) = $xy( $lat, $lon_min ); ?>
-			<line x1="0" y1="<?php echo esc_attr( (string) $y ); ?>" x2="<?php echo esc_attr( (string) round( $width ) ); ?>" y2="<?php echo esc_attr( (string) $y ); ?>"/>
-			<?php if ( 0 === $lat % 2 ) : ?>
-				<text x="6" y="<?php echo esc_attr( (string) ( $y - 6 ) ); ?>"><?php echo esc_html( $lat . '°' ); ?></text>
-			<?php endif; ?>
-		<?php endfor; ?>
-		<?php for ( $lon = (int) ceil( $lon_min ); $lon <= $lon_max; $lon++ ) : ?>
-			<?php list( $x ) = $xy( $lat_min, $lon ); ?>
-			<line x1="<?php echo esc_attr( (string) $x ); ?>" y1="0" x2="<?php echo esc_attr( (string) $x ); ?>" y2="<?php echo esc_attr( (string) round( $height ) ); ?>"/>
-			<?php if ( 0 === $lon % 2 ) : ?>
-				<text x="<?php echo esc_attr( (string) ( $x + 6 ) ); ?>" y="<?php echo esc_attr( (string) ( round( $height ) - 8 ) ); ?>"><?php echo esc_html( $lon . '°' ); ?></text>
-			<?php endif; ?>
-		<?php endfor; ?>
-	</g>
-
 	<polyline class="geo-map__river" clip-path="url(#geo-map-clip)" points="<?php echo esc_attr( implode( ' ', $river ) ); ?>"/>
 	<?php list( $rx, $ry ) = $xy( 49.6, 45.25 ); ?>
 	<text class="geo-map__river-label" x="<?php echo esc_attr( (string) $rx ); ?>" y="<?php echo esc_attr( (string) $ry ); ?>">р. Волга</text>
