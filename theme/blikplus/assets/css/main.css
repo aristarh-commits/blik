@@ -4602,7 +4602,7 @@ html:not(.js) .site-footer__cookies {
 	}
 
 	.hero__scene::after {
-		background: linear-gradient(90deg, rgb(13 16 15 / 0.96) 12%, rgb(13 16 15 / 0.72) 38%, transparent 62%);
+		background: linear-gradient(90deg, rgb(13 16 15 / 0.96) 12%, rgb(13 16 15 / 0.88) 40%, rgb(13 16 15 / 0.76) 52%, transparent 66%);
 	}
 
 	.hero__inner {
