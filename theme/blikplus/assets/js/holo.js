@@ -664,7 +664,21 @@
 	// Бланки нарисованы условно: ни строк, ни номеров, ни чужих печатей на них нет.
 	// Размер листа — 1 × 1,414, начало координат в середине. У текста и подписи
 	// at — когда до отрезка доходит «перо», 0…1.
-	const SEAL = { at: [0.235, -0.44], size: 0.135 };
+	const SEAL = { at: [0.235, -0.425], size: 0.155 };
+	// Знак «БЛИК+» на печати: контуры двух лент-стрелок из inc/logo.php, упрощённые
+	// под её размер, и середина каждой ленты — от хвоста к острию, по ней бежит ток.
+	const SIGN = [
+		{
+			edge: [[-10, -43], [-11, -33], [-48, -29], [-64, -20], [-70, -7], [-67, 18], [-41, 58], [-8, 97], [1, 100], [51, 100], [51, 97], [-31, 36], [-52, 17], [-62, 3], [-53, -4], [-34, -8], [-12, -9], [-8, -1], [26, -20], [27, -23], [24, -25]],
+			middle: [[34, 98], [4, 75], [-32, 48], [-51, 27], [-65, 4], [-43, -19], [-9, -21], [28, -22]],
+			weight: 0.8,
+		},
+		{
+			edge: [[-43, -100], [37, -32], [62, -2], [48, 6], [11, 7], [7, -3], [-29, 20], [7, 41], [9, 40], [8, 32], [11, 30], [51, 27], [65, 22], [69, 14], [70, 0], [65, -23], [50, -47], [15, -91], [2, -100]],
+			middle: [[-16, -97], [14, -67], [46, -37], [66, -8], [60, 14], [38, 18], [9, 20], [-28, 20]],
+			weight: 2.7,
+		},
+	];
 	const paper = (kind, seed) => {
 		let state = seed * 7919 + 13;
 		const rand = (from, to) => {
@@ -779,20 +793,46 @@
 		const seal = [];
 		const [sx, sy] = SEAL.at;
 		const spin = (r, from, to, part) => line(seal, [sx + Math.cos(from) * r, sy + Math.sin(from) * r], [sx + Math.cos(to) * r, sy + Math.sin(to) * r], part, 3);
-		[[1, 40], [0.92, 40], [0.6, 28]].forEach(([r, count]) => {
+		[[1, 44], [0.93, 44], [0.77, 36]].forEach(([r, count]) => {
 			for (let i = 0; i < count; i += 1) {
 				spin(SEAL.size * r, (i / count) * 2 * Math.PI, ((i + 1) / count) * 2 * Math.PI, i / count);
 			}
 		});
 		for (let i = 0; i < 36; i += 1) {
-			const a = (i / 36) * 2 * Math.PI;
-			line(seal, [sx + Math.cos(a) * SEAL.size * 0.69, sy + Math.sin(a) * SEAL.size * 0.69], [sx + Math.cos(a) * SEAL.size * (i % 3 ? 0.83 : 0.78), sy + Math.sin(a) * SEAL.size * (i % 3 ? 0.83 : 0.78)], i / 36, 3);
+			const [x, y] = [Math.cos((i / 36) * 2 * Math.PI) * SEAL.size, Math.sin((i / 36) * 2 * Math.PI) * SEAL.size];
+			line(seal, [sx + x * 0.82, sy + y * 0.82], [sx + x * 0.88, sy + y * 0.88], i / 36, 3);
 		}
-		bolt(sx, sy, SEAL.size * 0.44, seal, 3);
-		if (kind === 'award') {
-			// Розетка с лентами.
-			[[-0.75, -0.2], [0.2, 0.75]].forEach(([l, r]) => chain(seal, [[sx + l * SEAL.size, sy - SEAL.size * 0.9], [sx + l * SEAL.size * 1.15, sy - SEAL.size * 1.75], [sx + ((l + r) / 2) * SEAL.size * 1.1, sy - SEAL.size * 1.5], [sx + r * SEAL.size * 1.15, sy - SEAL.size * 1.75], [sx + r * SEAL.size, sy - SEAL.size * 0.9]], false, 3));
-		}
+		SIGN.forEach(({ edge, middle, weight }) => {
+			const scale = (SEAL.size * 0.6) / 100;
+			// Место вдоль ленты, 0…1: ближайшая точка середины.
+			const along = (x, y) => {
+				let best = [1e9, 0];
+				middle.slice(1).forEach(([bx, by], i) => {
+					const [ax, ay] = middle[i];
+					const part = clamp(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2));
+					const far = Math.hypot(x - mix(ax, bx, part), y - mix(ay, by, part));
+					best = far < best[0] ? [far, (i + part) / (middle.length - 1)] : best;
+				});
+				return best[1];
+			};
+			const put = ([ax, ay], [bx, by], power) => seal.push({ a: [sx + ax * scale, sy + ay * scale], b: [sx + bx * scale, sy + by * scale], order: along((ax + bx) / 2, (ay + by) / 2), kind: 3, weight: power * weight });
+			edge.forEach((point, i) => put(point, edge[(i + 1) % edge.length], 0.85));
+			// Ленты сплошные: штрихи поперёк, от края до края.
+			for (let level = -190; level < 190; level += 7) {
+				const cuts = [];
+				edge.forEach(([ax, ay], i) => {
+					const [bx, by] = edge[(i + 1) % edge.length];
+					const [da, db] = [ax - ay - level, bx - by - level];
+					if (da < 0 !== db < 0) {
+						cuts.push(mix(ax, bx, da / (da - db)));
+					}
+				});
+				cuts.sort((a, b) => a - b);
+				for (let i = 0; i + 1 < cuts.length; i += 2) {
+					put([cuts[i], cuts[i] - level], [cuts[i + 1], cuts[i + 1] - level], 0.42);
+				}
+			}
+		});
 		[text, sign].forEach((list) => {
 			const size = ({ a, b }) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 			const total = list.reduce((sum, item) => sum + size(item), 0);
@@ -1316,7 +1356,7 @@
 						});
 						if (item.sealed > 0) {
 							const fire = order[papers.indexOf(item)] === 0 ? Math.exp(-holo.press * 2.2) * 1.6 : 0;
-							item.seal.forEach(({ a, b, order: info, kind }) => add(shift(a), shift(b), info, kind, seen * item.sealed * (0.85 + fire)));
+							item.seal.forEach(({ a, b, order: info, kind, weight = 1 }) => add(shift(a), shift(b), info, kind, seen * item.sealed * weight * (0.85 + fire)));
 						}
 					});
 					holo.sheet.refresh(data, count);
