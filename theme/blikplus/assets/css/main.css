@@ -4378,8 +4378,8 @@ html:not(.js) .site-menu__inner {
 }
 
 /* Огромный логотип по нижнему краю, во всю ширину. Живая сцена — холст
-   .site-footer__light (assets/js/footer-mark.js): солнце за логотипом, лучи сквозь
-   буквы, вода с отражением. SVG держит место и остаётся, если WebGL 2 нет. */
+   .site-footer__light (assets/js/footer-mark.js): молнии за логотипом и в него,
+   блеск по буквам, вода с отражением. SVG держит место и остаётся, если WebGL 2 нет. */
 .site-footer__mark {
 	margin-top: var(--space-2xl);
 	padding-bottom: 12%; /* под знаком — вода с отражением */

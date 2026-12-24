@@ -1,22 +1,23 @@
 /**
- * БЛИК+ — знак в подвале: логотип над водой, за которым всходит солнце.
+ * БЛИК+ — знак в подвале: гроза над водой, от молний логотип сверкает.
  *
- * Что происходит: из-за воды поднимается солнце, лучи идут сквозь буквы, и
- * логотип из тёмного силуэта становится светлым. Дальше он стоит неподвижно,
- * движется только свет: солнце медленно ходит за буквами (за курсором —
- * охотнее), вместе с ним поворачиваются лучи и дорожка на воде.
+ * Что происходит: каждые 3–4 секунды бьёт молния — за буквами, до самой воды,
+ * или прямо в знак. Вспышка проходит между буквами лучами, по металлу от места
+ * удара разбегается блеск, на углах вспыхивают искры. Первая молния зажигает
+ * погасший логотип. Сам он не движется и на курсор ничего не отвечает.
  *
- * Как устроено: WebGL 2, без библиотек, два прохода. В первом, мелком, для
- * каждой точки считается, сколько света дошло от солнца мимо букв; во втором
- * рисуются небо, логотип и вода с отражением. Контуры берутся из SVG-логотипа,
- * который уже стоит в подвале (inc/logo.php), — второй копии логотипа здесь
- * нет. По контурам один раз считается поле расстояний.
+ * Как устроено: WebGL 2, без библиотек. Молния рисуется на обычном холсте один
+ * раз за удар и уходит в текстуру. Проход 1, мелкий, тоже один раз за
+ * удар: сколько света дошло до точки мимо букв. Проход 2: небо, логотип и вода с
+ * отражением. Контуры берутся из SVG-логотипа, который уже стоит в подвале
+ * (inc/logo.php), по ним один раз считается поле расстояний.
  *
  * Файл подключает main.js (раздел 13), когда подвал близко к экрану.
  * Без WebGL 2 остаётся обычный SVG. При «уменьшить движение» — один
  * неподвижный кадр, для остальных есть кнопка паузы. Вне экрана ничего не
  * рисуется; если устройство не успевает, падает чёткость, а затем сцена
- * останавливается на готовом кадре.
+ * останавливается на готовом кадре. Вспышки — не чаще одной в 0,9 с вместе с
+ * грозами из energy.js (WCAG 2.3.1).
  */
 (() => {
 	'use strict';
@@ -42,6 +43,7 @@
 	const WATER = 80; // Линия воды, в единицах логотипа: его высота 76.
 	const PAD = 10; // Поле вокруг логотипа в карте расстояний, в единицах логотипа (ширина 272).
 	const view = logo.viewBox.baseVal;
+	const STARS = 8; // Столько искр горит одновременно, не больше.
 
 	/* ---------- Шейдеры ---------- */
 	const vertexSource = `#version 300 es
@@ -58,7 +60,7 @@ uniform sampler2D uShape;  // Расстояние до края, внутри >
 uniform vec2 uSize;        // Холст, px.
 uniform vec3 uView;        // Единиц в одном px; левый верхний угол холста.
 uniform vec4 uBox;         // Прямоугольник карты расстояний.
-uniform vec4 uSun;         // Солнце: x, y, сила, насколько освещён сам логотип.
+uniform vec4 uLight;       // Вспышка: x, y, сила; насколько освещён сам логотип.
 uniform float uTime;
 out vec4 outColor;
 
@@ -71,35 +73,45 @@ vec4 shape(vec2 p) {
 
 	// Проход 1, мелкий холст: сколько света доходит до точки мимо букв.
 	const raysSource = `${commonSource}
+uniform float uDense;      // Насколько буквы перекрывают свет.
+
 void main() {
 	vec2 p = uView.yz + vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y) * uView.x;
 	if (p.y < -52.0 || p.y > WATER + 3.0) { // Сюда лучи не доходят, см. sky().
 		outColor = vec4(0);
 		return;
 	}
-	vec2 way = p - uSun.xy;
+	// Молния вытянута по высоте, поэтому и свет идёт не из одной точки.
+	vec2 from = uLight.xy + vec2(0.0, clamp(p.y - uLight.y, -24.0, 24.0) * 0.45);
+	vec2 way = p - from;
 	float far = length(way);
 	float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
 	float wall = 0.0;
 	const int STEPS = 44;
 	for (int i = 0; i < STEPS; i += 1) {
-		vec4 s = shape(uSun.xy + way * (float(i) + jitter) / float(STEPS));
+		vec4 s = shape(from + way * (float(i) + jitter) / float(STEPS));
 		wall += smoothstep(-1.4, 1.4, max(max(s.r, s.g), max(s.b, s.a)));
 	}
 	wall *= far / float(STEPS);
-	float light = exp(-wall * 0.16) / (1.0 + far * far / 2600.0);
+	float light = exp(-wall * uDense) / (1.0 + far * far / 3600.0);
 	outColor = vec4(sqrt(light), 0.0, 0.0, 1.0);
 }`;
 
 	// Проход 2: небо, логотип, вода.
 	const fragmentSource = `${commonSource}
+#define STARS ${STARS}
 uniform sampler2D uRays;
+uniform sampler2D uBolt;    // Нарисованная молния: r — сама, g — свечение вокруг.
+uniform vec4 uPatch;        // Прямоугольник, который занимает uBolt.
+uniform vec2 uCore;         // Яркость самой молнии; докуда она уже дошла.
+uniform vec4 uShine;        // Блеск по металлу: откуда, радиус, сила.
+uniform vec4 uStars[STARS]; // Искры: x, y, размер, яркость.
 uniform float uText;        // Нижний край текста над знаком.
 
 const vec3 ENERGY = vec3(0.202, 0.597, 0.078); // #7ccb4f
 const vec3 DEEP = vec3(0.020, 0.230, 0.110);   // Дальний свет уходит в изумруд.
-const vec3 GOLD = vec3(0.80, 1.0, 0.34);       // У самого солнца — в тёплый лайм.
-const vec3 WARM = vec3(1.0, 0.985, 0.88);
+const vec3 LIME = vec3(0.62, 1.0, 0.36);       // Ближний — в лайм.
+const vec3 WHITE = vec3(0.95, 1.0, 0.90);
 
 float hash(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -118,26 +130,59 @@ vec3 rgb(float r, float g, float b) {
 	return pow(vec3(r, g, b) / 255.0, vec3(2.2));
 }
 
-// Небо: солнце, лучи между буквами и узкий горизонтальный блик.
+// Небо: тёмные тучи, молния и её свет между буквами.
 vec3 sky(vec2 p) {
-	vec2 to = p - uSun.xy;
-	float d2 = dot(to, to);
-	vec2 uv = (p - uView.yz) / (uView.x * uSize);
-	float ray = texture(uRays, vec2(uv.x, 1.0 - uv.y)).r;
-	ray *= ray;
-	// Дымка: лучи не ровные, в них медленно плывёт воздух.
-	float mist = 0.72 + 0.56 * noise(p * vec2(0.028, 0.045) + vec2(uTime * 0.09, -uTime * 0.05));
-	float far = sqrt(d2);
-	vec3 tint = mix(GOLD, ENERGY * 1.25, smoothstep(6.0, 52.0, far));
-	tint = mix(tint, DEEP, smoothstep(40.0, 150.0, far));
-	vec3 light = ray * mist * tint * 0.95;
-	light += WARM * 3.2 * exp(-d2 / 15.0) + GOLD * 0.75 * exp(-d2 / 110.0) + ENERGY * 0.16 * exp(-d2 / 900.0);
-	float flare = exp(-to.x * to.x / 2600.0);
-	light += mix(GOLD, WARM, 0.5) * exp(-abs(to.y) / 0.24) * 0.55 * flare * flare;
-	light *= uSun.z * smoothstep(-50.0, 10.0, p.y);
+	if (p.y < -50.0) {
+		return vec3(0);
+	}
+	vec2 c = p * vec2(0.017, 0.034) + vec2(uTime * 0.03, 0.0);
+	c += 0.9 * vec2(noise(c * 1.7 + 5.0), noise(c * 1.7 - uTime * 0.02));
+	float cloud = 0.52 * noise(c) + 0.28 * noise(c * 2.3 + 7.0) + 0.20 * noise(c * 5.1 - 3.0);
+	float puff = smoothstep(0.28, 0.72, cloud);
+	float high = (p.y - 26.0) / 44.0;
+	float low = (p.y - WATER) / 26.0;
+	vec3 light = DEEP * 0.055 * puff * exp(-high * high) + ENERGY * 0.030 * exp(-low * low);
+
+	if (uLight.z > 0.002) {
+		vec2 to = p - uLight.xy;
+		float d2 = dot(to, to);
+		vec2 uv = (p - uView.yz) / (uView.x * uSize);
+		float ray = texture(uRays, vec2(uv.x, 1.0 - uv.y)).r;
+		float far = sqrt(d2);
+		vec3 tint = mix(LIME, ENERGY * 1.3, smoothstep(6.0, 60.0, far));
+		tint = mix(tint, DEEP, smoothstep(50.0, 170.0, far));
+		light += ray * ray * (0.50 + 0.85 * puff) * tint * uLight.z * 1.15;
+	}
+	if (uCore.x > 0.002) {
+		vec2 b = (p - uPatch.xy) / uPatch.zw;
+		float sharp = max(0.0, log2(uView.x * float(textureSize(uBolt, 0).y) / uPatch.w));
+		float core = textureLod(uBolt, b, sharp).r;
+		vec2 near = textureLod(uBolt, b, max(sharp, 3.0)).rg; // Уменьшенная копия — уже размытая.
+		float seen = smoothstep(0.0, 0.10, b.x) * smoothstep(1.0, 0.90, b.x) * smoothstep(uCore.y, uCore.y - 8.0, p.y);
+		seen *= smoothstep(uText + 1.0, uText + 16.0, p.y); // Молния выходит из туч ниже текста.
+		light += (WHITE * core * 5.0 + LIME * near.r * 1.5 + ENERGY * near.g * near.g * 0.9) * uCore.x * seen;
+	}
+	light *= smoothstep(-50.0, 10.0, p.y);
 	// Выше знака стоит текст: под ним свет не ярче предела, чтобы строки читались.
-	float limit = 0.034 * exp(max(p.y - uText, 0.0) * 0.15);
+	float limit = 0.034 * exp(max(p.y - uText, 0.0) * 0.17);
 	return light / (1.0 + max(light.r, light.g) / limit);
+}
+
+// Искры на углах букв: четырёхлучевые звёздочки.
+vec3 stars(vec2 p) {
+	float sum = 0.0;
+	float thin = max(0.20, uView.x * 0.75);
+	for (int i = 0; i < STARS; i += 1) {
+		vec4 s = uStars[i];
+		if (s.w <= 0.0) { // Отсортированы по яркости: дальше только погасшие.
+			break;
+		}
+		vec2 d = abs(p - s.xy);
+		if (max(d.x, d.y) < s.z * 5.0) {
+			sum += s.w * (exp(-d.x / thin - d.y / s.z) + exp(-d.y / thin - d.x / s.z) + 0.55 * exp(-dot(d, d) / (s.z * s.z * 0.16)) + 0.10 * exp(-dot(d, d) / (s.z * s.z)));
+		}
+	}
+	return mix(LIME, WHITE, 0.7) * sum * 2.2;
 }
 
 // Логотип в фирменных цветах. soft — размытие края, для отражения.
@@ -170,20 +215,22 @@ vec4 logo(vec2 p, float soft) {
 	vec3 plus = mix(rgb(158.0, 224.0, 106.0), rgb(79.0, 156.0, 43.0), clamp((p.y - 23.0) / 26.0, 0.0, 1.0));
 	vec3 paint = green * pick.r + steel * pick.g + word * pick.b + plus * pick.a;
 
-	// Свет за спиной: рядом с солнцем лицо букв светлее, а контур горит с его стороны.
-	vec2 to = uSun.xy - p;
+	// Вспышка: ближние буквы светлеют, контур горит со стороны молнии.
+	vec2 to = uLight.xy - p;
 	float d2 = dot(to, to);
 	float turned = max(dot(outward, to) / (length(to) + 3.0), 0.0);
 	float thin = max(0.24, soft * 0.95);
 	float edge = exp(-d * d / (thin * thin));
 	float halo = exp(-d / 1.6);
-	float close = 1.0 / (1.0 + d2 / 520.0);
-	float reach = exp(-d2 / 7800.0);
+	float close = 1.0 / (1.0 + d2 / 900.0);
 	float grain = 0.97 + 0.06 * noise(vec2(p.x * 0.5, p.y * 9.0)); // Шлифовка металла.
-	vec3 color = paint * grain * (0.008 + uSun.w * (0.40 + 0.92 * reach));
+	vec3 color = paint * grain * (0.008 + uLight.w * 0.95 + uLight.z * 1.3 * exp(-d2 / 5200.0));
 	color *= 1.0 - 0.30 * edge * max(outward.y, 0.0);
-	color += paint * uSun.w * edge * max(-outward.y, 0.0) * 0.8;
-	color += mix(ENERGY, GOLD, close) * uSun.z * close * (edge * (0.3 + 2.4 * turned) + halo * turned * 0.55);
+	color += paint * uLight.w * edge * max(-outward.y, 0.0) * 0.8;
+	color += mix(ENERGY, LIME, close) * uLight.z * close * (edge * (0.3 + 2.4 * turned) + halo * turned * 0.5);
+	// Блеск: наклонная полоса света уходит от места удара в обе стороны.
+	float line = (abs(p.x - uShine.x + (p.y - uShine.y) * 0.42) - uShine.z) / 5.5;
+	color += (paint * 1.8 + WHITE * 0.25 + WHITE * edge * 0.8) * uShine.w * exp(-line * line);
 	return vec4(color, min(sum, 1.0));
 }
 
@@ -196,7 +243,11 @@ void main() {
 
 	if (p.y < WATER) {
 		vec4 sign = logo(p, px);
-		color = sky(p) * (1.0 - sign.a) + sign.rgb * sign.a;
+		color = sign.rgb * sign.a;
+		if (sign.a < 1.0) { // Под буквами небо не видно.
+			color += sky(p) * (1.0 - sign.a);
+		}
+		color += stars(p);
 		alpha = sign.a;
 	} else {
 		// Вода: то же самое, перевёрнутое, сжатое и смятое рябью.
@@ -208,18 +259,19 @@ void main() {
 		float calm = smoothstep(0.0, 6.0, deep);
 		vec2 q = vec2(p.x + wave * (0.4 + deep * 0.13) * calm, WATER - deep * 2.0 + wave * deep * 0.09);
 		vec4 sign = logo(q, px + 0.3 + deep * 0.15);
-		vec3 image = sky(q) * (1.0 - sign.a) + sign.rgb * sign.a;
+		vec3 image = sky(q) * (1.0 - sign.a) + sign.rgb * sign.a + stars(q);
 		color = image * mix(vec3(0.42), vec3(0.22, 0.34, 0.25), calm) * exp(-deep / 16.0);
-		// Дорожка света под солнцем: короткие горизонтальные блики.
-		float dx = (p.x - uSun.x) / (4.0 + deep * 1.0);
+		// Дорожка света под молнией: короткие горизонтальные блики.
+		float dx = (p.x - uLight.x) / (6.0 + deep * 1.4);
 		float glint = noise(vec2(across * 0.34 + uTime * 0.35, row * 1.9 + uTime * 1.7));
 		glint *= 0.45 + 0.75 * noise(vec2(across * 0.8 - uTime * 0.5, row * 0.8 + uTime * 0.6));
-		color += mix(GOLD, WARM, 0.45) * uSun.z * exp(-dx * dx) * smoothstep(0.50, 0.80, glint) * 1.3 * exp(-deep / 13.0);
+		color += mix(LIME, WHITE, 0.45) * uLight.z * exp(-dx * dx) * smoothstep(0.50, 0.80, glint) * 1.3 * exp(-deep / 13.0);
 		alpha = 0.0;
 	}
 	// Кромка воды ловит свет.
-	float shore = (p.x - uSun.x) / 34.0;
-	color += mix(GOLD, WARM, 0.4) * uSun.z * exp(-abs(p.y - WATER) / 0.20) * 0.6 / (1.0 + shore * shore * shore * shore * 0.15 + shore * shore) * (1.0 - alpha);
+	float shore = (p.x - uLight.x) / 46.0;
+	float wide = (p.x - 136.0) / 150.0;
+	color += mix(LIME, WHITE, 0.4) * exp(-abs(p.y - WATER) / 0.20) * (0.06 * exp(-wide * wide) + uLight.z * 0.7 / (1.0 + shore * shore)) * (1.0 - alpha);
 
 	color *= mix(smoothstep(0.0, 0.16, 1.0 - frag.y / uSize.y), 1.0, alpha); // Низ холста тает.
 	color = 1.0 - exp(-color * 1.25);
@@ -249,6 +301,10 @@ void main() {
 			set: (name, ...values) => {
 				places[name] ??= gl.getUniformLocation(program, name);
 				gl[`uniform${values.length}f`](places[name], ...values);
+			},
+			list: (name, values) => {
+				places[name] ??= gl.getUniformLocation(program, name);
+				gl.uniform4fv(places[name], values);
 			},
 			sampler: (name, unit) => gl.uniform1i(gl.getUniformLocation(program, name), unit),
 		};
@@ -364,7 +420,7 @@ void main() {
 		const width = Math.round(box.w * density);
 		const height = Math.round(box.h * density);
 		const data = new Float32Array(width * height * 4).fill(-PAD);
-		const sheet = document.createElement('canvas');
+		const mask = document.createElement('canvas');
 
 		for (const [channel, uses] of groups.entries()) {
 			await breathe();
@@ -379,9 +435,9 @@ void main() {
 			const w = right - left;
 			const h = bottom - top;
 
-			sheet.width = w;
-			sheet.height = h;
-			const ctx = sheet.getContext('2d', { willReadFrequently: true });
+			mask.width = w;
+			mask.height = h;
+			const ctx = mask.getContext('2d', { willReadFrequently: true });
 			uses.map(shapeOf).forEach(({ d, m }) => {
 				ctx.setTransform(
 					m.a * density,
@@ -404,11 +460,160 @@ void main() {
 		upload(0, width, height, data);
 	};
 
+	/* ---------- Молния ---------- */
+	// Куда бьёт, в единицах логотипа, по порядку: в просвет за буквами или (hit) в сам знак.
+	const SPOTS = [
+		{ x: 151, y: 40 },               // между Л и И
+		{ x: 258, y: 22, hit: true },    // плюс
+		{ x: 112, y: 28 },               // между Б и Л
+		{ x: 236, y: 39 },               // между К и плюсом
+		{ x: 92, y: 13.8, hit: true },   // верх Б
+		{ x: 198.6, y: 40 },             // между И и К
+		{ x: 61, y: 40 },                // между знаком и Б
+		{ x: 238.6, y: 13.8, hit: true }, // верх К
+	];
+	const TOP = -52;
+	const PATCH = { w: 104, h: WATER - TOP };
+	const sheet = document.createElement('canvas');
+	sheet.width = 768;
+	sheet.height = 1024;
+	const boltTexture = gl.createTexture();
+
+	// Свой ряд случайных чисел: первые удары у всех одинаковые и проверены на глаз.
+	let seed = 20;
+	const random = (from, to) => {
+		seed = (seed * 16807) % 2147483647;
+		return from + (seed / 2147483647) * (to - from);
+	};
+
+	/** Ломаная: каждый отрезок делится пополам со случайным сдвигом. */
+	const crack = (from, to, sway) => {
+		let points = [from, to];
+		let length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+		let offset = length * sway;
+		while (length > 1.6) {
+			const next = [points[0]];
+			for (let i = 1; i < points.length; i += 1) {
+				const [ax, ay] = points[i - 1];
+				const [bx, by] = points[i];
+				const size = Math.hypot(bx - ax, by - ay) || 1;
+				const push = random(-1, 1) * offset;
+				next.push([(ax + bx) / 2 - ((by - ay) / size) * push, (ay + by) / 2 + ((bx - ax) / size) * push], [bx, by]);
+			}
+			points = next;
+			length /= 2;
+			offset *= 0.55;
+		}
+		return points;
+	};
+
+	const branches = ({ x, y, hit }) => {
+		const trunk = crack([x + random(-20, 20), TOP], [x, y], 0.13);
+		if (!hit) {
+			trunk.push(...crack([x, y], [x + random(-3, 3), WATER], 0.10).slice(1));
+		}
+		const paths = [{ points: trunk, from: 1, to: hit ? 0.9 : 0.7 }];
+		for (let i = 0; i < 7; i += 1) {
+			const root = trunk[Math.floor(random(0.12, hit ? 0.85 : 0.6) * trunk.length)];
+			const angle = Math.PI / 2 + random(0.35, 1.05) * (i % 2 ? 1 : -1);
+			const size = random(12, 34);
+			const branch = crack(root, [root[0] + Math.cos(angle) * size, root[1] + Math.sin(angle) * size], 0.15);
+			const width = random(0.35, 0.6);
+			paths.push({ points: branch, from: width, to: 0.12 });
+			if (i % 2) {
+				const knot = branch[Math.floor(branch.length * random(0.3, 0.6))];
+				const turn = angle + random(-0.8, 0.8);
+				paths.push({ points: crack(knot, [knot[0] + Math.cos(turn) * size * 0.5, knot[1] + Math.sin(turn) * size * 0.5], 0.15), from: width * 0.6, to: 0.1 });
+			}
+		}
+		return paths;
+	};
+
+	const plan = (index, at) => {
+		const spot = SPOTS[index % SPOTS.length];
+		return { ...spot, index, at, paths: branches(spot), fired: false };
+	};
+	let strike = plan(0, 0.5);
+
+	// Толщина — в пикселях экрана: на телефоне молния не тоньше волоса.
+	const drawBolt = () => {
+		const ctx = sheet.getContext('2d');
+		const scale = sheet.height / PATCH.h;
+		const thick = Math.max(0.5, Math.min(1.3, (1.5 * view.width) / logo.getBoundingClientRect().width));
+		ctx.setTransform(1, 0, 0, 1, 0, 0);
+		ctx.globalCompositeOperation = 'source-over';
+		ctx.fillStyle = '#000';
+		ctx.fillRect(0, 0, sheet.width, sheet.height);
+		ctx.setTransform(scale, 0, 0, scale, (PATCH.w / 2 - strike.x) * scale, -TOP * scale);
+		ctx.lineCap = 'round';
+		ctx.lineJoin = 'round';
+		// Свечение — ствол, обведённый всё более тонкими линиями: они складываются.
+		ctx.globalCompositeOperation = 'lighter';
+		ctx.strokeStyle = 'rgb(0 25 0)';
+		ctx.beginPath();
+		strike.paths[0].points.forEach((point) => ctx.lineTo(...point));
+		[34, 28, 23, 18.5, 14.5, 11, 8, 5.5, 3.5, 2].forEach((width) => {
+			ctx.lineWidth = width;
+			ctx.stroke();
+		});
+		ctx.globalCompositeOperation = 'lighten';
+		strike.paths.forEach(({ points, from, to }) => {
+			for (let i = 1; i < points.length; i += 1) {
+				const width = from + ((to - from) * i) / points.length;
+				ctx.lineWidth = thick * width;
+				ctx.strokeStyle = `rgb(${Math.round(255 * Math.min(1, 0.25 + width))} 0 0)`;
+				ctx.beginPath();
+				ctx.moveTo(...points[i - 1]);
+				ctx.lineTo(...points[i]);
+				ctx.stroke();
+			}
+		});
+		gl.activeTexture(gl.TEXTURE2);
+		gl.bindTexture(gl.TEXTURE_2D, boltTexture);
+		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet);
+		gl.generateMipmap(gl.TEXTURE_2D);
+		smooth();
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+	};
+
+	/* ---------- Искры ---------- */
+	// Углы, на которых металл ловит свет, в единицах логотипа.
+	const CORNERS = [
+		[45.6, 0], [15.5, 30.8], [36.7, 46.7], [10.4, 76], [69.8, 14.3], [103, 14.3], [70.2, 61.7], [136, 14.3],
+		[110.1, 61.7], [158.3, 14.3], [195.4, 61.5], [201.7, 14.3], [238.6, 14.3], [239.4, 61.5], [254.7, 23], [272, 40.2],
+	];
+	const bump = (x) => (x > 0 && x < 1 ? Math.sin(Math.PI * x) ** 2 : 0);
+
+	const sparkle = (time, age) => {
+		const size = Math.max(2.9, Math.min(5.4, (9 * view.width) / logo.getBoundingClientRect().width));
+		const lit = [];
+		// От удара — волной, вслед за блеском.
+		CORNERS.forEach(([x, y], i) => {
+			const away = Math.abs(x - strike.x);
+			const power = bump((age - 0.10 - away / SHINE) / 0.6) * Math.exp(-away / 170) * [1, 0.35, 0.7, 0.2, 0.55][(i * 3 + strike.index) % 5];
+			lit.push([x, y, size * (0.8 + power * 0.7), power]);
+		});
+		if (strike.hit) {
+			lit.push([strike.x, strike.y, size * 1.9, 1.5 * bump((age + 0.05) / 0.9)]);
+		}
+		// Между ударами — по одной-две, в разных местах.
+		if (time > strike.at || strike.index) {
+			[1.7, 2.3].forEach((period, k) => {
+				const turn = Math.floor(time / period);
+				const [x, y] = CORNERS[(turn * 7 + k * 9 + 5) % CORNERS.length];
+				const power = 0.8 * bump(((time / period) % 1) * period / 0.85);
+				lit.push([x, y, size * (0.7 + 0.6 * power), power]);
+			});
+		}
+		return lit.sort((a, b) => b[3] - a[3]).slice(0, STARS).flat();
+	};
+
 	/* ---------- Размер и положение холста ---------- */
 	// Холст — во всю ширину подвала, чтобы свет не обрезался по краям контейнера.
 	let quality = 1;
 	let raysWidth = 1;
 	let raysHeight = 1;
+	let raysFor = null; // Удар, для которого лучи уже посчитаны.
 	const resize = () => {
 		const area = logo.getBoundingClientRect();
 		const base = footer.getBoundingClientRect();
@@ -423,6 +628,7 @@ void main() {
 		canvas.height = Math.round(height * ratio);
 		raysWidth = Math.ceil(base.width / RAYS_SCALE);
 		raysHeight = Math.ceil(height / RAYS_SCALE);
+		raysFor = null;
 
 		gl.activeTexture(gl.TEXTURE1);
 		gl.bindTexture(gl.TEXTURE_2D, raysTexture);
@@ -438,6 +644,7 @@ void main() {
 		picture.set('uSize', canvas.width, canvas.height);
 		picture.set('uView', unit / ratio, left, -rise * unit);
 		picture.set('uText', ((text ? text.getBoundingClientRect().bottom : area.top) - area.top) * unit);
+		drawBolt();
 	};
 
 	/* ---------- Сценарий ---------- */
@@ -445,54 +652,58 @@ void main() {
 	const span = (time, from, to) => clamp((time - from) / (to - from));
 	const ease = (x) => 1 - (1 - x) ** 3;
 
-	const scene = (time) => {
-		// Восход: солнце поднимается из-за воды, следом светлеет сам логотип.
-		const rise = ease(span(time, 0.2, 4.6));
-		const power = ease(span(time, 0.1, 2.6));
-		const face = span(time, 1.3, 4.4);
-		// Дальше оно медленно ходит за буквами, а за курсором — охотнее.
-		const roam = 128 - 78 * Math.cos(time * 0.2 + 0.4);
-		const x = roam + (pointer.x - roam) * pointer.power;
-		const y = 36 + 5 * Math.sin(time * 0.31) + (pointer.y - 36) * pointer.power;
-		const sun = [x, y + (WATER + 8 - y) * (1 - rise), power, face * face * (3 - 2 * face)];
+	const SHINE = 230; // Скорость блеска по буквам, единиц в секунду.
+	const fade = (age, from, length) => (age < from ? 0 : Math.exp((from - age) / length));
 
-		rays.use();
-		rays.set('uSun', ...sun);
-		gl.bindFramebuffer(gl.FRAMEBUFFER, raysFrame);
-		gl.viewport(0, 0, raysWidth, raysHeight);
-		gl.drawArrays(gl.TRIANGLES, 0, 3);
+	const scene = (time) => {
+		const age = time - strike.at;
+		// Разряд дошёл — вспышка, через 0,15 с слабее вторая, потом отсвет.
+		const flash = Math.max(fade(age, 0.05, 0.13), 0.6 * fade(age, 0.20, 0.16), 0.28 * fade(age, 0.05, 0.5));
+		const core = Math.max(age > 0 ? 0.35 * fade(age, 0, 0.1) : 0, fade(age, 0.05, 0.16), 0.75 * fade(age, 0.20, 0.13));
+		const face = strike.index ? 1 : ease(span(age, 0.05, 0.9)); // Первый удар зажигает знак.
+		const light = [strike.x, strike.y - (strike.hit ? 9 : 0), flash, face];
+		const run = Math.max(0, age - 0.06);
+
+		if (flash > 0.002 && raysFor !== strike) { // Молния стоит на месте: лучей хватает одних на удар.
+			raysFor = strike;
+			rays.use();
+			rays.set('uLight', ...light);
+			rays.set('uDense', strike.hit ? 0.035 : 0.16); // Удар в знак светит перед буквами.
+			gl.bindFramebuffer(gl.FRAMEBUFFER, raysFrame);
+			gl.viewport(0, 0, raysWidth, raysHeight);
+			gl.drawArrays(gl.TRIANGLES, 0, 3);
+		}
 
 		picture.use();
-		picture.set('uSun', ...sun);
+		picture.set('uLight', ...light);
+		picture.set('uCore', core, TOP + (WATER + 8 - TOP) * span(age, 0, 0.06));
+		picture.set('uPatch', strike.x - PATCH.w / 2, TOP, PATCH.w, PATCH.h);
+		picture.set('uShine', strike.x, strike.y, run * SHINE, run ? Math.exp(-run / 0.7) : 0);
+		picture.list('uStars', sparkle(time, age));
 		picture.set('uTime', time);
 		gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 		gl.viewport(0, 0, canvas.width, canvas.height);
 		gl.drawArrays(gl.TRIANGLES, 0, 3);
 	};
 
-	/* ---------- Курсор ---------- */
-	const pointer = { x: 140, y: 38, power: 0, toX: 140, toY: 38, to: 0 };
-	footer.addEventListener('pointermove', (event) => {
-		if (event.pointerType !== 'mouse') {
-			return;
+	// Время последней вспышки — общее с грозами из energy.js.
+	const flashes = (window.blikplusFlashes ??= { last: -1e4 });
+	const storm = (now) => {
+		if (!strike.fired && time >= strike.at) {
+			if (now - flashes.last < 900) {
+				strike.at = time + 0.9;
+				return;
+			}
+			strike.fired = true;
+			flashes.last = now;
+		} else if (time > strike.at + 2) {
+			strike = plan(strike.index + 1, strike.at + random(2.9, 4.2));
+			drawBolt();
 		}
-		const area = logo.getBoundingClientRect();
-		const unit = view.width / area.width;
-		// Солнце остаётся за знаком, даже если курсор ушёл к тексту или в воду.
-		pointer.toX = Math.max(-8, Math.min(view.width + 8, (event.clientX - area.left) * unit));
-		pointer.toY = Math.max(20, Math.min(WATER - 8, (event.clientY - area.top) * unit));
-		if (pointer.power < 0.02) {
-			pointer.x = pointer.toX;
-			pointer.y = pointer.toY;
-		}
-		pointer.to = 1;
-	});
-	footer.addEventListener('pointerleave', () => {
-		pointer.to = 0;
-	});
+	};
 
 	/* ---------- Запуск ---------- */
-	const STILL = 8; // Кадр, на котором сцена полностью горит.
+	const STILL = 0.21; // Неподвижный кадр: столько секунд после удара.
 	let time = 0;
 	let last = 0;
 	let frame = 0;
@@ -534,10 +745,7 @@ void main() {
 		const step = Math.min(real, 50) / 1000;
 		time += step;
 
-		const follow = 1 - Math.exp(-step * 5);
-		pointer.x += (pointer.toX - pointer.x) * follow;
-		pointer.y += (pointer.toY - pointer.y) * follow;
-		pointer.power += (pointer.to - pointer.power) * (1 - Math.exp(-step * 2.5));
+		storm(now);
 
 		if (real < 250) {
 			slow += real;
@@ -563,8 +771,9 @@ void main() {
 			return;
 		}
 		if (frozen || reduceMotion.matches) {
-			pointer.power = 0;
-			scene(STILL);
+			strike = plan(SPOTS.length, 0); // Удар в середину, знак уже горит.
+			drawBolt();
+			scene(strike.at + STILL);
 			return;
 		}
 		scene(time);
@@ -587,6 +796,7 @@ void main() {
 			program.set('uBox', box.x, box.y, box.w, box.h);
 		});
 		picture.sampler('uRays', 1);
+		picture.sampler('uBolt', 2);
 
 		if (gl.isContextLost()) {
 			throw new Error('WebGL context lost');
@@ -605,7 +815,7 @@ void main() {
 				run();
 			});
 		}
-		run(); // Погасший знак стоит сразу, ток пойдёт, когда он появится на экране.
+		run(); // Погасший знак стоит сразу, гроза начнётся, когда он появится на экране.
 
 		new ResizeObserver(() => {
 			resize(); // Очищает холст, поэтому кадр сразу рисуем заново.

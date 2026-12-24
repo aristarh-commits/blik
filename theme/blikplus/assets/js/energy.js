@@ -239,7 +239,8 @@ void main() {
 	color = vec4(light, max(light.r, max(light.g, light.b)));
 }`;
 
-	let lastFlash = -1e4;
+	// Время последней вспышки — общее с подвалом (footer-mark.js).
+	const flashes = (window.blikplusFlashes ??= { last: -1e4 });
 
 	class Storm {
 		/**
@@ -357,10 +358,10 @@ void main() {
 
 		light(x, y, force, hue) {
 			const now = performance.now();
-			if (now - lastFlash < 900) {
+			if (now - flashes.last < 900) {
 				return false;
 			}
-			lastFlash = now;
+			flashes.last = now;
 			this.flash = { x: x / this.host.clientWidth, y: y / this.host.clientHeight, force, hue, size: 0.62, power: 0, from: now };
 			return true;
 		}
@@ -848,7 +849,7 @@ void main() {
 		window.setTimeout(crackle, life * 1.2 + random(300, 700));
 	};
 
-	const LIVE = '.btn, .card-service, .card-project, .card-news, .card-doc, .cycle__go, .accordion__icon, .service-nav__link, .footer-group__item, .partner-card';
+	const LIVE = '.btn, .card-service, .card-project, .card-news, .card-doc, .cycle__go, .accordion__icon, .service-nav__link, .partner-card';
 	document.addEventListener('pointerover', (event) => {
 		const element = event.pointerType === 'mouse' && event.target.closest?.(LIVE);
 		if (element && !element.contains(event.relatedTarget)) {
