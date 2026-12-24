@@ -573,22 +573,54 @@ void main() {
 			});
 		}
 
-		const look = (view) => {
+		const tour = hero.querySelector('[data-hero-tour]');
+		const cards = [...hero.querySelectorAll('[data-hero-card]')];
+		const stops = cards.map((card) => card.dataset.heroCard);
+		const now = tour?.querySelector('[data-hero-now]');
+		const near = () => stops.includes(hero.dataset.view);
+		// way — куда листают: 1 вперёд, −1 назад, 0 — подлёт с общего плана.
+		const look = (view, way = 0) => {
 			hero.dataset.view = view;
-			hero.querySelectorAll('[data-hero-card]').forEach((card) => {
-				card.hidden = card.dataset.heroCard !== view;
-			});
+			if (tour) {
+				tour.hidden = !near();
+				tour.style.setProperty('--way', way);
+				cards.forEach((card) => card.classList.toggle('is-now', card.dataset.heroCard === view));
+				if (near()) {
+					const at = stops.indexOf(view);
+					const number = tour.querySelector('[data-hero-number]');
+					if (number) {
+						number.textContent = at + 1;
+					}
+					now.textContent = `${cards[at].querySelector('.hero-card__title').textContent.trim()}, ${at + 1} из ${stops.length}`;
+				}
+			}
 			if (live()) {
 				scene.prepare(pictureOf(view));
-				scene.fly(VIEWS[view], view === 'all' ? 1700 : 2300);
+				scene.fly(VIEWS[view], view === 'all' ? 1700 : way ? 1900 : 2300);
 			}
 		};
+		const stopAt = (shift) => stops[(stops.indexOf(hero.dataset.view) + shift + stops.length * 2) % stops.length];
+		let ahead = 0;
+		const step = (way) => {
+			if (!near() || stops.length < 2) {
+				return;
+			}
+			look(stopAt(way), way);
+			// Кто листает, скорее всего пойдёт дальше: следующая картинка грузится после подлёта.
+			window.clearTimeout(ahead);
+			ahead = window.setTimeout(() => live() && near() && scene.prepare(pictureOf(stopAt(way))), 2100);
+		};
+		hero.querySelectorAll('[data-hero-step]').forEach((button) => {
+			const way = Number(button.dataset.heroStep);
+			['pointerenter', 'focus'].forEach((name) => button.addEventListener(name, () => live() && near() && scene.prepare(pictureOf(stopAt(way)))));
+			button.addEventListener('click', () => step(way));
+		});
 		hero.querySelectorAll('[data-hero-view]').forEach((pin) => {
 			// Чёткая картинка начинает грузиться, как только посетитель нацелился на метку.
 			['pointerenter', 'focus'].forEach((name) => pin.addEventListener(name, () => live() && scene.prepare(pictureOf(pin.dataset.heroView))));
 			pin.addEventListener('click', () => {
 				look(pin.dataset.heroView);
-				hero.querySelector(`[data-hero-card="${pin.dataset.heroView}"] [data-hero-back]`)?.focus({ preventScroll: true });
+				tour?.querySelector('[data-hero-step="1"], [data-hero-back]')?.focus({ preventScroll: true });
 			});
 		});
 		const back = () => {
@@ -597,9 +629,32 @@ void main() {
 			hero.querySelector(`[data-hero-view="${from}"]`)?.focus({ preventScroll: true });
 		};
 		hero.querySelectorAll('[data-hero-back]').forEach((button) => button.addEventListener('click', back));
-		hero.addEventListener('keydown', (event) => {
-			if (event.key === 'Escape' && hero.dataset.view && hero.dataset.view !== 'all') {
+		// Клавиши работают, пока фокус на первом экране или нигде, а сам экран виден.
+		document.addEventListener('keydown', (event) => {
+			const idle = event.target === document.body || hero.contains(event.target);
+			if (!near() || !storm.seen || !idle || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || document.querySelector('dialog[open]')) {
+				return;
+			}
+			if (event.key === 'Escape') {
 				back();
+			} else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+				event.preventDefault();
+				step(event.key === 'ArrowRight' ? 1 : -1);
+			}
+		});
+		// На телефоне вблизи объекты листают и пальцем.
+		let touch = null;
+		hero.addEventListener('pointerdown', (event) => {
+			touch = event.pointerType === 'touch' && event.isPrimary && near() ? [event.clientX, event.clientY] : null;
+		}, { passive: true });
+		hero.addEventListener('pointercancel', () => {
+			touch = null;
+		});
+		hero.addEventListener('pointerup', (event) => {
+			const [dx, dy] = touch ? [event.clientX - touch[0], event.clientY - touch[1]] : [0, 0];
+			touch = null;
+			if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+				step(dx < 0 ? 1 : -1);
 			}
 		});
 
@@ -627,7 +682,7 @@ void main() {
 		hero.addEventListener('pointerleave', () => live() && scene.pointer(0, 0, null));
 		let struck = 0;
 		hero.addEventListener('click', (event) => {
-			if (event.target.closest('a, button, .hero__text, .hero__aside, [data-hero-card]') || event.timeStamp - struck < 1000) {
+			if (event.target.closest('a, button, .hero__text, .hero__aside, [data-hero-tour]') || event.timeStamp - struck < 1000) {
 				return;
 			}
 			struck = event.timeStamp;
@@ -840,7 +895,7 @@ void main() {
 		}
 	});
 	document.addEventListener('pointerdown', (event) => {
-		const element = event.target.closest?.(`${LIVE}, .accordion__summary, [data-hero-view]`);
+		const element = event.target.closest?.(`${LIVE}, .accordion__summary, [data-hero-view], [data-hero-step]`);
 		if (element && !event.target.closest('dialog')) {
 			burst(event.clientX, event.clientY, toneOf(element), { still: Boolean(element.closest('[data-header]')) });
 		}

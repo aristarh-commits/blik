@@ -1378,6 +1378,9 @@ void main(){
 			}
 			const passed = this.last ? now - this.last : 16;
 			this.adapt(now);
+			if (!this.renderer) {
+				return; // устройство не тянет: место отдано неподвижному кадру
+			}
 			// Все кадры нужны, только когда едет камера; остальному хватает 30 в секунду,
 			// а на слабом устройстве — и меньше.
 			const drift = !this.slow && Math.hypot(this.wish[0] - this.shift[0], this.wish[1] - this.shift[1]) > 0.02;

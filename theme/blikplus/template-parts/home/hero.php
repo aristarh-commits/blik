@@ -9,6 +9,8 @@
  * по проводам бежит ток, крутятся ветряки, идёт пар, едут машины. Дальше молнии
  * изредка бьют в ветряки и опоры. Метки на знаке подлетают к объекту и ведут
  * слева — в отрасль, справа — в вид работ (на знаке есть все пять); нажатие по пустому месту — разряд туда.
+ * Вблизи между объектами переходят стрелками на карточке, клавишами ← → или
+ * смахиванием, Esc возвращает весь знак.
  *
  * Сцена — веб-компонент <blik-landscape> (assets/landscape/README.md), гроза —
  * assets/js/energy.js (разделы 3–5). Знак встаёт в .hero__mark, а рисуется
@@ -89,20 +91,40 @@ $pins  = blikplus_landscape_pins();
 		</div>
 	</div>
 
-	<?php foreach ( $pins as $pin ) : ?>
-		<div class="hero-card" data-hero-card="<?php echo esc_attr( $pin['view'] ); ?>" hidden>
-			<div>
-				<span class="hero-card__note"><?php echo esc_html( $pin['note'] ); ?></span>
-				<p class="hero-card__title"<?php echo blikplus_fit( $pin['label'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- число собрано в blikplus_fit(). ?>><?php echo blikplus_caps( $pin['label'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?></p>
+	<?php if ( $pins ) : ?>
+		<?php // Карточка одна на все объекты: стрелки и рамка стоят на месте, меняется только содержимое. ?>
+		<div class="hero-tour" role="group" aria-label="<?php esc_attr_e( 'Объект крупным планом', 'blikplus' ); ?>" data-hero-tour hidden>
+			<div class="hero-tour__cards">
+				<?php foreach ( $pins as $pin ) : ?>
+					<div class="hero-card" data-hero-card="<?php echo esc_attr( $pin['view'] ); ?>">
+						<span class="hero-card__note"><?php echo esc_html( $pin['note'] ); ?></span>
+						<p class="hero-card__title"<?php echo blikplus_fit( $pin['label'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- число собрано в blikplus_fit(). ?>><?php echo blikplus_caps( $pin['label'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?></p>
+						<a class="link-arrow hero-card__link" href="<?php echo esc_url( $pin['url'] ); ?>">
+							<?php echo esc_html( $pin['link'] ); ?>
+							<span class="screen-reader-text"><?php echo esc_html( ': ' . $pin['label'] ); ?></span>
+							<?php echo blikplus_icon( 'arrow-up-right' ); // phpcs:ignore WordPress.Security.EscapeOutput -- статичный SVG. ?>
+						</a>
+					</div>
+				<?php endforeach; ?>
 			</div>
-			<a class="link-arrow" href="<?php echo esc_url( $pin['url'] ); ?>">
-				<?php echo esc_html( $pin['link'] ); ?>
-				<span class="screen-reader-text"><?php echo esc_html( ': ' . $pin['label'] ); ?></span>
-				<?php echo blikplus_icon( 'arrow-up-right' ); // phpcs:ignore WordPress.Security.EscapeOutput -- статичный SVG. ?>
-			</a>
-			<button class="hero-card__back" type="button" data-hero-back><?php esc_html_e( 'Весь знак', 'blikplus' ); ?></button>
+			<?php if ( count( $pins ) > 1 ) : ?>
+				<div class="hero-tour__nav">
+					<button class="hero-tour__step" type="button" data-hero-step="-1">
+						<?php echo blikplus_icon( 'arrow-left', '', __( 'Предыдущий объект', 'blikplus' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- статичный SVG. ?>
+					</button>
+					<span class="hero-tour__count" aria-hidden="true"><span data-hero-number>1</span>/<?php echo count( $pins ); ?></span>
+					<button class="hero-tour__step" type="button" data-hero-step="1">
+						<?php echo blikplus_icon( 'arrow-right', '', __( 'Следующий объект', 'blikplus' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- статичный SVG. ?>
+					</button>
+				</div>
+			<?php endif; ?>
+			<button class="hero-tour__back" type="button" data-hero-back>
+				<?php esc_html_e( 'Весь знак', 'blikplus' ); ?>
+				<?php echo blikplus_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput -- статичный SVG. ?>
+			</button>
+			<p class="screen-reader-text" aria-live="polite" data-hero-now></p>
 		</div>
-	<?php endforeach; ?>
+	<?php endif; ?>
 
 	<button class="hero__pause" type="button" data-hero-pause aria-pressed="false">
 		<span class="screen-reader-text"><?php esc_html_e( 'Остановить анимацию', 'blikplus' ); ?></span>

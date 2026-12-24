@@ -78,6 +78,7 @@ function blikplus_landscape_view_for( string $slug ): string {
 /**
  * Метки на знаке первого экрана: слева — отрасли, справа — все виды работ сверху
  * вниз, от проекта до готовой подстанции. Чего на сайте нет, то не показываем.
+ * Порядок — по часовой стрелке: в нём объекты листают стрелками вблизи.
  *
  * reach — длина выноски вбок, rise — её подъём над меткой; оба в долях стороны знака.
  *
@@ -90,31 +91,6 @@ function blikplus_landscape_pins(): array {
 		'x' => round( ( $x - 37 ) / 5.66, 2 ),
 		'y' => round( ( $y - 22 ) / 5.66, 2 ),
 	);
-
-	$industries = array();
-	foreach ( blikplus_industries() as $industry ) {
-		$industries[ $industry['term']->slug ] = $industry;
-	}
-	$spots = array(
-		'wind'  => array( 262, 150, 'left' ),
-		'solar' => array( 236, 376, 'left' ),
-	);
-	foreach ( $spots as $slug => list( $x, $y, $side ) ) {
-		if ( empty( $industries[ $slug ] ) ) {
-			continue;
-		}
-		$count  = count( $industries[ $slug ]['projects'] );
-		$pins[] = array(
-			'view'  => blikplus_landscape_view_for( $slug ),
-			'side'  => $side,
-			'reach' => 0.0,
-			'rise'  => 0.0,
-			'label' => $industries[ $slug ]['term']->name,
-			'note'  => $count . ' ' . blikplus_plural( $count, 'объект', 'объекта', 'объектов' ),
-			'url'   => $industries[ $slug ]['url'],
-			'link'  => __( 'Смотреть проекты', 'blikplus' ),
-		) + $place( $x, $y );
-	}
 
 	// Метка, затем край ленты, за которым начинается подпись, и подъём подписи.
 	$spots    = array(
@@ -139,6 +115,31 @@ function blikplus_landscape_pins(): array {
 			'note'  => __( 'Вид работ', 'blikplus' ),
 			'url'   => (string) get_permalink( $service ),
 			'link'  => __( 'Подробнее', 'blikplus' ),
+		) + $place( $x, $y );
+	}
+
+	$industries = array();
+	foreach ( blikplus_industries() as $industry ) {
+		$industries[ $industry['term']->slug ] = $industry;
+	}
+	$spots = array(
+		'solar' => array( 236, 376, 'left' ),
+		'wind'  => array( 262, 150, 'left' ),
+	);
+	foreach ( $spots as $slug => list( $x, $y, $side ) ) {
+		if ( empty( $industries[ $slug ] ) ) {
+			continue;
+		}
+		$count  = count( $industries[ $slug ]['projects'] );
+		$pins[] = array(
+			'view'  => blikplus_landscape_view_for( $slug ),
+			'side'  => $side,
+			'reach' => 0.0,
+			'rise'  => 0.0,
+			'label' => $industries[ $slug ]['term']->name,
+			'note'  => $count . ' ' . blikplus_plural( $count, 'объект', 'объекта', 'объектов' ),
+			'url'   => $industries[ $slug ]['url'],
+			'link'  => __( 'Проекты', 'blikplus' ),
 		) + $place( $x, $y );
 	}
 	return $pins;
