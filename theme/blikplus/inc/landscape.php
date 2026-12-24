@@ -78,8 +78,8 @@ function blikplus_landscape_view_for( string $slug ): string {
 /**
  * Метки на знаке первого экрана: слева — отрасли, справа — все виды работ сверху
  * вниз, от проекта до готовой подстанции. Чего на сайте нет, то не показываем.
- * Порядок — сверху вниз, а на одной высоте слева направо: в нём объекты листают
- * стрелками вблизи. Из всех таких порядков у этого самый короткий путь камеры.
+ * Порядок, в котором объекты листают стрелками вблизи, задан заказчиком: проект,
+ * зелёная лента сверху вниз, затем серая сверху вниз.
  *
  * reach — длина выноски вбок, rise — её подъём над меткой; оба в долях стороны знака.
  *
@@ -144,7 +144,7 @@ function blikplus_landscape_pins(): array {
 		) + $place( $x, $y );
 	}
 
-	$order = array_flip( array( 'wind', 'design', 'transformers', 'solar', 'lines', 'testing', 'yard' ) );
+	$order = array_flip( array( 'design', 'wind', 'solar', 'transformers', 'lines', 'testing', 'yard' ) );
 	usort( $pins, static fn( array $a, array $b ): int => $order[ $a['view'] ] <=> $order[ $b['view'] ] );
 	return $pins;
 }

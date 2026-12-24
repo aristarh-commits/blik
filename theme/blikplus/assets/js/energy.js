@@ -591,7 +591,7 @@ void main() {
 					if (number) {
 						number.textContent = at + 1;
 					}
-					// Объекты идут по знаку сверху вниз: дальше крайнего стрелка не ведёт.
+					// Дальше первого и последнего объекта стрелка не ведёт.
 					tour.querySelectorAll('[data-hero-step]').forEach((button) => {
 						button.setAttribute('aria-disabled', String(!stops[at + Number(button.dataset.heroStep)]));
 					});
