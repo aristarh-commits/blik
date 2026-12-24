@@ -591,28 +591,38 @@ void main() {
 					if (number) {
 						number.textContent = at + 1;
 					}
+					// Объекты идут по знаку сверху вниз: дальше крайнего стрелка не ведёт.
+					tour.querySelectorAll('[data-hero-step]').forEach((button) => {
+						button.setAttribute('aria-disabled', String(!stops[at + Number(button.dataset.heroStep)]));
+					});
 					now.textContent = `${cards[at].querySelector('.hero-card__title').textContent.trim()}, ${at + 1} из ${stops.length}`;
 				}
 			}
 			if (live()) {
 				scene.prepare(pictureOf(view));
-				scene.fly(VIEWS[view], view === 'all' ? 1700 : way ? 1900 : 2300);
+				// Между соседними объектами — по прямой, время по расстоянию.
+				scene.fly(VIEWS[view], way ? 0 : view === 'all' ? 1700 : 2300);
 			}
 		};
-		const stopAt = (shift) => stops[(stops.indexOf(hero.dataset.view) + shift + stops.length * 2) % stops.length];
+		const stopAt = (shift) => stops[stops.indexOf(hero.dataset.view) + shift];
+		const prepareNext = (way) => {
+			if (live() && near() && stopAt(way)) {
+				scene.prepare(pictureOf(stopAt(way)));
+			}
+		};
 		let ahead = 0;
 		const step = (way) => {
-			if (!near() || stops.length < 2) {
+			if (!near() || !stopAt(way)) {
 				return;
 			}
 			look(stopAt(way), way);
 			// Кто листает, скорее всего пойдёт дальше: следующая картинка грузится после подлёта.
 			window.clearTimeout(ahead);
-			ahead = window.setTimeout(() => live() && near() && scene.prepare(pictureOf(stopAt(way))), 2100);
+			ahead = window.setTimeout(() => prepareNext(way), 1700);
 		};
 		hero.querySelectorAll('[data-hero-step]').forEach((button) => {
 			const way = Number(button.dataset.heroStep);
-			['pointerenter', 'focus'].forEach((name) => button.addEventListener(name, () => live() && near() && scene.prepare(pictureOf(stopAt(way)))));
+			['pointerenter', 'focus'].forEach((name) => button.addEventListener(name, () => prepareNext(way)));
 			button.addEventListener('click', () => step(way));
 		});
 		hero.querySelectorAll('[data-hero-view]').forEach((pin) => {
@@ -620,7 +630,7 @@ void main() {
 			['pointerenter', 'focus'].forEach((name) => pin.addEventListener(name, () => live() && scene.prepare(pictureOf(pin.dataset.heroView))));
 			pin.addEventListener('click', () => {
 				look(pin.dataset.heroView);
-				tour?.querySelector('[data-hero-step="1"], [data-hero-back]')?.focus({ preventScroll: true });
+				(tour?.querySelector('[data-hero-step="1"][aria-disabled="false"]') || tour?.querySelector('[data-hero-step="-1"], [data-hero-back]'))?.focus({ preventScroll: true });
 			});
 		});
 		const back = () => {
@@ -895,7 +905,7 @@ void main() {
 		}
 	});
 	document.addEventListener('pointerdown', (event) => {
-		const element = event.target.closest?.(`${LIVE}, .accordion__summary, [data-hero-view], [data-hero-step]`);
+		const element = event.target.closest?.(`${LIVE}, .accordion__summary, [data-hero-view], [data-hero-step][aria-disabled="false"]`);
 		if (element && !event.target.closest('dialog')) {
 			burst(event.clientX, event.clientY, toneOf(element), { still: Boolean(element.closest('[data-header]')) });
 		}

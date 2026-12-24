@@ -1131,6 +1131,7 @@ void main(){
 			this.clock = 0;
 			this.camera = [...WHOLE];
 			this.shift = [0, 0]; // Лёгкий сдвиг за курсором.
+			this.speed = [0, 0]; // Ход камеры в полёте, единиц знака в секунду.
 			this.wish = [0, 0];
 			this.lamp = [0, 0, 0];
 			this.lampWish = 0;
@@ -1316,13 +1317,27 @@ void main(){
 			}
 		}
 
-		/** Полёт камеры: to — [x, y, приближение]. */
-		fly(to = WHOLE, duration = 1900) {
+		/**
+		 * Полёт камеры: to — [x, y, приближение]. Всегда по прямой, кратчайшим путём.
+		 * Без времени — перелёт между соседними крупными планами: длится столько,
+		 * сколько до него ехать, и подхватывает ход, если прошлый полёт не закончен.
+		 */
+		fly(to = WHOLE, duration = 0) {
 			const from = [...this.camera];
-			const far = Math.hypot(to[0] - from[0], to[1] - from[1]) * Math.min(to[2], from[2]);
-			// Между двумя крупными планами камера по дуге отъезжает назад.
-			const arc = Math.abs(Math.log(to[2] / from[2])) < 0.6 ? Math.min(0.62, far / 900) : 0;
-			this.flight = { from, to, arc, duration, passed: 0 };
+			const way = [to[0] - from[0], to[1] - from[1]];
+			const far = Math.hypot(...way);
+			let start = null;
+			let bend = [0, 0]; // прежний ход не по пути: гасим плавно, а не рывком
+			if (!duration) {
+				const pixels = far * (this.layout.slot.size / BOX) * Math.sqrt(from[2] * to[2]);
+				duration = Math.min(1500, Math.max(800, 650 + pixels * 0.55));
+				const along = this.flight && far > 1 ? (this.speed[0] * way[0] + this.speed[1] * way[1]) / far ** 2 : 0;
+				start = Math.min(2.6, Math.max(0, along * duration / 1000));
+				if (this.flight) {
+					bend = way.map((value, i) => this.speed[i] * duration / 1000 - value * start);
+				}
+			}
+			this.flight = { from, to, start, bend, duration, passed: 0 };
 			if (to[2] < 2) {
 				this.wish = [0, 0];
 			}
@@ -1401,17 +1416,21 @@ void main(){
 			}
 			let landed = false;
 			if (this.flight) {
-				const { from, to, arc, duration } = this.flight;
+				const { from, to, start, bend, duration } = this.flight;
 				this.flight.passed += dt * 1000;
 				const part = Math.min(1, this.flight.passed / duration);
-				const e = ease(part);
-				const zoom = Math.exp(Math.log(from[2]) + (Math.log(to[2]) - Math.log(from[2])) * e) * (1 - arc * Math.sin(Math.PI * e));
+				const e = start === null ? ease(part) : start * part * (1 - part) ** 2 + part * part * (3 - 2 * part);
+				const zoom = from[2] * (to[2] / from[2]) ** e;
 				// При наезде точка кадра, к которой летим, не уходит из-под камеры.
 				const near = Math.abs(from[2] - to[2]) > 0.4 ? (1 / zoom - 1 / from[2]) / (1 / to[2] - 1 / from[2]) : e;
-				this.camera = [from[0] + (to[0] - from[0]) * near, from[1] + (to[1] - from[1]) * near, zoom];
+				const fade = part * (1 - part) ** 4;
+				const [x, y] = this.camera;
+				this.camera = [from[0] + (to[0] - from[0]) * near + bend[0] * fade, from[1] + (to[1] - from[1]) * near + bend[1] * fade, zoom];
+				this.speed = dt ? [(this.camera[0] - x) / dt, (this.camera[1] - y) / dt] : [0, 0];
 				if (part === 1) {
 					this.camera = [...to];
 					this.flight = null;
+					this.speed = [0, 0];
 					landed = true;
 				}
 			}

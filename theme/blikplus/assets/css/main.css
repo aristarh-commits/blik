@@ -4935,14 +4935,21 @@ html:not(.js) .site-footer__cookies {
 	transition: border-color var(--duration) var(--ease), color var(--duration) var(--ease), background-color var(--duration) var(--ease);
 }
 
-.hero-tour__step:hover {
+.hero-tour__step:not([aria-disabled="true"]):hover {
 	border-color: var(--color-energy);
 	background: rgb(124 203 79 / 0.14);
 	color: var(--color-energy);
 }
 
-.hero-tour__step:active {
+.hero-tour__step:not([aria-disabled="true"]):active {
 	background: rgb(124 203 79 / 0.3);
+}
+
+/* Крайний объект: дальше идти некуда */
+.hero-tour__step[aria-disabled="true"] {
+	border-color: rgb(255 255 255 / 0.1);
+	color: rgb(255 255 255 / 0.28);
+	cursor: default;
 }
 
 .hero-tour__count {
