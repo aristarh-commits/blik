@@ -15,7 +15,7 @@
  * На первом экране вместо знака сразу идёт живой «Энергетический ландшафт»,
  * под ним — надпись (word), см. template-parts/home/hero.php.
  * «Ток по лентам» при наведении (logo--run, шапка) — только CSS, см. main.css,
- * раздел «Логотип». В подвале — большая бледная надпись, по которой один раз
+ * раздел «Логотип». В подвале — большой бледный логотип, по которому один раз
  * проходит блик (blikplus_footer_word), как на сайте «ПКБ БЛИК+».
  * Без анимации и при «уменьшить движение» логотип просто стоит.
  */
@@ -162,9 +162,9 @@ function blikplus_logo( string $variant = 'row', array $args = array() ): string
 }
 
 /**
- * Надпись «БЛИК+» для подвала: буквы — окно, под которым едет широкая полоса
+ * Логотип для подвала: знак и «БЛИК+» — окно, под которым едет широкая полоса
  * света. Цвета, ширина полосы и время — как в подвале blik-pkb.ru; движение —
- * в main.css, раздел «Подвал». Без JS и анимации видна просто бледная надпись.
+ * в main.css, раздел «Подвал». Без JS и анимации виден просто бледный логотип.
  */
 function blikplus_footer_word(): string {
 	$letters = '';
@@ -172,15 +172,19 @@ function blikplus_footer_word(): string {
 		$letters .= '<use href="#blik-' . $key . '" transform="translate(' . $x . ' 0)"/>';
 	}
 
-	// Полоса втрое шире надписи: свет — в её середине, по краям ровный бледный тон.
-	return '<svg class="footer-word" viewBox="0 0 203.1 47.4" aria-hidden="true" focusable="false">'
-		. '<defs><clipPath id="blik-word-c">' . $letters . '</clipPath>'
-		. '<linearGradient id="blik-word-light" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="609.3" y2="0" gradientTransform="rotate(10)">'
+	// Знак и надпись стоят как в blikplus_logo( 'row' ). Тон у них один, поэтому
+	// вокруг зелёной ленты оставлен зазор: иначе ленты слились бы в пятно.
+	// Полоса втрое шире логотипа: свет — в её середине, по краям ровный бледный тон.
+	return '<svg class="footer-word" viewBox="0 0 272 76" aria-hidden="true" focusable="false">'
+		. '<defs><mask id="blik-word-m" maskUnits="userSpaceOnUse" x="0" y="0" width="272" height="76"><g fill="#fff">'
+		. '<g transform="translate(-27.24 -15.47) scale(.16814)"><use href="#blik-d"/><use href="#blik-g" stroke="#000" stroke-width="16" paint-order="stroke"/></g>'
+		. '<g transform="translate(69 14.3)">' . $letters . '</g></g></mask>'
+		. '<linearGradient id="blik-word-light" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="816" y2="0" gradientTransform="rotate(10)">'
 		. '<stop offset=".4" stop-color="#fff" stop-opacity=".1"/><stop offset=".48" stop-color="#b4f06a" stop-opacity=".45"/>'
 		. '<stop offset=".5" stop-color="#fff" stop-opacity=".7"/>'
 		. '<stop offset=".52" stop-color="#b4f06a" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity=".1"/>'
 		. '</linearGradient></defs>'
-		. '<g clip-path="url(#blik-word-c)"><rect class="footer-word__light" width="609.3" height="47.4" fill="url(#blik-word-light)"/></g></svg>';
+		. '<g mask="url(#blik-word-m)"><rect class="footer-word__light" width="816" height="76" fill="url(#blik-word-light)"/></g></svg>';
 }
 
 /**

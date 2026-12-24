@@ -4377,9 +4377,9 @@ html:not(.js) .site-menu__inner {
 	color: var(--color-white);
 }
 
-/* Большая надпись «БЛИК+» по нижнему краю, как в подвале «ПКБ БЛИК+»: бледная,
-   книзу растворяется, буквы той же высоты — 10,4% ширины экрана. Когда она входит
-   в экран, по буквам слева направо один раз проходит блик (.is-lit ставит main.js).
+/* Большой логотип по нижнему краю, по центру, в стиле подвала «ПКБ БЛИК+»: бледный,
+   книзу растворяется, буквы той же высоты — 10,4% ширины экрана. Когда он входит
+   в экран, по нему слева направо один раз проходит блик (.is-lit ставит main.js).
    Разметка — blikplus_footer_word(). */
 .site-footer__word {
 	margin-top: var(--space-l);
@@ -4387,15 +4387,16 @@ html:not(.js) .site-menu__inner {
 
 .footer-word {
 	display: block;
-	width: 44.6vw; /* высота букв 10,4vw: пропорции надписи 203,1 × 47,4 */
+	width: 59.8vw; /* высота букв 10,4vw: в логотипе 272 × 76 они высотой 47,4 */
 	height: auto;
-	-webkit-mask: linear-gradient(180deg, #000 30%, transparent 92%);
-	mask: linear-gradient(180deg, #000 30%, transparent 92%);
+	margin-inline: auto;
+	-webkit-mask: linear-gradient(180deg, #000 36%, transparent 98%);
+	mask: linear-gradient(180deg, #000 36%, transparent 98%);
 }
 
 @media (prefers-reduced-motion: no-preference) {
 	.js .footer-word__light {
-		transform: translateX(-406.2px); /* две ширины надписи из трёх: свет ещё слева */
+		transform: translateX(-544px); /* две ширины логотипа из трёх: свет ещё слева */
 		transition: transform 2.4s var(--ease-out);
 	}
 
