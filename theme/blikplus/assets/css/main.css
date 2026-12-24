@@ -4380,28 +4380,38 @@ html:not(.js) .site-menu__inner {
 /* Большой логотип по нижнему краю, по центру, в стиле подвала «ПКБ БЛИК+»: бледный,
    книзу растворяется, буквы той же высоты — 10,4% ширины экрана. Когда он входит
    в экран, по нему слева направо один раз проходит блик (.is-lit ставит main.js).
-   Разметка — blikplus_footer_word(). */
+   Форма логотипа — маска --footer-logo из blikplus_footer_word(). */
 .site-footer__word {
 	margin-top: var(--space-l);
 }
 
 .footer-word {
-	display: block;
+	position: relative;
 	width: 59.8vw; /* высота букв 10,4vw: в логотипе 272 × 76 они высотой 47,4 */
-	height: auto;
+	aspect-ratio: 272 / 76;
 	margin-inline: auto;
-	-webkit-mask: linear-gradient(180deg, #000 36%, transparent 98%);
-	mask: linear-gradient(180deg, #000 36%, transparent 98%);
+	overflow: hidden;
+	background: rgb(255 255 255 / 10%);
+	-webkit-mask: var(--footer-logo) 0 0 / 100% 100% no-repeat;
+	mask: var(--footer-logo) 0 0 / 100% 100% no-repeat;
 }
 
+/* Свет едет через transform отдельным слоем: движение не зависит от скриптов и не
+   дёргается, даже если рядом идёт гроза. Поверх бледного тона цвета дают ровно
+   те, что у «ПКБ БЛИК+». Путь длиннее логотипа, чтобы свет тормозил уже за «+». */
 @media (prefers-reduced-motion: no-preference) {
 	.js .footer-word__light {
-		transform: translateX(-544px); /* две ширины логотипа из трёх: свет ещё слева */
-		transition: transform 2.4s var(--ease-out);
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: 70%;
+		background: linear-gradient(100deg, rgb(168 238 83 / 0%) 9.3%, rgb(168 238 83 / 38.9%) 41.9%, rgb(255 255 255 / 66.7%) 50%, rgb(168 238 83 / 38.9%) 58.1%, rgb(168 238 83 / 0%) 90.7%);
+		transform: translateX(-100%);
+		transition: transform 1.7s cubic-bezier(0.33, 0.67, 0.67, 1);
+		will-change: transform;
 	}
 
 	.js .site-footer__word.is-lit .footer-word__light {
-		transform: none; /* свет ушёл вправо */
+		transform: translateX(236%);
 	}
 }
 

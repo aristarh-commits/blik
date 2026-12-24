@@ -162,29 +162,42 @@ function blikplus_logo( string $variant = 'row', array $args = array() ): string
 }
 
 /**
- * Логотип для подвала: знак и «БЛИК+» — окно, под которым едет широкая полоса
- * света. Цвета, ширина полосы и время — как в подвале blik-pkb.ru; движение —
- * в main.css, раздел «Подвал». Без JS и анимации виден просто бледный логотип.
+ * Логотип для подвала: знак и «БЛИК+» — окно, под которым один раз проходит полоса
+ * света, как в подвале blik-pkb.ru. Цвета и движение — в main.css, раздел «Подвал».
+ *
+ * Окно — маска-картинка на обычном блоке, а не <mask> в SVG страницы: тогда полосу
+ * двигает видеокарта отдельным слоем, и логотип не перерисовывается в каждом кадре.
+ * Без JS и анимации виден просто бледный логотип.
  */
 function blikplus_footer_word(): string {
 	$letters = '';
 	foreach ( BLIKPLUS_LOGO_ADVANCE as $key => $x ) {
-		$letters .= '<use href="#blik-' . $key . '" transform="translate(' . $x . ' 0)"/>';
+		$letters .= '<path transform="translate(' . $x . ' 0) scale(.79)" d="' . BLIKPLUS_LOGO_LETTERS[ $key ] . '"/>';
 	}
 
 	// Знак и надпись стоят как в blikplus_logo( 'row' ). Тон у них один, поэтому
 	// вокруг зелёной ленты оставлен зазор: иначе ленты слились бы в пятно.
-	// Полоса втрое шире логотипа: свет — в её середине, по краям ровный бледный тон.
-	return '<svg class="footer-word" viewBox="0 0 272 76" aria-hidden="true" focusable="false">'
-		. '<defs><mask id="blik-word-m" maskUnits="userSpaceOnUse" x="0" y="0" width="272" height="76"><g fill="#fff">'
-		. '<g transform="translate(-27.24 -15.47) scale(.16814)"><use href="#blik-d"/><use href="#blik-g" stroke="#000" stroke-width="16" paint-order="stroke"/></g>'
+	// Градиент f растворяет логотип книзу.
+	$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 272 76" preserveAspectRatio="none">'
+		. '<linearGradient id="f" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="76"><stop offset=".36"/><stop offset=".98" stop-opacity="0"/></linearGradient>'
+		. '<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="272" height="76"><g fill="#fff">'
+		. '<g transform="translate(-27.24 -15.47) scale(.16814)"><path d="' . BLIKPLUS_LOGO_DARK . '"/>'
+		. '<path d="' . BLIKPLUS_LOGO_GREEN . '" stroke="#000" stroke-width="16" paint-order="stroke"/></g>'
 		. '<g transform="translate(69 14.3)">' . $letters . '</g></g></mask>'
-		. '<linearGradient id="blik-word-light" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="816" y2="0" gradientTransform="rotate(10)">'
-		. '<stop offset=".4" stop-color="#fff" stop-opacity=".1"/><stop offset=".48" stop-color="#b4f06a" stop-opacity=".45"/>'
-		. '<stop offset=".5" stop-color="#fff" stop-opacity=".7"/>'
-		. '<stop offset=".52" stop-color="#b4f06a" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity=".1"/>'
-		. '</linearGradient></defs>'
-		. '<g mask="url(#blik-word-m)"><rect class="footer-word__light" width="816" height="76" fill="url(#blik-word-light)"/></g></svg>';
+		. '<rect width="272" height="76" fill="url(#f)" mask="url(#m)"/></svg>';
+
+	$uri = 'data:image/svg+xml,' . strtr(
+		$svg,
+		array(
+			'"' => "'",
+			'%' => '%25',
+			'#' => '%23',
+			'<' => '%3C',
+			'>' => '%3E',
+		)
+	);
+
+	return '<div class="footer-word" style="' . esc_attr( '--footer-logo: url("' . $uri . '")' ) . '" aria-hidden="true"><span class="footer-word__light"></span></div>';
 }
 
 /**
