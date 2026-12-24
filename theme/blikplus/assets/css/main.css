@@ -4377,16 +4377,17 @@ html:not(.js) .site-menu__inner {
 	color: var(--color-white);
 }
 
-/* Огромная надпись «БЛИК+» по нижнему краю, как в подвале «ПКБ БЛИК+»: бледная,
-   книзу растворяется. Когда она входит в экран, по буквам слева направо один раз
-   проходит блик (.is-lit ставит main.js). Разметка — blikplus_footer_word(). */
+/* Большая надпись «БЛИК+» по нижнему краю, как в подвале «ПКБ БЛИК+»: бледная,
+   книзу растворяется, буквы той же высоты — 10,4% ширины экрана. Когда она входит
+   в экран, по буквам слева направо один раз проходит блик (.is-lit ставит main.js).
+   Разметка — blikplus_footer_word(). */
 .site-footer__word {
 	margin-top: var(--space-l);
 }
 
 .footer-word {
 	display: block;
-	width: 100%;
+	width: 44.6vw; /* высота букв 10,4vw: пропорции надписи 203,1 × 47,4 */
 	height: auto;
 	-webkit-mask: linear-gradient(180deg, #000 30%, transparent 92%);
 	mask: linear-gradient(180deg, #000 30%, transparent 92%);
