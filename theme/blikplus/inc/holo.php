@@ -17,72 +17,88 @@ defined( 'ABSPATH' ) || exit;
  */
 function blikplus_holos(): array {
 	return array(
-		'works'       => array(
+		'works'                   => array(
 			'mode'   => 'works',
 			'models' => array( 'substation' ),
 			'still'  => 'substation',
 		),
-		'design'      => array(
+		// Страницы видов работ — в одном стиле: лист с размерами поднимается в объём.
+		'design'                  => array(
 			'mode'   => 'plan',
 			'models' => array( 'plan' ),
 			'still'  => 'plan',
 		),
-		'testing'     => array(
-			'mode'   => 'bushings',
-			'models' => array( 'transformer' ),
-			'still'  => 'transformer',
+		'substations'             => array(
+			'mode'   => 'plan',
+			'models' => array( 'substation' ),
+			'still'  => 'plan-substation',
 		),
-		'laboratory'  => array(
+		'power-lines'             => array(
+			'mode'   => 'plan',
+			'models' => array( 'pylon' ),
+			'still'  => 'plan-pylon',
+		),
+		'electrical-installation' => array(
+			'mode'   => 'plan',
+			'models' => array( 'cabinet' ),
+			'still'  => 'plan-cabinet',
+		),
+		'testing'                 => array(
+			'mode'   => 'probe',
+			'models' => array( 'gap' ),
+			'still'  => 'plan-gap',
+		),
+		'laboratory'              => array(
 			'mode'   => 'gap',
 			'models' => array( 'gap' ),
 			'still'  => 'gap',
 		),
-		'process'     => array(
+		'process'                 => array(
 			'mode'   => 'stand',
 			'models' => array( 'substation' ),
 			'still'  => 'substation',
 		),
-		'build'       => array(
+		'build'                   => array(
 			'mode'   => 'build',
 			'models' => array( 'build' ),
 			'still'  => 'build',
 		),
-		'company'     => array(
+		'company'                 => array(
 			'mode'   => 'line',
 			'models' => array( 'line' ),
 			'still'  => 'line',
 		),
-		'equipment'   => array(
+		'equipment'               => array(
 			'mode'   => 'parts',
 			'models' => array( 'transformer' ),
 			'still'  => 'transformer',
 		),
-		'contacts'    => array(
+		'contacts'                => array(
 			'mode'   => 'wire',
 			'models' => array( 'pylon' ),
 			'still'  => 'pylon',
 		),
-		'map'         => array(
+		'map'                     => array(
 			'mode'   => 'map',
 			'models' => array(),
 			'still'  => '',
 		),
-		'broken-line' => array(
+		'broken-line'             => array(
 			'mode'   => 'broken',
 			'models' => array( 'broken' ),
 			'still'  => 'broken',
 		),
-		'substation'  => array(
+		'substation'              => array(
 			'mode'   => 'stand',
 			'models' => array( 'substation' ),
 			'still'  => 'substation',
 		),
-		'railway'     => array(
+		'railway'                 => array(
 			'mode'   => 'scene',
 			'models' => array( 'railway' ),
 			'still'  => 'railway',
 		),
-		'airfield'    => array(
+		'airfield'                => array(
 			'mode'   => 'scene',
 			'models' => array( 'airfield' ),
 			'still'  => 'airfield',
@@ -253,15 +269,15 @@ function blikplus_holo_works( array $services ): array {
 }
 
 /**
- * Чертёж в шапке: вид работ — по адресу записи, обычная страница — по адресу страницы.
+ * Чертёж в шапке: вид работ — по адресу записи (у нового вида — как у проектирования),
+ * обычная страница — по адресу страницы.
  */
 function blikplus_holo_for( WP_Post $post ): string {
-	$holos = array(
-		'design'    => 'design',
-		'testing'   => 'testing',
-		'equipment' => 'equipment',
-	);
-	return $holos[ $post->post_name ] ?? '';
+	if ( 'blik_service' === $post->post_type ) {
+		$own = array( 'substations', 'power-lines', 'electrical-installation', 'design', 'testing' );
+		return in_array( $post->post_name, $own, true ) ? $post->post_name : 'design';
+	}
+	return 'equipment' === $post->post_name ? 'equipment' : '';
 }
 
 /**

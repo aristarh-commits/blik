@@ -18,12 +18,12 @@ function blikplus_landscape_url( string $file ): string {
 /**
  * Атрибуты блока, в котором energy.js запускает сцену.
  *
- * @param string $view Вид: all, wind, solar, lines, yard, transformers.
+ * @param string $view Вид: all или крупный план из VIEWS в energy.js.
  */
 function blikplus_landscape_attributes( string $view = 'all' ): string {
 	// Чёткие картинки крупных планов: на первом экране — для всех меток, на странице — своя.
 	$near = array();
-	foreach ( 'all' === $view ? array( 'wind', 'solar', 'lines', 'yard' ) : array( $view ) as $name ) {
+	foreach ( 'all' === $view ? array( 'wind', 'solar', 'lines', 'yard', 'design', 'transformers' ) : array( $view ) as $name ) {
 		if ( is_readable( BLIKPLUS_DIR . '/assets/landscape/near-' . $name . '.webp' ) ) {
 			$near[ $name ] = array(
 				blikplus_landscape_url( 'near-' . $name . '.webp' ),
@@ -60,12 +60,15 @@ function blikplus_landscape_view( string $view, string $css_class = '' ): string
 
 /**
  * Крупный план для вида работ (по адресу записи) или отрасли; '' — подходящего нет.
+ * Виды работ — для меток первого экрана: в шапках их страниц стоят чертежи (inc/holo.php).
  */
 function blikplus_landscape_view_for( string $slug ): string {
 	$views = array(
-		'substations'             => 'yard',
-		'power-lines'             => 'lines',
+		'design'                  => 'design',
 		'electrical-installation' => 'transformers',
+		'power-lines'             => 'lines',
+		'testing'                 => 'testing',
+		'substations'             => 'yard',
 		'solar'                   => 'solar',
 		'wind'                    => 'wind',
 	);
@@ -73,10 +76,12 @@ function blikplus_landscape_view_for( string $slug ): string {
 }
 
 /**
- * Метки на знаке первого экрана: объект на знаке → отрасль или вид работ
- * с сайта. Чего на сайте нет, то не показываем.
+ * Метки на знаке первого экрана: слева — отрасли, справа — все виды работ сверху
+ * вниз, от проекта до готовой подстанции. Чего на сайте нет, то не показываем.
  *
- * @return array<int, array{view: string, x: float, y: float, side: string, label: string, note: string, url: string, link: string}>
+ * reach — длина выноски вбок, rise — её подъём над меткой; оба в долях стороны знака.
+ *
+ * @return array<int, array{view: string, x: float, y: float, side: string, reach: float, rise: float, label: string, note: string, url: string, link: string}>
  */
 function blikplus_landscape_pins(): array {
 	$pins  = array();
@@ -102,6 +107,8 @@ function blikplus_landscape_pins(): array {
 		$pins[] = array(
 			'view'  => blikplus_landscape_view_for( $slug ),
 			'side'  => $side,
+			'reach' => 0.0,
+			'rise'  => 0.0,
 			'label' => $industries[ $slug ]['term']->name,
 			'note'  => $count . ' ' . blikplus_plural( $count, 'объект', 'объекта', 'объектов' ),
 			'url'   => $industries[ $slug ]['url'],
@@ -109,18 +116,25 @@ function blikplus_landscape_pins(): array {
 		) + $place( $x, $y );
 	}
 
-	$spots = array(
-		'power-lines' => array( 358, 430, 'left' ),
-		'substations' => array( 268, 500, 'left' ),
+	// Метка, затем край ленты, за которым начинается подпись, и подъём подписи.
+	$spots    = array(
+		'design'                  => array( 420, 97, 441, 0 ),
+		'electrical-installation' => array( 436, 268, 448, 28 ),
+		'power-lines'             => array( 451, 350, 487, 0 ),
+		'testing'                 => array( 403, 438, 450, 0 ),
+		'substations'             => array( 301, 513, 379, 0 ),
 	);
-	foreach ( blikplus_services() as $service ) {
-		if ( empty( $spots[ $service->post_name ] ) ) {
+	$services = array_column( blikplus_services(), null, 'post_name' );
+	foreach ( $spots as $slug => list( $x, $y, $edge, $rise ) ) {
+		$service = $services[ $slug ] ?? null;
+		if ( ! $service ) {
 			continue;
 		}
-		list( $x, $y, $side ) = $spots[ $service->post_name ];
-		$pins[]               = array(
-			'view'  => blikplus_landscape_view_for( $service->post_name ),
-			'side'  => $side,
+		$pins[] = array(
+			'view'  => blikplus_landscape_view_for( $slug ),
+			'side'  => $rise ? 'rise' : 'right',
+			'reach' => round( ( $edge - $x ) / 566, 4 ),
+			'rise'  => round( $rise / 566, 4 ),
 			'label' => get_the_title( $service ),
 			'note'  => __( 'Вид работ', 'blikplus' ),
 			'url'   => (string) get_permalink( $service ),

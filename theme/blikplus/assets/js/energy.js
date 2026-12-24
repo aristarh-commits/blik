@@ -409,15 +409,17 @@ void main() {
 	}
 
 	/* ---------- 4. Живой ландшафт ---------- */
-	// Крупные планы: x, y, приближение — в единицах знака. По этим же числам
-	// вырезаны неподвижные кадры assets/landscape/view-*.webp.
+	// Крупные планы: x, y, приближение — в единицах знака. По числам wind и solar
+	// вырезаны и неподвижные кадры assets/landscape/view-*.webp.
 	const VIEWS = {
 		all: [320, 305, 1],
 		wind: [316, 118, 4.2],
 		solar: [284, 362, 4.6],
 		lines: [424, 391, 4.1],
 		yard: [304, 494, 4.9],
+		design: [404.5, 92.5, 8.6],
 		transformers: [431, 283, 6.3],
+		testing: [393.5, 428.5, 7.4],
 	};
 	// Чёткие картинки для крупных планов (near-*.webp): какой участок знака на них снят.
 	const NEAR = {
@@ -425,8 +427,11 @@ void main() {
 		solar: [199, 318, 348, 425],
 		lines: [339, 300, 490, 462],
 		yard: [224, 430, 362, 558],
+		design: [352, 44, 452, 144],
 		transformers: [379, 246, 483, 320],
 	};
+	// Испытательный пост стоит у опоры и снят вместе с ней.
+	const pictureOf = (view) => (view === 'testing' ? 'lines' : view);
 	const connection = navigator.connection;
 	const lean =
 		connection?.saveData ||
@@ -464,7 +469,7 @@ void main() {
 		scene.addEventListener('live', () => {
 			host.classList.add('is-live');
 			slot?.classList.add('is-live');
-			scene.prepare(host.dataset.view);
+			scene.prepare(pictureOf(host.dataset.view));
 		});
 		scene.addEventListener('fail', () => {
 			host.classList.remove('is-live');
@@ -543,7 +548,7 @@ void main() {
 					const [px, py] = onScreen(x, y);
 					return px > w * (wide.matches ? 0.42 : 0.05) && px < w * 0.97 && py > h * 0.06 && py < h * 0.9;
 				});
-				return aimAt((seen.length ? seen : TARGETS)[Math.floor(Math.random() * (seen.length || TARGETS.length))]);
+				return seen.length ? aimAt(seen[Math.floor(Math.random() * seen.length)]) : null;
 			},
 		});
 
@@ -572,13 +577,13 @@ void main() {
 				card.hidden = card.dataset.heroCard !== view;
 			});
 			if (live()) {
-				scene.prepare(view);
+				scene.prepare(pictureOf(view));
 				scene.fly(VIEWS[view], view === 'all' ? 1700 : 2300);
 			}
 		};
 		hero.querySelectorAll('[data-hero-view]').forEach((pin) => {
 			// Чёткая картинка начинает грузиться, как только посетитель нацелился на метку.
-			['pointerenter', 'focus'].forEach((name) => pin.addEventListener(name, () => live() && scene.prepare(pin.dataset.heroView)));
+			['pointerenter', 'focus'].forEach((name) => pin.addEventListener(name, () => live() && scene.prepare(pictureOf(pin.dataset.heroView))));
 			pin.addEventListener('click', () => {
 				look(pin.dataset.heroView);
 				hero.querySelector(`[data-hero-card="${pin.dataset.heroView}"] [data-hero-back]`)?.focus({ preventScroll: true });
@@ -627,7 +632,7 @@ void main() {
 			const x = event.clientX - area.left;
 			const y = event.clientY - area.top;
 			const [ux, uy] = live() ? scene.toMark(x, y) : [0, 0];
-			const hue = ux > 345 || uy > 400 ? 'blue' : 'green';
+			const hue = uy > 400 || (ux > 345 && uy > 230) ? 'blue' : 'green';
 			storm.strike({ x, y, hue, hit: () => strikeMark(ux, uy, hue) });
 		});
 	}
@@ -639,18 +644,7 @@ void main() {
 		window.clearTimeout(element.chargeTimer);
 		element.chargeTimer = window.setTimeout(() => element.classList.remove('is-charged'), life);
 	};
-	const SPOTS = {
-		wind: [[305.5, 101], [240, 177], [362, 70]],
-		solar: [[197, 349], [246, 372], [272, 378]],
-		lines: [[443.6, 339], [368.4, 414]],
-		yard: [[292, 483], [368.4, 414]],
-		transformers: [[448.6, 270], [425, 269]],
-	};
-
 	document.querySelectorAll('[data-storm]').forEach((host) => {
-		const land = host.querySelector('[data-landscape]');
-		// Внутри сайта живая сцена — только на больших экранах: на телефоне кадр и молнии.
-		const scene = land && wide.matches ? loadLandscape(land) : null;
 		const marks = [...host.querySelectorAll('[data-strike]')];
 		const art = host.querySelector('.page-head__art');
 		let turn = 0;
@@ -669,26 +663,6 @@ void main() {
 				if (drawing) {
 					return { x: drawing.x - area.left, y: drawing.y - area.top, hit: drawing.hit };
 				}
-				if (land && turn % 3) {
-					const view = land.dataset.view;
-					const box = land.getBoundingClientRect();
-					const [cx, cy, zoom] = VIEWS[view];
-					const scale = (Math.max(box.width, box.height) / 566) * zoom;
-					const hue = view === 'wind' || view === 'solar' ? 'green' : 'blue';
-					// Только то, что попало в кадр: на телефоне он уже.
-					const spots = SPOTS[view]
-						.map(([x, y]) => ({ x, y, left: box.width / 2 + (x - cx) * scale, top: box.height / 2 + (y - cy) * scale }))
-						.filter((spot) => spot.left > 0 && spot.left < box.width && spot.top > 0 && spot.top < box.height);
-					if (spots.length) {
-						const { x, y, left, top } = spots[turn % spots.length];
-						return {
-							x: box.left - area.left + left,
-							y: box.top - area.top + top,
-							hue,
-							hit: () => (land.classList.contains('is-live') ? scene.strike(x, y, 1, HUES[hue]) : charge(land, 500)),
-						};
-					}
-				}
 				// На узком экране бьём в ближнюю опору у края, чтобы молния не шла через текст.
 				const goal = marks.length ? marks[wide.matches ? Math.floor(Math.random() * marks.length) : marks.length - 1] : art;
 				const box = goal?.getBoundingClientRect();
@@ -703,7 +677,7 @@ void main() {
 			},
 		});
 	});
-	// Большая заглушка на странице проекта: та же живая сцена, но без грозы.
+	// Проект без фото: на большом экране — живая сцена, на телефоне — неподвижный кадр.
 	document.querySelectorAll('.project-media [data-landscape]').forEach((land) => {
 		if (wide.matches) {
 			loadLandscape(land);

@@ -8,7 +8,7 @@
  * Что происходит: в грозовом небе бьёт молния, удар включает обесточенный знак,
  * по проводам бежит ток, крутятся ветряки, идёт пар, едут машины. Дальше молнии
  * изредка бьют в ветряки и опоры. Метки на знаке подлетают к объекту и ведут
- * в отрасль или вид работ; нажатие по пустому месту — разряд туда.
+ * слева — в отрасль, справа — в вид работ (на знаке есть все пять); нажатие по пустому месту — разряд туда.
  *
  * Сцена — веб-компонент <blik-landscape> (assets/landscape/README.md), гроза —
  * assets/js/energy.js (разделы 3–5). Знак встаёт в .hero__mark, а рисуется
@@ -47,13 +47,13 @@ $pins  = blikplus_landscape_pins();
 
 	<div class="container hero__inner">
 		<div class="hero__brand">
-			<div class="hero__mark" data-landscape-slot role="img" aria-label="<?php esc_attr_e( 'Знак «БЛИК+» — энергетический ландшафт: зелёная стрелка с ветропарком, ГЭС и солнечными панелями, графитовая — с электростанцией, ЛЭП и подстанцией', 'blikplus' ); ?>">
+			<div class="hero__mark" data-landscape-slot role="img" aria-label="<?php esc_attr_e( 'Знак «БЛИК+» — энергетический ландшафт: зелёная стрелка с ветропарком, площадкой будущего объекта, ГЭС и солнечными панелями, графитовая — с электростанцией, ЛЭП, испытательным постом и подстанцией', 'blikplus' ); ?>">
 				<img class="hero__still" src="<?php echo esc_url( blikplus_landscape_url( 'mark.webp' ) ); ?>" width="1200" height="1200" alt="" fetchpriority="high">
 			</div>
 			<?php if ( $pins ) : ?>
 				<ul class="hero__pins" role="list" data-hero-pins aria-label="<?php esc_attr_e( 'Объекты на знаке', 'blikplus' ); ?>">
 					<?php foreach ( $pins as $pin ) : ?>
-						<li class="hero-pin hero-pin--<?php echo esc_attr( $pin['side'] ); ?>" style="left: <?php echo esc_attr( (string) $pin['x'] ); ?>%; top: <?php echo esc_attr( (string) $pin['y'] ); ?>%">
+						<li class="hero-pin hero-pin--<?php echo esc_attr( $pin['side'] ); ?>" style="left: <?php echo esc_attr( (string) $pin['x'] ); ?>%; top: <?php echo esc_attr( (string) $pin['y'] ); ?>%<?php echo $pin['reach'] ? esc_attr( sprintf( '; --reach: %s; --rise: %s', $pin['reach'], $pin['rise'] ) ) : ''; ?>">
 							<button class="hero-pin__button" type="button" data-hero-view="<?php echo esc_attr( $pin['view'] ); ?>">
 								<span class="hero-pin__label"><?php echo blikplus_caps( $pin['label'] ); // phpcs:ignore WordPress.Security.EscapeOutput -- экранировано в blikplus_caps(). ?></span>
 							</button>

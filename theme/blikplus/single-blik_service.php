@@ -1,7 +1,7 @@
 <?php
 /**
  * Страница вида работ (/services/substations/) по шаблону категории эталона:
- * шапка с line-art → описание и таблица параметров → этапы → проекты
+ * шапка с чертежом → описание и таблица параметров → этапы → проекты
  * с этим видом работ → допуски → другие виды работ → CTA.
  */
 
@@ -32,7 +32,6 @@ while ( have_posts() ) :
 			'art'    => (string) blikplus_meta( 'art' ),
 			'tags'   => $blikplus_voltage ? array( $blikplus_voltage ) : array(),
 			'button' => true,
-			'view'   => blikplus_landscape_view_for( $blikplus_service->post_name ),
 			'holo'   => blikplus_holo( blikplus_holo_for( $blikplus_service ), 'page-head__view' ),
 		)
 	);

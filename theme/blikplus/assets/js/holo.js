@@ -78,6 +78,63 @@
 		return built;
 	};
 
+	// Оси и отметки высоты для листа с размерами, в единицах модели. Без чисел: это
+	// иллюстрация, выдумывать размеры нельзя. У модели plan разметка уже внутри.
+	const SHEETS = {
+		substation: { axes: [-0.386, -0.205, 0, 0.205, 0.386], levels: [0.261, 0.545] },
+		pylon: { axes: [0], levels: [0.51, 0.682, 0.826], spans: [-0.254, 0, 0.254] },
+		cabinet: { axes: [-0.314, -0.157, 0, 0.157, 0.314], levels: [0.357] },
+		gap: { axes: [-0.356, -0.167, 0.023], levels: [0.326, 0.423] },
+	};
+
+	/** Модель с листа: к рёбрам добавлены размерные линии и оси в плоскости перед ней. */
+	const sheetOf = (name, shape) => {
+		const plan = SHEETS[name];
+		if (!plan) {
+			return shape;
+		}
+		const [[x0, y0, z0], [x1, y1, z1]] = shape.marks.fit;
+		const s = Math.max(x1 - x0, y1 - y0) / 16;
+		const z = z1 + s * 0.2;
+		const rows = [];
+		const line = (ax, ay, bx, by, order) => rows.push(ax, ay, z, bx, by, z, order, 1, 1, 0, 0, 0);
+		const some = () => 0.55 + 0.3 * Math.random();
+		// Размер: линия с засечками на концах.
+		const size = (from, to, at, upright) => {
+			const order = some();
+			const put = (a, b) => (upright ? [at + b, a] : [a, at + b]);
+			line(...put(from, 0), ...put(to, 0), order);
+			[from, to].forEach((end) => line(...put(end - s * 0.35, -s * 0.35), ...put(end + s * 0.35, s * 0.35), order));
+		};
+		const chain = (stops, at, upright) => stops.slice(1).forEach((stop, i) => size(stops[i], stop, at, upright));
+		size(x0, x1, y0 - s * 2.6);
+		chain(plan.spans || plan.axes, y0 - s * 1.4);
+		[x0, x1].forEach((x) => line(x, y0 - s * 0.2, x, y0 - s * 3.1, some()));
+		size(y0, y1, x1 + s * 2.8, true);
+		chain([y0, ...plan.levels], x1 + s * 1.6, true);
+		[y0, ...plan.levels, y1].forEach((y, i, all) => line(x1 + s * 0.3, y, x1 + s * (i && i < all.length - 1 ? 2.1 : 3.3), y, some()));
+		plan.axes.forEach((x) => {
+			// Ось: штрих, точка и кружок сверху.
+			const order = 0.2 + 0.3 * Math.random();
+			const top = y1 + s * 2.2;
+			for (let y = y0 - s * 3.4; y < top; y += s * 2.4) {
+				line(x, y, x, Math.min(y + s * 1.5, top), order);
+				if (y + s * 2.05 < top) {
+					line(x, y + s * 1.85, x, y + s * 2.05, order);
+				}
+			}
+			for (let i = 0; i < 20; i += 1) {
+				const [a, b] = [(i / 10) * Math.PI, ((i + 1) / 10) * Math.PI];
+				line(x + Math.cos(a) * s * 0.9, top + s * (0.9 + Math.sin(a) * 0.9), x + Math.cos(b) * s * 0.9, top + s * (0.9 + Math.sin(b) * 0.9), order);
+			}
+		});
+		const data = new Float32Array(shape.data.length + rows.length);
+		data.set(shape.data);
+		data.set(rows, shape.data.length);
+		const fit = [[x0 - s * 0.6, y0 - s * 3.4, z0], [x1 + s * 3.8, y1 + s * 4, z]];
+		return { data, count: data.length / FLOATS, marks: { ...shape.marks, fit } };
+	};
+
 	/* ---------- 2. Линии на WebGL ---------- */
 	const vertex = `#version 300 es
 	precision highp float;
@@ -652,17 +709,13 @@
 
 		gap: testing((holo) => holo.shape.marks.tops),
 
-		bushings: testing((holo) => {
-			const { tops, lows } = holo.shape.marks;
-			const i = Math.floor(Math.random() * 2);
-			return Math.random() < 0.7 ? [tops[i], tops[i + 1]] : [tops[i + 1], lows[i + 1]];
-		}),
-
-		// Проектирование: лист с размерами, который поднимается в объём и складывается обратно.
+		// Виды работ: лист с размерами, который поднимается в объём и складывается обратно.
 		plan: {
 			ordered: true,
 			build: 2.4,
 			setup(holo) {
+				holo.shape = sheetOf(holo.name, holo.shape);
+				holo.sheet.load(holo.shape);
 				holo.deep = 0.0001;
 				holo.front = holo.shape.marks.fit[1][2];
 				holo.lift = 0;
@@ -1014,6 +1067,30 @@
 			},
 		},
 	};
+	// Высоковольтные испытания: тот же лист, но в объёме между шарами разрядника бьёт дуга.
+	const spark = testing((holo) => holo.shape.marks.tops);
+	MODES.probe = {
+		...MODES.plan,
+		frame: spark.frame,
+		paint: spark.paint,
+		setup(holo) {
+			MODES.plan.setup(holo);
+			spark.setup(holo);
+		},
+		step(holo, dt) {
+			MODES.plan.step(holo, dt);
+			if (holo.lift < 1) {
+				holo.on = 0;
+				holo.off = 0.4;
+			}
+			spark.step(holo, holo.lift < 1 ? 0 : dt);
+			if (holo.lift < 1) {
+				holo.power = Math.max(0, holo.power - dt * 6);
+				holo.trail = Math.max(0, holo.trail - dt * 3);
+			}
+		},
+	};
+
 
 	/* ---------- 5. Контакты: провод к телефону ---------- */
 	const ringing = (holo) => {

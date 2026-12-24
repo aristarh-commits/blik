@@ -13,8 +13,7 @@
  *     @type string   $date    Дата Y-m-d для <time> в строке над заголовком. Необязательно.
  *     @type string[] $tags    Метки под лидом: отрасль, класс напряжения. Необязательно.
  *     @type bool     $button  Кнопка «Запросить расчёт» под лидом.
- *     @type string   $view    Крупный план живого знака справа (blikplus_landscape_view()) вместо line-art. Необязательно.
- *     @type string   $holo    Чертёж под напряжением справа: готовая разметка из blikplus_holo(). Необязательно.
+ *     @type string   $holo    Чертёж под напряжением справа вместо line-art: готовая разметка из blikplus_holo(). Необязательно.
  *     @type int      $photo   Фото справа, которое освещают молнии (ID вложения). Необязательно.
  *     @type string   $after   Готовая разметка под лидом (фильтр проектов). Необязательно.
  * }
@@ -34,7 +33,6 @@ $args = wp_parse_args(
 		'date'    => '',
 		'tags'    => array(),
 		'button'  => false,
-		'view'    => '',
 		'holo'    => '',
 		'photo'   => 0,
 		'after'   => '',
@@ -43,9 +41,8 @@ $args = wp_parse_args(
 
 $tag = in_array( $args['tag'], array( 'h1', 'h2', 'p' ), true ) ? $args['tag'] : 'h1';
 
-// Справа — крупный план живого знака или чертёж; тогда рисунок-line-art не нужен.
-$view = $args['view'] ? blikplus_landscape_view( (string) $args['view'], 'page-head__view' ) : '';
-$view = $view ? $view : (string) $args['holo'];
+// Справа — чертёж или фото; тогда рисунок-line-art не нужен.
+$view = (string) $args['holo'];
 if ( ! $view && $args['photo'] ) {
 	$image = wp_get_attachment_image( (int) $args['photo'], 'large', false, array( 'alt' => '', 'loading' => 'eager', 'sizes' => '(min-width: 1024px) 58vw, 100vw' ) );
 	$view  = $image ? '<div class="page-head__view page-head__photo" aria-hidden="true">' . $image . '</div>' : '';
@@ -56,7 +53,7 @@ if ( $view ) {
 }
 ?>
 <div class="page-head theme-dark<?php echo esc_attr( $kind ); ?>" data-storm="0.8">
-<?php echo $view; // phpcs:ignore WordPress.Security.EscapeOutput -- разметка собрана в blikplus_landscape_view() или blikplus_holo(). ?>
+<?php echo $view; // phpcs:ignore WordPress.Security.EscapeOutput -- разметка собрана в blikplus_holo() или выше. ?>
 <div class="container">
 	<?php if ( $args['crumbs'] ) : ?>
 		<nav class="breadcrumbs" aria-label="<?php esc_attr_e( 'Хлебные крошки', 'blikplus' ); ?>">
