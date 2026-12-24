@@ -1671,6 +1671,7 @@ html:not(.js) .holo__map,
 /* Line-art собирается из штрихов в сплошные линии */
 @media (prefers-reduced-motion: no-preference) {
 	.page-head__art,
+	.reveal-on .is-revealed .card-doc__icon,
 	.reveal-on .is-revealed .placeholder .icon {
 		animation: draw 1.8s var(--ease-io) 0.2s backwards;
 	}

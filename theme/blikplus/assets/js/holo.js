@@ -250,6 +250,14 @@
 			});
 		}
 
+		/** Линии одной модели двигаются сами: переписываем буфер, место в нём занято load(). */
+		refresh(data, count) {
+			const { gl } = this;
+			this.count = count;
+			gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[0]);
+			gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, count * FLOATS);
+		}
+
 		set(name, ...values) {
 			const { gl, places } = this;
 			if (!places.has(name)) {
@@ -283,6 +291,7 @@
 		gap: { yaw: 0.36, pitch: 0.16, far: 3, swing: 0.22 },
 		broken: { yaw: 0.3, pitch: 0.12, far: 5, swing: 0.12 },
 		map: { yaw: 0.52, pitch: 0.62, far: 3, swing: 0.1 },
+		papers: { yaw: -0.4, pitch: 0.1, far: 3.6, swing: 0.14 },
 		line: { yaw: 0.6, pitch: 0.1, far: 4.4, swing: 0.04, centre: [0.05, 0.47, -1.7], row: true, fog: [8, 0.3] },
 		railway: { yaw: 0.16, pitch: 0.12, far: 4, swing: 0.05, centre: [0, 0.42, -1.4], zoom: 1.9, fog: [11, 0.08] },
 		airfield: { yaw: 0.2, pitch: 0.17, far: 3, swing: 0.05, centre: [0.25, 0.2, -1], zoom: 1.9, fog: [8, 0.1] },
@@ -651,7 +660,156 @@
 		ctx.restore();
 	};
 
-	/* ---------- 4. Что делает чертёж на каждой странице ---------- */
+	/* ---------- 4. Листы для страницы документов ---------- */
+	// Бланки нарисованы условно: ни строк, ни номеров, ни чужих печатей на них нет.
+	// Размер листа — 1 × 1,414, начало координат в середине. У текста и подписи
+	// at — когда до отрезка доходит «перо», 0…1.
+	const SEAL = { at: [0.235, -0.44], size: 0.135 };
+	const paper = (kind, seed) => {
+		let state = seed * 7919 + 13;
+		const rand = (from, to) => {
+			state = (state * 16807) % 2147483647;
+			return from + (to - from) * (state / 2147483647);
+		};
+		const base = [];
+		const text = [];
+		const line = (list, a, b, order = 0.3, tone = 0) => list.push({ a, b, order, kind: tone });
+		const chain = (list, points, closed, tone = 0) => {
+			const all = closed ? [...points, points[0]] : points;
+			all.slice(1).forEach((point, i) => line(list, all[i], point, 0.05 + (0.6 * i) / all.length, tone));
+		};
+		const box = (x0, y0, x1, y1, list = base) => chain(list, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], true);
+		const ring = (x, y, r, count = 28, list = base, tone = 0) => chain(list, Array.from({ length: count }, (_, i) => [x + Math.cos((i / count) * 2 * Math.PI) * r, y + Math.sin((i / count) * 2 * Math.PI) * r]), true, tone);
+		const bolt = (x, y, s, list = base, tone = 0) => chain(list, [[0.18, 1], [-0.52, -0.14], [-0.06, -0.14], [-0.2, -1], [0.52, 0.22], [0.06, 0.22]].map(([px, py]) => [x + px * s, y + py * s]), true, tone);
+		// Строка: слова разной длины, как в наборе.
+		const words = (x0, x1, y) => {
+			for (let x = x0; x < x1 - 0.02;) {
+				const end = Math.min(x1, x + rand(0.03, 0.115));
+				line(text, [x, y], [end, y]);
+				x = end + 0.02;
+			}
+		};
+		const lines = (count, y, { left = -0.36, right = 0.36, gap = 0.05, indent = 0.06, last = 0.45, centred = false } = {}) => {
+			for (let i = 0; i < count; i += 1) {
+				const cut = i === count - 1 ? (right - left) * (1 - last) : centred ? rand(0, 0.16) : 0;
+				words(left + (i || centred ? 0 : indent) + (centred ? cut / 2 : 0), right - (centred ? cut / 2 : cut), y - i * gap);
+			}
+		};
+		const title = (y, width, height = 0.034) => box(-width / 2, y - height / 2, width / 2, y + height / 2);
+
+		box(-0.5, -0.707, 0.5, 0.707);
+		if (kind === 'award') {
+			// Гильоширная рамка: две волны навстречу друг другу.
+			const side = (from, to, waves, turn) => {
+				const [nx, ny] = [(to[1] - from[1]) / Math.hypot(to[0] - from[0], to[1] - from[1]), (from[0] - to[0]) / Math.hypot(to[0] - from[0], to[1] - from[1])];
+				chain(base, Array.from({ length: waves * 6 + 1 }, (_, i) => {
+					const push = Math.sin((i / 6) * 2 * Math.PI + turn) * 0.018;
+					return [mix(from[0], to[0], i / (waves * 6)) + nx * push, mix(from[1], to[1], i / (waves * 6)) + ny * push];
+				}));
+			};
+			const corners = [[-0.445, -0.652], [0.445, -0.652], [0.445, 0.652], [-0.445, 0.652]];
+			corners.forEach((corner, i) => [0, Math.PI].forEach((turn) => side(corner, corners[(i + 1) % 4], i % 2 ? 13 : 9, turn)));
+			box(-0.4, -0.607, 0.4, 0.607);
+			chain(base, Array.from({ length: 10 }, (_, i) => {
+				const [r, a] = [i % 2 ? 0.034 : 0.082, (i / 10) * 2 * Math.PI + Math.PI / 2];
+				return [Math.cos(a) * r, 0.44 + Math.sin(a) * r];
+			}), true);
+			// Лавровая ветвь по обе стороны звезды.
+			[-1, 1].forEach((way) => {
+				for (let i = 0; i < 6; i += 1) {
+					const a = -1.25 + i * 0.36;
+					const [x, y] = [way * Math.cos(a) * 0.135, 0.44 + Math.sin(a) * 0.135];
+					const b = a + 1.1;
+					chain(base, [[x, y], [x + way * Math.cos(b - 0.5) * 0.024, y + Math.sin(b - 0.5) * 0.024], [x + way * Math.cos(b) * 0.05, y + Math.sin(b) * 0.05], [x + way * Math.cos(b + 0.5) * 0.024, y + Math.sin(b + 0.5) * 0.024]], true);
+				}
+			});
+			title(0.24, 0.52, 0.056);
+			title(0.165, 0.3, 0.022);
+			lines(6, 0.08, { left: -0.31, right: 0.31, gap: 0.056, centred: true, last: 0.5 });
+		} else if (kind === 'letter') {
+			chain(base, Array.from({ length: 6 }, (_, i) => [-0.32 + Math.cos((i * Math.PI) / 3 + 0.52) * 0.06, 0.565 + Math.sin((i * Math.PI) / 3 + 0.52) * 0.06]), true);
+			ring(-0.32, 0.565, 0.026, 14);
+			[0.6, 0.565, 0.53].forEach((y, i) => line(base, [i * 0.04, y], [0.38, y], 0.4));
+			line(base, [-0.38, 0.47], [0.38, 0.47], 0.45, 0);
+			line(base, [-0.38, 0.41], [-0.2, 0.41], 0.5);
+			title(0.31, 0.36, 0.026);
+			lines(5, 0.22);
+			lines(4, -0.06, { last: 0.7 });
+		} else if (kind === 'factory') {
+			chain(base, Array.from({ length: 32 }, (_, i) => {
+				const [r, a] = [i % 4 < 2 ? 0.064 : 0.05, (i / 32) * 2 * Math.PI];
+				return [-0.32 + Math.cos(a) * r, 0.565 + Math.sin(a) * r];
+			}), true);
+			ring(-0.32, 0.565, 0.024, 14);
+			[0.6, 0.565, 0.53].forEach((y, i) => line(base, [i * 0.04, y], [0.38, y], 0.4));
+			line(base, [-0.38, 0.47], [0.38, 0.47], 0.45);
+			title(0.4, 0.44, 0.03);
+			lines(3, 0.32);
+			// Таблица оборудования.
+			const cols = [-0.38, -0.3, 0.06, 0.22, 0.38];
+			const rows = [0.15, 0.09, 0.03, -0.03, -0.09, -0.15, -0.21];
+			rows.forEach((y) => line(base, [cols[0], y], [cols[4], y], 0.55));
+			cols.forEach((x) => line(base, [x, rows[0]], [x, rows.at(-1)], 0.55));
+			rows.slice(0, -1).forEach((y) => cols.slice(0, -1).forEach((x, i) => {
+				const room = cols[i + 1] - x;
+				words(x + 0.018, x + 0.018 + (room - 0.036) * (i === 1 ? rand(0.55, 1) : 0.8), y - 0.03);
+			}));
+		} else {
+			box(-0.455, -0.662, 0.455, 0.662);
+			box(-0.435, -0.642, 0.435, 0.642);
+			[[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([x, y]) => box(x * 0.435, y * 0.642, x * 0.375, y * 0.582));
+			// Щит с молнией вместо герба.
+			chain(base, [[-0.075, 0.55], [0, 0.575], [0.075, 0.55], [0.07, 0.46], [0.04, 0.415], [0, 0.39], [-0.04, 0.415], [-0.07, 0.46]], true);
+			bolt(0, 0.485, 0.06);
+			title(0.31, 0.56, 0.05);
+			line(base, [-0.14, 0.25], [0.14, 0.25], 0.5);
+			lines(4, 0.17);
+			lines(4, -0.06, { last: 0.6 });
+		}
+
+		// Подпись: росчерк над строкой.
+		const sign = [];
+		line(base, [-0.36, -0.5], [-0.04, -0.5], 0.6);
+		chain(sign, Array.from({ length: 46 }, (_, i) => {
+			const t = i / 45;
+			return [-0.35 + t * 0.27 + Math.sin(t * 21 + seed) * 0.026 * (1 - t * 0.5), -0.47 + Math.sin(t * 27 + seed * 2) * 0.048 * (1 - t * 0.75) + 0.02 * Math.sin(t * 5)];
+		}));
+
+		// Печать: огонь бежит по кольцам, поэтому order у неё — угол.
+		const seal = [];
+		const [sx, sy] = SEAL.at;
+		const spin = (r, from, to, part) => line(seal, [sx + Math.cos(from) * r, sy + Math.sin(from) * r], [sx + Math.cos(to) * r, sy + Math.sin(to) * r], part, 3);
+		[[1, 40], [0.92, 40], [0.6, 28]].forEach(([r, count]) => {
+			for (let i = 0; i < count; i += 1) {
+				spin(SEAL.size * r, (i / count) * 2 * Math.PI, ((i + 1) / count) * 2 * Math.PI, i / count);
+			}
+		});
+		for (let i = 0; i < 36; i += 1) {
+			const a = (i / 36) * 2 * Math.PI;
+			line(seal, [sx + Math.cos(a) * SEAL.size * 0.69, sy + Math.sin(a) * SEAL.size * 0.69], [sx + Math.cos(a) * SEAL.size * (i % 3 ? 0.83 : 0.78), sy + Math.sin(a) * SEAL.size * (i % 3 ? 0.83 : 0.78)], i / 36, 3);
+		}
+		bolt(sx, sy, SEAL.size * 0.44, seal, 3);
+		if (kind === 'award') {
+			// Розетка с лентами.
+			[[-0.75, -0.2], [0.2, 0.75]].forEach(([l, r]) => chain(seal, [[sx + l * SEAL.size, sy - SEAL.size * 0.9], [sx + l * SEAL.size * 1.15, sy - SEAL.size * 1.75], [sx + ((l + r) / 2) * SEAL.size * 1.1, sy - SEAL.size * 1.5], [sx + r * SEAL.size * 1.15, sy - SEAL.size * 1.75], [sx + r * SEAL.size, sy - SEAL.size * 0.9]], false, 3));
+		}
+		[text, sign].forEach((list) => {
+			const size = ({ a, b }) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+			const total = list.reduce((sum, item) => sum + size(item), 0);
+			let run = 0;
+			list.forEach((item) => {
+				item.at = run / total;
+				run += size(item);
+				item.till = run / total;
+			});
+		});
+		return { base, text, sign, seal, wrote: 0, signed: 0, sealed: 0 };
+	};
+
+	/** Место листа в стопке: 0 — впереди, дальше вглубь; меньше нуля — уходит к зрителю. */
+	const placeOf = (slot) => (slot >= 0 ? [0.27 * slot, 0.05 * slot, -0.4 * slot] : [0.72 * slot, 0.05 * slot, -0.34 * slot]);
+
+	/* ---------- 5. Что делает чертёж на каждой странице ---------- */
 	/** Высоковольтные испытания: дуга между двумя точками модели, рядом осциллограмма. */
 	const testing = (pair) => ({
 		frame: () => (wide.matches ? [0.24, 0.95, 0.07, 0.8] : [0.08, 0.92, 0.02, 0.8]),
@@ -1016,6 +1174,199 @@
 			},
 		},
 
+		// Документы: ток пишет строки и подпись, молния выжигает печать, лист уходит, выходит следующий.
+		papers: {
+			stand: 'papers',
+			ordered: true,
+			build: 1.7,
+			frame: () => (wide.matches ? [0.24, 0.97, 0.08, 0.9] : [0.08, 0.94, 0.05, 0.87]),
+			shape(holo) {
+				const groups = JSON.parse(holo.host.dataset.papers || '[]');
+				if (!groups.length) {
+					return null;
+				}
+				// Видно три листа, четвёртый ждёт сзади. Разделов меньше — повторяем по кругу.
+				const count = Math.max(4, groups.length);
+				holo.papers = Array.from({ length: count }, (_, i) => ({ ...paper(groups[i % groups.length].kind, i + 1), title: groups[i % groups.length].title }));
+				holo.lead = 0;
+				holo.turned = 0;
+				holo.clock = 0;
+				holo.press = 9;
+				const room = 3 * holo.papers.reduce((sum, { base, text, sign, seal }) => sum + base.length + text.length + sign.length + seal.length, 0);
+				return { data: new Float32Array(room * FLOATS), count: room, marks: { tops: [], fit: [[-0.5, -0.707, -0.3], [1.04, 0.72, 0]] } };
+			},
+			// Первый удар зажигает стопку, дальше молния бьёт только в печать.
+			tops: (holo) => (holo.growing ? [] : [[0.5, 0.707, 0]]),
+			step(holo, dt) {
+				const { papers } = holo;
+				const front = papers[holo.lead];
+				holo.press += dt;
+				if (holo.grown >= 1) {
+					holo.clock += dt;
+					front.wrote = clamp((holo.clock - 0.1) / 2.3);
+					front.signed = clamp((holo.clock - 2.5) / 0.75);
+					if (holo.clock > 3.4 && !holo.called) {
+						holo.called = true;
+						const stamp = () => {
+							if (holo.press > 1 && holo.called) {
+								holo.press = 0;
+								holo.strike([...SEAL.at, 0]);
+							}
+						};
+						const { storm } = holo.stage;
+						const [x, y] = holo.project([...SEAL.at, 0]);
+						const [box, area] = [holo.host, holo.stage].map((element) => element.getBoundingClientRect());
+						if (storm && !storm.paused) {
+							storm.strike({ x: box.left - area.left + x, y: box.top - area.top + y, hue: 'green', hit: stamp });
+							storm.wait = Math.max(storm.wait, 4);
+						} else {
+							stamp();
+						}
+					}
+					if (holo.called) {
+						front.sealed = clamp(holo.press / 0.4);
+					}
+					if (holo.clock > 7.4) {
+						holo.turned = Math.min(1, holo.turned + dt / 1.15);
+						if (holo.turned === 1) {
+							Object.assign(front, { wrote: 0, signed: 0, sealed: 0 });
+							holo.lead = (holo.lead + 1) % papers.length;
+							Object.assign(holo, { turned: 0, clock: 0, called: false, press: 9 });
+						}
+					}
+				}
+				holo.stack();
+			},
+			setup(holo) {
+				const { data } = holo.shape;
+				/** Собирает линии всех листов: где лист закрыт передним, линия гаснет. */
+				holo.stack = () => {
+					if (!holo.camera) {
+						return;
+					}
+					const { papers, camera, turn } = holo;
+					const last = Math.min(papers.length - 1, 3);
+					const go = ease(holo.turned);
+					// Глаз в координатах модели: по нему видно, что чем закрыто.
+					const eye = [0, 1, 2].map((i) => camera.centre[i] + turn[i * 3 + 2] * camera.far);
+					const push = Math.exp(-holo.press * 7) * Math.sin(Math.min(1, holo.press * 9) * Math.PI) * -0.09;
+					const order = papers.map((_, i) => (i - holo.lead + papers.length) % papers.length);
+					const sheets = papers.map((item, i) => {
+						const slot = order[i] - go;
+						const place = placeOf(slot);
+						if (order[i] === 0) {
+							place[2] += push;
+						}
+						const seen = slot < 0 ? clamp((1 + slot) * 1.5) : slot <= last - 1 ? 1 - 0.2 * slot : Math.max(0, last - slot) * (1 - 0.2 * (last - 1));
+						return { item, slot, place, seen, solid: slot < 0 ? seen : Math.min(1, seen * 3) };
+					}).filter(({ seen }) => seen > 0.01).sort((a, b) => a.slot - b.slot);
+					let count = 0;
+					const put = (a, b, z, info, kind, weight) => {
+						if (weight > 0.012 && count * FLOATS < data.length) {
+							data.set([a[0], a[1], z, b[0], b[1], z, info, kind, weight], count * FLOATS);
+							count += 1;
+						}
+					};
+					sheets.forEach(({ item, place: [px, py, z], seen, slot }, depth) => {
+						// Передние листы, перенесённые взглядом на плоскость этого.
+						const covers = sheets.slice(0, depth).map(({ place, solid }) => {
+							const k = (z - eye[2]) / (place[2] - eye[2]);
+							const at = (x, y) => [eye[0] + (x - eye[0]) * k, eye[1] + (y - eye[1]) * k];
+							return { low: at(place[0] - 0.5, place[1] - 0.707), high: at(place[0] + 0.5, place[1] + 0.707), solid };
+						});
+						const add = (a, b, info, kind, weight) => {
+							let parts = [[0, 1, weight]];
+							covers.forEach(({ low, high, solid }) => {
+								// Отрезок внутри прямоугольника — от t0 до t1.
+								let [t0, t1] = [0, 1];
+								[0, 1].forEach((axis) => {
+									const step = b[axis] - a[axis];
+									if (Math.abs(step) < 1e-7) {
+										if (a[axis] < low[axis] || a[axis] > high[axis]) {
+											t1 = -1;
+										}
+										return;
+									}
+									const [u, v] = [(low[axis] - a[axis]) / step, (high[axis] - a[axis]) / step];
+									t0 = Math.max(t0, Math.min(u, v));
+									t1 = Math.min(t1, Math.max(u, v));
+								});
+								if (t1 <= t0) {
+									return;
+								}
+								parts = parts.flatMap(([from, to, power]) => {
+									const [l, r] = [clamp(t0, from, to), clamp(t1, from, to)];
+									return [[from, l, power], [l, r, power * (1 - solid)], [r, to, power]].filter(([s, e]) => e - s > 1e-4);
+								});
+							});
+							parts.forEach(([from, to, power]) => put([mix(a[0], b[0], from), mix(a[1], b[1], from)], [mix(a[0], b[0], to), mix(a[1], b[1], to)], z, info, kind, power));
+						};
+						const shift = ([x, y]) => [x + px, y + py];
+						item.base.forEach(({ a, b, order: info, kind }) => add(shift(a), shift(b), clamp(info + slot * 0.12), kind, seen * 1.35));
+						[[item.text, item.wrote, 1], [item.sign, item.signed, 1.7]].forEach(([list, done, power]) => {
+							list.forEach(({ a, b, at, till }) => {
+								if (at >= done) {
+									return;
+								}
+								const part = clamp((done - at) / (till - at));
+								// Свежая строка ещё горит.
+								const fresh = done < 1 ? Math.exp((at - done) * 9) * 1.5 : 0;
+								add(shift(a), shift([mix(a[0], b[0], part), mix(a[1], b[1], part)]), 0, 0, seen * (power + fresh));
+							});
+						});
+						if (item.sealed > 0) {
+							const fire = order[papers.indexOf(item)] === 0 ? Math.exp(-holo.press * 2.2) * 1.6 : 0;
+							item.seal.forEach(({ a, b, order: info, kind }) => add(shift(a), shift(b), info, kind, seen * item.sealed * (0.85 + fire)));
+						}
+					});
+					holo.sheet.refresh(data, count);
+				};
+			},
+			paint(holo, ctx) {
+				if (holo.grown < 1) {
+					return;
+				}
+				const front = holo.papers[holo.lead];
+				const next = holo.papers[(holo.lead + 1) % holo.papers.length];
+				// Стекло листа: едва заметная заливка.
+				const corners = [[-0.5, -0.707, 0], [0.5, -0.707, 0], [0.5, 0.707, 0], [-0.5, 0.707, 0]].map((point) => holo.project(point));
+				const veil = ctx.createLinearGradient(corners[3][0], corners[3][1], corners[1][0], corners[1][1]);
+				const calm = 1 - ease(holo.turned * 1.6);
+				veil.addColorStop(0, `rgb(124 203 79 / ${(0.075 * calm).toFixed(3)})`);
+				veil.addColorStop(1, 'rgb(124 203 79 / 0)');
+				ctx.fillStyle = veil;
+				ctx.beginPath();
+				corners.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y));
+				ctx.fill();
+				// Название раздела, к которому относится лист.
+				const lx = corners[0][0];
+				const ly = Math.max(corners[0][1], corners[1][1]);
+				const size = wide.matches ? 16 : 13;
+				[[front, calm], [next, ease(holo.turned * 1.6 - 0.6)]].forEach(([item, alpha]) => label(ctx, item.title, lx, ly + size * 1.4, alpha * ease(holo.age - 1), { size, align: 'left' }));
+				// Перо: искра там, где пишется строка.
+				const pen = front.wrote > 0 && front.wrote < 1 ? [front.text, front.wrote] : front.signed > 0 && front.signed < 1 ? [front.sign, front.signed] : null;
+				if (pen) {
+					const { a, b, at, till } = pen[0].find((item) => item.till >= pen[1]) || pen[0].at(-1);
+					const part = clamp((pen[1] - at) / (till - at));
+					const [x, y] = holo.project([mix(a[0], b[0], part), mix(a[1], b[1], part), 0]);
+					flare(ctx, x, y, 20, TONES.green, 0.85);
+					const turn = random(0, Math.PI * 2);
+					arc(holo, ctx, 'pen', [x, y], [x + Math.cos(turn) * 13, y + Math.sin(turn) * 13], { width: 0.6, forks: 1, ends: 0, sway: 0.2 });
+				}
+				// Печать: вспышка и разряды от краёв.
+				if (holo.press < 0.7) {
+					const [x, y] = holo.project([...SEAL.at, 0]);
+					const power = 1 - holo.press / 0.7;
+					flare(ctx, x, y, 110, TONES.green, 0.8 * power);
+					for (let i = 0; i < 6; i += 1) {
+						const turn = (i / 6) * Math.PI * 2 + 0.4;
+						const [from, to] = [SEAL.size, SEAL.size * mix(1.5, 2.3, (i * 0.618) % 1)].map((r) => holo.project([SEAL.at[0] + Math.cos(turn) * r, SEAL.at[1] + Math.sin(turn) * r, 0]));
+						arc(holo, ctx, `seal${i}`, from, to, { power, width: 0.9, forks: 1, ends: 0 });
+					}
+				}
+			},
+		},
+
 		// Контакты: опора, от которой провод идёт к телефону.
 		wire: {
 			setup(holo) {
@@ -1092,7 +1443,7 @@
 	};
 
 
-	/* ---------- 5. Контакты: провод к телефону ---------- */
+	/* ---------- 6. Контакты: провод к телефону ---------- */
 	const ringing = (holo) => {
 		const page = document.querySelector('.site-main');
 		const numbers = [...document.querySelectorAll('.contacts__big')];
@@ -1197,7 +1548,7 @@
 		});
 	};
 
-	/* ---------- 6. 404: замкнуть линию ---------- */
+	/* ---------- 7. 404: замкнуть линию ---------- */
 	const mend = (holo) => {
 		const head = holo.host.closest('.page-head');
 		const button = document.querySelector('[data-mend]');
@@ -1239,7 +1590,7 @@
 		holo.host.addEventListener('click', () => holo.reconnect());
 	};
 
-	/* ---------- 7. Запуск ---------- */
+	/* ---------- 8. Запуск ---------- */
 	document.querySelectorAll('[data-holo]').forEach((host) => new Holo(host));
 
 	// Пауза: движение дольше пяти секунд посетитель может остановить (WCAG 2.2.2).

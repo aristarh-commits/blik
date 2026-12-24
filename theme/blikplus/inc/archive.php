@@ -505,7 +505,7 @@ function blikplus_devices(): array {
  * Документы по категориям для страницы «Документы и допуски». Пустые
  * категории пропускаются; документы без категории — в конце.
  *
- * @return array<int, array{title: string, description: string, documents: WP_Post[]}>
+ * @return array<int, array{slug: string, title: string, description: string, documents: WP_Post[]}>
  */
 function blikplus_document_groups(): array {
 	$groups = array();
@@ -528,6 +528,7 @@ function blikplus_document_groups(): array {
 			$seen[ $doc->ID ] = true;
 		}
 		$groups[] = array(
+			'slug'        => $term->slug,
 			'title'       => $term->name,
 			'description' => $term->description,
 			'documents'   => array_values( $documents ),
@@ -537,6 +538,7 @@ function blikplus_document_groups(): array {
 	$rest = array_filter( blikplus_documents(), static fn( WP_Post $doc ): bool => ! isset( $seen[ $doc->ID ] ) );
 	if ( $rest ) {
 		$groups[] = array(
+			'slug'        => '',
 			'title'       => __( 'Другие документы', 'blikplus' ),
 			'description' => '',
 			'documents'   => array_values( $rest ),

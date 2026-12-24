@@ -4,12 +4,15 @@
  *
  * Документы из раздела «Документы» по категориям (справочник «Категории
  * документов»): допуски, электролаборатория, награды, письма. Документ
- * с истёкшим сроком на сайт не попадает. Внизу — карта партнёра.
+ * с истёкшим сроком на сайт не попадает. В шапке — листы этих разделов: ток
+ * пишет строки, молния ставит печать. Внизу — карта партнёра.
  */
 
 defined( 'ABSPATH' ) || exit;
 
 get_header();
+
+$blikplus_groups = blikplus_document_groups();
 
 while ( have_posts() ) :
 	the_post();
@@ -21,6 +24,7 @@ while ( have_posts() ) :
 			'crumbs' => blikplus_breadcrumbs(),
 			'title'  => get_the_title(),
 			'lead'   => has_excerpt() ? get_the_excerpt() : '',
+			'holo'   => $blikplus_groups ? blikplus_holo( 'documents', 'page-head__view', array( 'papers' => blikplus_holo_papers( $blikplus_groups ) ) ) : '',
 		)
 	);
 
@@ -31,7 +35,6 @@ while ( have_posts() ) :
 	endif;
 endwhile;
 
-$blikplus_groups = blikplus_document_groups();
 foreach ( $blikplus_groups as $blikplus_index => $blikplus_group ) :
 	$blikplus_id = 'docs-' . ( $blikplus_index + 1 );
 	?>

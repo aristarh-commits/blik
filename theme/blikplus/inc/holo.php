@@ -78,6 +78,12 @@ function blikplus_holos(): array {
 			'models' => array( 'pylon' ),
 			'still'  => 'pylon',
 		),
+		// Листы рисует сам holo.js: модели нет.
+		'documents'               => array(
+			'mode'   => 'papers',
+			'models' => array(),
+			'still'  => 'papers',
+		),
 		'map'                     => array(
 			'mode'   => 'map',
 			'models' => array(),
@@ -278,6 +284,29 @@ function blikplus_holo_for( WP_Post $post ): string {
 		return in_array( $post->post_name, $own, true ) ? $post->post_name : 'design';
 	}
 	return 'equipment' === $post->post_name ? 'equipment' : '';
+}
+
+/**
+ * Листы для шапки «Документы и допуски»: по одному на раздел страницы, под листом —
+ * название раздела. Вид бланка — по ярлыку категории, у новой категории — письмо.
+ *
+ * @param array<int, array<string, mixed>> $groups Разделы из blikplus_document_groups().
+ * @return array<int, array{kind: string, title: string}>
+ */
+function blikplus_holo_papers( array $groups ): array {
+	$kinds = array(
+		'permits'  => 'permit',
+		'lab'      => 'permit',
+		'awards'   => 'award',
+		'partners' => 'factory',
+	);
+	return array_map(
+		static fn( array $group ): array => array(
+			'kind'  => $kinds[ $group['slug'] ] ?? 'letter',
+			'title' => $group['title'],
+		),
+		$groups
+	);
 }
 
 /**
