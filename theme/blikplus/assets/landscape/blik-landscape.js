@@ -7,7 +7,7 @@
  * - сцена любого размера, а не только квадрат: знак встаёт в «место» (slot);
  * - камера: плавный полёт к объекту и обратно (fly);
  * - свет: удар молнии освещает знак (strike), включение питания (power),
- *   мягкий свет за курсором (light);
+ *   мягкий свет за курсором;
  * - машины с фарами на обеих дорогах;
  * - крупные планы: рядом с объектом поверх общей картинки ложится своя, втрое
  *   чётче (details, prepare). Она загружается, только когда камера летит туда;
@@ -22,7 +22,7 @@
  * Все координаты — в единицах знака: квадрат 566 × 566 с центром (320, 305).
  * Без внешних библиотек. Нужен WebGL 2; если его нет, выставляется атрибут
  * failed и страница показывает неподвижный кадр. Вне экрана и на скрытой
- * вкладке не рисует; если устройство не успевает — снижает чёткость.
+ * вкладке не рисует; если устройство не успевает — рисует реже, но так же чётко.
  */
 (() => {
 	'use strict';
@@ -79,7 +79,7 @@ vec3 relight(vec3 c,float a,vec2 p){
  float near=bolt.z*exp(-dot(d,d)/4200.);
  lit+=c*(near*1.7+bolt.z*.34)*mix(vec3(1.),boltHue,.45)+a*near*.16*boltHue;
  vec2 l=p-lamp.xy;
- lit+=c*lamp.z*exp(-dot(l,l)/2400.)*vec3(.62,.72,.56);
+ lit*=1.+lamp.z*exp(-dot(l,l)/2400.)*.22;  // свет курсора: чуть ярче, без белёсой дымки
  return min(lit,vec3(a));
 }
 `;
@@ -101,6 +101,7 @@ uniform sampler2D plate;
 uniform sampler2D near0,near1;  // крупные планы
 uniform vec4 box0,box1;         // их место на знаке: x, y, ширина, высота
 uniform vec2 nearMix,nearLod;
+uniform float grain;            // точка экрана в единицах знака
 uniform int fans;               // вентиляторы в кадре: центр, поворот и оси диска
 uniform vec4 fanAt[16];
 uniform vec4 fanAxes[16];
@@ -325,6 +326,18 @@ vec4 closeUp(vec4 c,sampler2D near,vec4 box,float part,float lod,vec2 p){
  if(part<=0.||edge<=0.)return c;
  return mix(c,textureLod(near,q,lod),part*smoothstep(0.,9.,edge));
 }
+// Общая картинка крупнее экрана. Обычная выборка берёт уже уменьшенную копию и
+// мылит её ещё раз, поэтому усредняем четыре точки из более подробной копии
+// и слегка подчёркиваем грани.
+vec4 sharp(vec2 p){
+ vec2 q=(p-vec2(320.,305.))/566.+.5;
+ float d=grain/566.,lod=log2(d*float(textureSize(plate,0).x)),fine=max(0.,lod-1.);
+ vec4 c=.25*(textureLod(plate,q+d*vec2(.125,.375),fine)+textureLod(plate,q+d*vec2(-.375,.125),fine)
+            +textureLod(plate,q+d*vec2(.375,-.125),fine)+textureLod(plate,q+d*vec2(-.125,-.375),fine));
+ vec4 soft=textureLod(plate,q,max(0.,lod)+1.);
+ if(soft.a>.02)c.rgb=clamp(c.rgb+.42*(c.rgb-soft.rgb*(c.a/soft.a)),0.,c.a);
+ return c;
+}
 void main(){
  if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.){color=vec4(0.);return;}
  // Вентиляторы: картинка внутри диска повёрнута вместе с лопастями.
@@ -341,7 +354,7 @@ void main(){
    at=fanAt[i].xy+m.xy*r.x+m.zw*r.y;
   }
  }
- vec4 o=texture(plate,uv+(at-pt)/566.);
+ vec4 o=sharp(at);
  o=closeUp(o,near0,box0,nearMix.x,nearLod.x,at);
  o=closeUp(o,near1,box1,nearMix.y,nearLod.y,at);
  if(pt.y<285.&&pt.x>201.&&pt.x<446.&&o.a>.01){
@@ -1061,6 +1074,7 @@ void main(){
 					});
 				}
 				gl.uniform1i(plate.at('fans'), fans);
+				gl.uniform1f(plate.at('grain'), 1 / pixels);
 				if (fans) {
 					gl.uniform4fv(plate.at('fanAt[0]'), fanAt);
 					gl.uniform4fv(plate.at('fanAxes[0]'), fanAxes);
@@ -1098,6 +1112,7 @@ void main(){
 	};
 
 	/* ---------- Элемент ---------- */
+	const PACES = [30, 46, 62]; // Промежуток между кадрами в покое, мс.
 	const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
 	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 	const isSmall = () => Math.min(window.screen.width, window.screen.height) < 700 || (navigator.deviceMemory || 8) <= 4;
@@ -1123,14 +1138,18 @@ void main(){
 			this.powerWish = 1;
 			this.flash = null;
 			this.surge = 0;
-			this.quality = 1;
+			this.quality = 1; // Чёткость в покое…
+			this.haste = 1; // …и поправка к ней на время полёта.
+			this.slow = 0; // Ступень PACES: как редко рисуем, когда устройство не успевает.
+			this.limit = 27; // Среднее время кадра, мс, после которого считаем, что не успевает.
+			this.mercy = 2; // Сколько раз пробуем вернуться на ступень выше.
 			this.visible = false;
 			this.halted = false;
 			this.slotElement = null;
 			this.details = {}; // Крупные планы: имя → { src, small, box: [x0, y0, x1, y1] }.
 			this.loading = {};
 			this.attachShadow({ mode: 'open' }).innerHTML =
-				'<style>:host{display:block;position:relative}:host([hidden]){display:none}canvas{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}</style><canvas aria-hidden="true"></canvas>';
+				'<style>:host{display:block;position:relative}:host([hidden]){display:none}canvas{display:block;position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}</style><canvas aria-hidden="true"></canvas>';
 			this.canvas = this.shadowRoot.querySelector('canvas');
 		}
 
@@ -1223,14 +1242,31 @@ void main(){
 				const box = this.slotElement.getBoundingClientRect();
 				slot = { x: box.left - host.left + box.width / 2, y: box.top - host.top + box.height / 2, size: box.width };
 			}
-			this.layout = { width, height, slot };
-			const limit = window.innerWidth < 700 ? 1.5e6 : 3.6e6;
-			const density = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(limit / (width * height))) * this.quality;
-			const w = Math.max(1, Math.round(width * density));
-			const h = Math.max(1, Math.round(height * density));
-			if (this.canvas.width !== w || this.canvas.height !== h) {
-				this.canvas.width = w;
-				this.canvas.height = h;
+			// Окно — часть элемента, занятая холстом. На общем плане это только сам знак:
+			// точек вдвое меньше, и их хватает, чтобы рисовать точка в точку с экраном.
+			const whole = this.slotElement && !this.flight && this.camera.every((value, i) => value === WHOLE[i]);
+			const half = whole ? slot.size * 0.52 : Infinity;
+			const left = Math.max(0, slot.x - half);
+			const top = Math.max(0, slot.y - half);
+			const right = Math.min(width, slot.x + half);
+			const bottom = Math.min(height, slot.y + half);
+			const area = Math.max(1, (right - left) * (bottom - top));
+			const limit = window.innerWidth < 700 ? 1.5e6 : 3.8e6;
+			const density = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(limit / area)) * this.quality * (this.flight ? this.haste : 1);
+			// Края окна — ровно по точкам холста, иначе браузер растянет картинку и смажет её.
+			const x = Math.floor(left * density) / density;
+			const y = Math.floor(top * density) / density;
+			const w = Math.max(1, Math.round((right - x) * density));
+			const h = Math.max(1, Math.round((bottom - y) * density));
+			const view = { x, y, width: w / density, height: h / density };
+			const old = this.layout?.view;
+			this.layout = { width, height, slot, view, density };
+			if (this.canvas.width !== w || this.canvas.height !== h || !old || Object.keys(view).some((key) => view[key] !== old[key])) {
+				if (this.canvas.width !== w || this.canvas.height !== h) {
+					this.canvas.width = w;
+					this.canvas.height = h;
+				}
+				Object.assign(this.canvas.style, { left: `${view.x}px`, top: `${view.y}px`, width: `${view.width}px`, height: `${view.height}px` });
 				// Смена размера стирает холст — сразу рисуем заново, чтобы не мигнуло.
 				if (this.renderer) {
 					this.render();
@@ -1287,6 +1323,10 @@ void main(){
 			// Между двумя крупными планами камера по дуге отъезжает назад.
 			const arc = Math.abs(Math.log(to[2] / from[2])) < 0.6 ? Math.min(0.62, far / 900) : 0;
 			this.flight = { from, to, arc, duration, passed: 0 };
+			if (to[2] < 2) {
+				this.wish = [0, 0];
+			}
+			this.measure();
 			this.refresh();
 		}
 
@@ -1309,9 +1349,10 @@ void main(){
 
 		/** Курсор: −1…1 по ширине и высоте экрана и точка света на знаке. */
 		pointer(x, y, point) {
-			// Вблизи курсор ведёт камеру заметнее: можно осмотреться вокруг объекта.
-			const reach = this.camera[2] > 2 ? 3.2 : 1;
-			this.wish = [x * 5 * reach, y * 4 * reach];
+			// Общий план стоит на месте: сдвиг на доли точки размывал бы знак и подписи.
+			// Вблизи курсор ведёт камеру: можно осмотреться вокруг объекта.
+			const near = (this.flight ? this.flight.to : this.camera)[2] > 2;
+			this.wish = near ? [x * 16, y * 12.8] : [0, 0];
 			if (point) {
 				this.lamp[0] = point[0];
 				this.lamp[1] = point[1];
@@ -1336,10 +1377,11 @@ void main(){
 				return;
 			}
 			const passed = this.last ? now - this.last : 16;
-			const moving = this.flight || this.flash || this.power !== this.powerWish || Math.hypot(this.wish[0] - this.shift[0], this.wish[1] - this.shift[1]) > 0.02 || Math.abs(this.lampWish - this.lamp[2]) > 0.01;
 			this.adapt(now);
-			// В покое хватает 30 кадров; при полёте, вспышке и движении курсора — все.
-			if (!this.last || moving || passed >= 30 || reduced.matches) {
+			// Все кадры нужны, только когда едет камера; остальному хватает 30 в секунду,
+			// а на слабом устройстве — и меньше.
+			const drift = !this.slow && Math.hypot(this.wish[0] - this.shift[0], this.wish[1] - this.shift[1]) > 0.02;
+			if (!this.last || this.flight || drift || passed >= PACES[this.slow] || reduced.matches) {
 				this.step(Math.min(passed, 100) / 1000);
 				this.render();
 				this.last = now;
@@ -1354,6 +1396,7 @@ void main(){
 				this.time = (this.time + dt) % 12;
 				this.clock += dt;
 			}
+			let landed = false;
 			if (this.flight) {
 				const { from, to, arc, duration } = this.flight;
 				this.flight.passed += dt * 1000;
@@ -1366,10 +1409,14 @@ void main(){
 				if (part === 1) {
 					this.camera = [...to];
 					this.flight = null;
+					landed = true;
 				}
 			}
 			const soft = 1 - Math.exp(-dt * 3.2);
-			this.shift = this.shift.map((value, i) => value + (this.wish[i] / Math.sqrt(this.camera[2]) - value) * soft);
+			this.shift = this.shift.map((value, i) => {
+				const gap = this.wish[i] / Math.sqrt(this.camera[2]) - value;
+				return Math.abs(gap) < 0.01 ? value + gap : value + gap * soft;
+			});
 			this.lamp[2] += (this.lampWish - this.lamp[2]) * (1 - Math.exp(-dt * 5));
 			const gap = this.powerWish - this.power;
 			this.power = Math.abs(gap) < 0.004 ? this.powerWish : this.power + gap * (1 - Math.exp(-dt * 6));
@@ -1383,13 +1430,16 @@ void main(){
 					this.flash = null;
 				}
 			}
+			if (landed) {
+				this.measure();
+			}
 		}
 
 		render() {
 			if (!this.layout) {
 				return;
 			}
-			const { width, height, slot } = this.layout;
+			const { slot, view, density } = this.layout;
 			const scale = this.scale;
 			let bolt = [0, 0, 0];
 			let hue = [1, 1, 1];
@@ -1403,15 +1453,15 @@ void main(){
 			}
 			this.renderer.draw({
 				focus: [
-					this.camera[0] + this.shift[0] - (slot.x - width / 2) / scale,
-					this.camera[1] + this.shift[1] - (slot.y - height / 2) / scale,
+					this.camera[0] + this.shift[0] - (slot.x - view.x - view.width / 2) / scale,
+					this.camera[1] + this.shift[1] - (slot.y - view.y - view.height / 2) / scale,
 					1,
 				],
-				frame: [(2 * scale) / width, (2 * scale) / height],
+				frame: [(2 * scale) / view.width, (2 * scale) / view.height],
 				// Крупный план проявляется, когда камера уже близко.
 				near: Math.max(0, Math.min(1, (this.camera[2] - 1.5) / 0.9)),
-				pixels: scale * (this.canvas.width / width),
-				density: this.canvas.width / width,
+				pixels: scale * density,
+				density,
 				time: this.time,
 				clock: this.clock,
 				power: this.power,
@@ -1423,8 +1473,12 @@ void main(){
 			this.onframe?.(this);
 		}
 
-		// Не успеваем рисовать — снижаем чёткость; совсем не успеваем — отдаём
-		// место неподвижному кадру.
+		/**
+		 * Следит, успевает ли устройство. Чёткость бережём до последнего: сначала
+		 * рисуем реже, потом немного снижаем её и, если не помогло, отдаём место
+		 * неподвижному кадру. В полёте наоборот — важнее плавность, а мягкость не
+		 * видна; после посадки чёткость возвращается.
+		 */
 		adapt(now) {
 			const gap = now - (this.beat || now);
 			this.beat = now;
@@ -1433,18 +1487,52 @@ void main(){
 			}
 			this.pace = this.pace ? this.pace * 0.94 + gap * 0.06 : 16;
 			this.beats = (this.beats || 0) + 1;
-			if (this.beats < 45) {
-				return;
-			}
-			if (this.pace > 27 && this.quality > 0.45) {
-				this.quality = Math.max(0.45, this.quality * 0.8);
+			const again = () => {
 				this.beats = 0;
 				this.pace = 16;
+			};
+			if (this.flight) {
+				if (this.beats >= 30 && this.pace > this.limit && this.haste > 0.55) {
+					this.haste *= 0.8;
+					again();
+					this.measure();
+				}
+				return;
+			}
+			if (this.beats >= 240 && this.pace < 19 && this.mercy && (this.slow || this.quality < 1)) {
+				// Помеха прошла (грузилась страница, работала другая вкладка).
+				this.mercy -= 1;
+				this.slow = this.quality < 1 ? this.slow : this.slow - 1;
+				this.quality = 1;
+				again();
 				this.measure();
-			} else if (this.pace > 90) {
+				return;
+			}
+			if (this.beats < (this.pace > 60 ? 24 : 45) || this.pace <= this.limit) {
+				return;
+			}
+			const { pace } = this;
+			again();
+			if (this.slow && pace < 40 && pace > this.before * 0.88) {
+				// Реже рисовать не помогло: это сам экран обновляется 30 раз в секунду
+				// (так бывает при экономии заряда), сцена ни при чём.
+				this.limit = pace * 1.25;
+				this.slow = 0;
+			} else if (this.slow < PACES.length - 1) {
+				this.before = pace;
+				this.slow = pace > 90 ? PACES.length - 1 : this.slow + 1;
+			} else if (this.quality > this.floor && pace > 45) {
+				this.quality = Math.max(this.floor, this.quality * (pace > 90 ? 0.5 : 0.8));
+				this.measure();
+			} else if (pace > 90) {
 				this.renderer.dispose();
 				this.fail();
 			}
+		}
+
+		// Ниже этой чёткости знак заметно мутный.
+		get floor() {
+			return (window.devicePixelRatio || 1) > 1.4 ? 0.64 : 0.85;
 		}
 	}
 

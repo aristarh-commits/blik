@@ -562,7 +562,9 @@ void main() {
 				scene.onframe = () => {
 					const { slot: place } = scene.layout;
 					const [x, y] = scene.toElement(320, 305);
-					pins?.style.setProperty('transform', `translate(${(x - place.x).toFixed(1)}px, ${(y - place.y).toFixed(1)}px) scale(${scene.camera[2].toFixed(3)})`);
+					// На общем плане сдвига нет — и подписи стоят ровно по точкам экрана.
+					const still = scene.camera[2] === 1 && Math.hypot(x - place.x, y - place.y) < 0.05;
+					pins?.style.setProperty('transform', still ? 'none' : `translate(${(x - place.x).toFixed(1)}px, ${(y - place.y).toFixed(1)}px) scale(${scene.camera[2].toFixed(3)})`);
 				};
 			});
 			scene.addEventListener('fail', () => {
@@ -611,7 +613,8 @@ void main() {
 			}
 		});
 
-		// Курсор ведёт свет по знаку, нажатие по пустому месту — удар молнии туда.
+		// На общем плане знак под курсором лишь чуть светлее, вблизи курсор ведёт и камеру.
+		// Нажатие по пустому месту — удар молнии туда.
 		hero.addEventListener('pointermove', (event) => {
 			if (event.pointerType !== 'mouse' || !live()) {
 				return;

@@ -14,7 +14,8 @@
  * assets/js/energy.js (разделы 3–5). Знак встаёт в .hero__mark, а рисуется
  * на весь первый экран, чтобы крупный план не упирался в рамку. До запуска
  * и вместо сцены (нет WebGL 2, экономия трафика, «уменьшить движение»)
- * в том же месте стоит неподвижный кадр mark.webp.
+ * в том же месте стоит неподвижный кадр mark.webp (mark-large.webp — для экранов
+ * высокой плотности).
  *
  * Фон — фото из «Главная страница» в графитовой обработке, едва заметное:
  * его проявляют вспышки молний (--flash).
@@ -48,7 +49,7 @@ $pins  = blikplus_landscape_pins();
 	<div class="container hero__inner">
 		<div class="hero__brand">
 			<div class="hero__mark" data-landscape-slot role="img" aria-label="<?php esc_attr_e( 'Знак «БЛИК+» — энергетический ландшафт: зелёная стрелка с ветропарком, площадкой будущего объекта, ГЭС и солнечными панелями, графитовая — с электростанцией, ЛЭП, испытательным постом и подстанцией', 'blikplus' ); ?>">
-				<img class="hero__still" src="<?php echo esc_url( blikplus_landscape_url( 'mark.webp' ) ); ?>" width="1200" height="1200" alt="" fetchpriority="high">
+				<img class="hero__still" src="<?php echo esc_url( blikplus_landscape_url( 'mark.webp' ) ); ?>" srcset="<?php echo esc_attr( esc_url( blikplus_landscape_url( 'mark.webp' ) ) . ' 1200w, ' . esc_url( blikplus_landscape_url( 'mark-large.webp' ) ) . ' 1800w' ); ?>" sizes="(min-width: 1200px) 50vw, 90vw" width="1200" height="1200" alt="" fetchpriority="high">
 			</div>
 			<?php if ( $pins ) : ?>
 				<ul class="hero__pins" role="list" data-hero-pins aria-label="<?php esc_attr_e( 'Объекты на знаке', 'blikplus' ); ?>">
