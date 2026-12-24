@@ -15,8 +15,8 @@
  * На первом экране вместо знака сразу идёт живой «Энергетический ландшафт»,
  * под ним — надпись (word), см. template-parts/home/hero.php.
  * «Ток по лентам» при наведении (logo--run, шапка) — только CSS, см. main.css,
- * раздел «Логотип». В подвале поверх логотипа живёт сцена assets/js/footer-mark.js:
- * контуры она берёт отсюда, из <use> и спрайта.
+ * раздел «Логотип». В подвале — огромная бледная надпись, по которой один раз
+ * проходит блик (blikplus_footer_word), как на сайте «ПКБ БЛИК+».
  * Без анимации и при «уменьшить движение» логотип просто стоит.
  */
 
@@ -159,6 +159,28 @@ function blikplus_logo( string $variant = 'row', array $args = array() ): string
 	}
 
 	return $svg . '</svg>';
+}
+
+/**
+ * Надпись «БЛИК+» для подвала: буквы — окно, под которым едет широкая полоса
+ * света. Цвета, ширина полосы и время — как в подвале blik-pkb.ru; движение —
+ * в main.css, раздел «Подвал». Без JS и анимации видна просто бледная надпись.
+ */
+function blikplus_footer_word(): string {
+	$letters = '';
+	foreach ( BLIKPLUS_LOGO_ADVANCE as $key => $x ) {
+		$letters .= '<use href="#blik-' . $key . '" transform="translate(' . $x . ' 0)"/>';
+	}
+
+	// Полоса втрое шире надписи: свет — в её середине, по краям ровный бледный тон.
+	return '<svg class="footer-word" viewBox="0 0 203.1 47.4" aria-hidden="true" focusable="false">'
+		. '<defs><clipPath id="blik-word-c">' . $letters . '</clipPath>'
+		. '<linearGradient id="blik-word-light" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="609.3" y2="0" gradientTransform="rotate(10)">'
+		. '<stop offset=".4" stop-color="#fff" stop-opacity=".1"/><stop offset=".48" stop-color="#b4f06a" stop-opacity=".45"/>'
+		. '<stop offset=".5" stop-color="#fff" stop-opacity=".7"/>'
+		. '<stop offset=".52" stop-color="#b4f06a" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity=".1"/>'
+		. '</linearGradient></defs>'
+		. '<g clip-path="url(#blik-word-c)"><rect class="footer-word__light" width="609.3" height="47.4" fill="url(#blik-word-light)"/></g></svg>';
 }
 
 /**

@@ -149,12 +149,10 @@ $year    = (int) wp_date( 'Y' );
 			</ul>
 		</div>
 
-		<?php // SVG — запасной вид и источник контуров; живую сцену рисует assets/js/footer-mark.js. ?>
-		<div class="site-footer__mark" data-footer-mark="<?php echo esc_url( add_query_arg( 'ver', blikplus_asset_version( 'assets/js/footer-mark.js' ), BLIKPLUS_URI . '/assets/js/footer-mark.js' ) ); ?>">
-			<?php echo blikplus_logo( 'row' ); // phpcs:ignore WordPress.Security.EscapeOutput -- разметка собрана в blikplus_logo(). ?>
+		<div class="site-footer__word" data-footer-word>
+			<?php echo blikplus_footer_word(); // phpcs:ignore WordPress.Security.EscapeOutput -- разметка собрана в blikplus_footer_word(). ?>
 		</div>
 	</div>
-	<button class="hero__pause holo__pause" type="button" data-footer-pause aria-pressed="false" hidden><span class="screen-reader-text"><?php esc_html_e( 'Остановить анимацию', 'blikplus' ); ?></span></button>
 </footer>
 
 <?php

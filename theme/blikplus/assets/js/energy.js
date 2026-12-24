@@ -239,8 +239,7 @@ void main() {
 	color = vec4(light, max(light.r, max(light.g, light.b)));
 }`;
 
-	// Время последней вспышки — общее с подвалом (footer-mark.js).
-	const flashes = (window.blikplusFlashes ??= { last: -1e4 });
+	let lastFlash = -1e4;
 
 	class Storm {
 		/**
@@ -358,10 +357,10 @@ void main() {
 
 		light(x, y, force, hue) {
 			const now = performance.now();
-			if (now - flashes.last < 900) {
+			if (now - lastFlash < 900) {
 				return false;
 			}
-			flashes.last = now;
+			lastFlash = now;
 			this.flash = { x: x / this.host.clientWidth, y: y / this.host.clientHeight, force, hue, size: 0.62, power: 0, from: now };
 			return true;
 		}

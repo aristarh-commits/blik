@@ -4377,37 +4377,29 @@ html:not(.js) .site-menu__inner {
 	color: var(--color-white);
 }
 
-/* Огромный логотип по нижнему краю, во всю ширину. Живая сцена — холст
-   .site-footer__light (assets/js/footer-mark.js): молнии за логотипом и в него,
-   блеск по буквам, вода с отражением. SVG держит место и остаётся, если WebGL 2 нет. */
-.site-footer__mark {
-	margin-top: var(--space-2xl);
-	padding-bottom: 12%; /* под знаком — вода с отражением */
+/* Огромная надпись «БЛИК+» по нижнему краю, как в подвале «ПКБ БЛИК+»: бледная,
+   книзу растворяется. Когда она входит в экран, по буквам слева направо один раз
+   проходит блик (.is-lit ставит main.js). Разметка — blikplus_footer_word(). */
+.site-footer__word {
+	margin-top: var(--space-l);
 }
 
-.site-footer__mark .logo {
+.footer-word {
+	display: block;
 	width: 100%;
 	height: auto;
+	-webkit-mask: linear-gradient(180deg, #000 30%, transparent 92%);
+	mask: linear-gradient(180deg, #000 30%, transparent 92%);
 }
 
-.site-footer__mark:is(.is-loading, .is-live) .logo {
-	opacity: 0;
-}
+@media (prefers-reduced-motion: no-preference) {
+	.js .footer-word__light {
+		transform: translateX(-406.2px); /* две ширины надписи из трёх: свет ещё слева */
+		transition: transform 2.4s var(--ease-out);
+	}
 
-/* Холст шире контейнера и лежит под текстом подвала: свет не обрезается */
-.site-footer__light {
-	position: absolute;
-	z-index: -1;
-	bottom: 0;
-	left: 0;
-	width: 100%;
-	pointer-events: none;
-}
-
-/* Полоса воды на телефоне низкая — пауза встаёт в самый низ */
-@media (max-width: 639.98px) {
-	.site-footer .holo__pause {
-		bottom: 0;
+	.js .site-footer__word.is-lit .footer-word__light {
+		transform: none; /* свет ушёл вправо */
 	}
 }
 
