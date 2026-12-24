@@ -1,20 +1,22 @@
 /**
- * БЛИК+ — знак в подвале: логотип из чёрного стекла, по которому идёт ток и свет.
+ * БЛИК+ — знак в подвале: логотип над водой, за которым всходит солнце.
  *
- * Что происходит: ток заполняет ленты знака, с острия зелёной стрелки уходит
- * волной через буквы и зажигает плюс. Дальше сцена живёт спокойно: блик медленно
- * ходит по граням букв, раз в несколько секунд проходит новый импульс, а за
- * курсором движется свет — он проявляет стекло.
+ * Что происходит: из-за воды поднимается солнце, лучи идут сквозь буквы, и
+ * логотип из тёмного силуэта становится светлым. Дальше он стоит неподвижно,
+ * движется только свет: солнце медленно ходит за буквами (за курсором —
+ * охотнее), вместе с ним поворачиваются лучи и дорожка на воде.
  *
- * Как устроено: WebGL 2, один прямоугольник и один шейдер, без библиотек.
- * Контуры берутся из SVG-логотипа, который уже стоит в подвале (inc/logo.php),
- * — второй копии логотипа здесь нет. По контурам один раз считается поле
- * расстояний: из него шейдер получает грани, края и свечение.
+ * Как устроено: WebGL 2, без библиотек, два прохода. В первом, мелком, для
+ * каждой точки считается, сколько света дошло от солнца мимо букв; во втором
+ * рисуются небо, логотип и вода с отражением. Контуры берутся из SVG-логотипа,
+ * который уже стоит в подвале (inc/logo.php), — второй копии логотипа здесь
+ * нет. По контурам один раз считается поле расстояний.
  *
  * Файл подключает main.js (раздел 13), когда подвал близко к экрану.
  * Без WebGL 2 остаётся обычный SVG. При «уменьшить движение» — один
- * неподвижный кадр. Вне экрана ничего не рисуется; если устройство не
- * успевает, падает чёткость, а затем сцена останавливается на готовом кадре.
+ * неподвижный кадр, для остальных есть кнопка паузы. Вне экрана ничего не
+ * рисуется; если устройство не успевает, падает чёткость, а затем сцена
+ * останавливается на готовом кадре.
  */
 (() => {
 	'use strict';
@@ -22,6 +24,8 @@
 	const mark = document.querySelector('[data-footer-mark]');
 	const footer = mark?.closest('.site-footer');
 	const logo = mark?.querySelector('.logo');
+	const button = footer?.querySelector('[data-footer-pause]');
+	const text = footer?.querySelector('.site-footer__bottom');
 	if (!footer || !logo) {
 		return;
 	}
@@ -35,6 +39,7 @@
 	}
 
 	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+	const WATER = 80; // Линия воды, в единицах логотипа: его высота 76.
 	const PAD = 10; // Поле вокруг логотипа в карте расстояний, в единицах логотипа (ширина 272).
 	const view = logo.viewBox.baseVal;
 
@@ -46,26 +51,55 @@ void main() {
 }`;
 
 	// Все размеры — в единицах логотипа, y вниз. Цвет считаем в линейном свете.
-	const fragmentSource = `#version 300 es
+	const commonSource = `#version 300 es
 precision highp float;
 
 uniform sampler2D uShape;  // Расстояние до края, внутри > 0: зелёная лента, стальная лента, буквы, плюс.
-uniform sampler2D uFlow;   // Координаты вдоль и поперёк лент: зелёная (t, v), стальная (t, v).
 uniform vec2 uSize;        // Холст, px.
 uniform vec3 uView;        // Единиц в одном px; левый верхний угол холста.
 uniform vec4 uBox;         // Прямоугольник карты расстояний.
-uniform vec2 uPlus;        // Центр плюса.
-uniform vec2 uTip;         // Остриё зелёной стрелки.
+uniform vec4 uSun;         // Солнце: x, y, сила, насколько освещён сам логотип.
 uniform float uTime;
-uniform vec4 uHead;        // Импульс: по зелёной ленте, по стальной, x волны в буквах, сила волны.
-uniform vec4 uLit;         // Что уже под током: ленты до t, буквы до x, плюс (яркость).
-uniform vec3 uKey;         // Главный свет: x, y, сила.
-uniform vec3 uCursor;      // Свет за курсором: x, y, сила.
 out vec4 outColor;
 
+const float WATER = ${WATER.toFixed(1)}; // Линия воды.
+
+vec4 shape(vec2 p) {
+	return texture(uShape, (p - uBox.xy) / uBox.zw);
+}
+`;
+
+	// Проход 1, мелкий холст: сколько света доходит до точки мимо букв.
+	const raysSource = `${commonSource}
+void main() {
+	vec2 p = uView.yz + vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y) * uView.x;
+	if (p.y < -52.0 || p.y > WATER + 3.0) { // Сюда лучи не доходят, см. sky().
+		outColor = vec4(0);
+		return;
+	}
+	vec2 way = p - uSun.xy;
+	float far = length(way);
+	float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+	float wall = 0.0;
+	const int STEPS = 44;
+	for (int i = 0; i < STEPS; i += 1) {
+		vec4 s = shape(uSun.xy + way * (float(i) + jitter) / float(STEPS));
+		wall += smoothstep(-1.4, 1.4, max(max(s.r, s.g), max(s.b, s.a)));
+	}
+	wall *= far / float(STEPS);
+	float light = exp(-wall * 0.16) / (1.0 + far * far / 2600.0);
+	outColor = vec4(sqrt(light), 0.0, 0.0, 1.0);
+}`;
+
+	// Проход 2: небо, логотип, вода.
+	const fragmentSource = `${commonSource}
+uniform sampler2D uRays;
+uniform float uText;        // Нижний край текста над знаком.
+
 const vec3 ENERGY = vec3(0.202, 0.597, 0.078); // #7ccb4f
-const vec3 HOT = vec3(0.72, 1.0, 0.46);
-const vec3 WARM = vec3(1.0, 0.985, 0.95);
+const vec3 DEEP = vec3(0.020, 0.230, 0.110);   // Дальний свет уходит в изумруд.
+const vec3 GOLD = vec3(0.80, 1.0, 0.34);       // У самого солнца — в тёплый лайм.
+const vec3 WARM = vec3(1.0, 0.985, 0.88);
 
 float hash(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -73,176 +107,163 @@ float hash(vec2 p) {
 	return fract(p.x * p.y);
 }
 
-// Тонкая линия на глубине at от края, шириной width.
-float edgeLine(float d, float at, float width) {
-	float x = (d - at) / width;
-	return exp(-x * x);
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
 
-// Кромка, повёрнутая к источнику света: ярче рядом с ним и с его стороны.
-float facing(vec2 p, vec2 outward, vec2 at, float reach) {
-	vec2 to = at - p;
-	float fall = 1.0 / (1.0 + dot(to, to) / (reach * reach));
-	return fall * pow(max(dot(outward, to) / (length(to) + 4.0), 0.0), 1.4);
+vec3 rgb(float r, float g, float b) {
+	return pow(vec3(r, g, b) / 255.0, vec3(2.2));
 }
 
-// Блик на стекле: косая полоса, с одной стороны резкая, с другой тает.
-float glare(vec2 p, float x, float width) {
-	float q = p.x + p.y * 0.42 - x;
-	return smoothstep(0.35, -0.35, q) * exp(min(q, 0.0) / width);
+// Небо: солнце, лучи между буквами и узкий горизонтальный блик.
+vec3 sky(vec2 p) {
+	vec2 to = p - uSun.xy;
+	float d2 = dot(to, to);
+	vec2 uv = (p - uView.yz) / (uView.x * uSize);
+	float ray = texture(uRays, vec2(uv.x, 1.0 - uv.y)).r;
+	ray *= ray;
+	// Дымка: лучи не ровные, в них медленно плывёт воздух.
+	float mist = 0.72 + 0.56 * noise(p * vec2(0.028, 0.045) + vec2(uTime * 0.09, -uTime * 0.05));
+	float far = sqrt(d2);
+	vec3 tint = mix(GOLD, ENERGY * 1.25, smoothstep(6.0, 52.0, far));
+	tint = mix(tint, DEEP, smoothstep(40.0, 150.0, far));
+	vec3 light = ray * mist * tint * 0.95;
+	light += WARM * 3.2 * exp(-d2 / 15.0) + GOLD * 0.75 * exp(-d2 / 110.0) + ENERGY * 0.16 * exp(-d2 / 900.0);
+	float flare = exp(-to.x * to.x / 2600.0);
+	light += mix(GOLD, WARM, 0.5) * exp(-abs(to.y) / 0.24) * 0.55 * flare * flare;
+	light *= uSun.z * smoothstep(-50.0, 10.0, p.y);
+	// Выше знака стоит текст: под ним свет не ярче предела, чтобы строки читались.
+	float limit = 0.034 * exp(max(p.y - uText, 0.0) * 0.15);
+	return light / (1.0 + max(light.r, light.g) / limit);
 }
 
-// Световоды в ленте: пять тонких нитей, по ним бегут огни.
-float fibres(vec2 flow, float speed) {
-	float sum = 0.0;
-	for (int i = 0; i < 5; i += 1) {
-		float k = float(i);
-		float x = (flow.y - (k - 2.0) * 1.75 - 0.5 * sin(flow.x * 5.0 + k * 1.7)) / 0.17;
-		float run = 0.5 + 0.5 * sin(6.2832 * (flow.x * 0.9 - uTime * speed * (0.8 + 0.17 * k) + k * 0.37));
-		sum += exp(-x * x) * (0.10 + pow(run, 14.0));
+// Логотип в фирменных цветах. soft — размытие края, для отражения.
+vec4 logo(vec2 p, float soft) {
+	vec4 s = shape(p);
+	vec4 cover = clamp(s / soft + 0.5, 0.0, 1.0);
+	cover.g *= 1.0 - cover.r; // Зелёная лента лежит поверх серебряной.
+	float sum = cover.r + cover.g + cover.b + cover.a;
+	if (sum <= 0.0) {
+		return vec4(0);
 	}
-	return sum * smoothstep(0.0, 0.05, flow.x) * smoothstep(1.0, 0.94, flow.x);
+	vec4 pick = cover / sum;
+	float d = max(dot(s, pick), 0.0);
+	vec2 e = vec2(0.5, 0.0);
+	vec2 outward = -vec2(dot(shape(p + e.xy) - shape(p - e.xy), pick), dot(shape(p + e.yx) - shape(p - e.yx), pick));
+
+	// Ленты: переливы вдоль, как в векторном логотипе.
+	vec2 q = (p + vec2(27.24, 15.47)) / 0.16814;
+	float g = clamp(dot(q - vec2(430, 95), vec2(-230, 305)) / 145925.0, 0.0, 1.0);
+	float k = clamp(dot(q - vec2(470, 270), vec2(-240, 270)) / 130500.0, 0.0, 1.0);
+	vec3 green = mix(rgb(95.0, 178.0, 58.0), rgb(124.0, 200.0, 77.0), smoothstep(0.0, 0.35, g));
+	green = mix(green, rgb(74.0, 150.0, 40.0), smoothstep(0.35, 0.62, g));
+	green = mix(green, rgb(136.0, 214.0, 86.0), smoothstep(0.62, 0.80, g));
+	green = mix(green, rgb(84.0, 164.0, 48.0), smoothstep(0.80, 1.0, g));
+	vec3 steel = mix(rgb(246.0, 248.0, 243.0), rgb(196.0, 202.0, 196.0), smoothstep(0.0, 0.45, k));
+	steel = mix(steel, rgb(120.0, 126.0, 121.0), smoothstep(0.45, 1.0, k));
+	steel *= 1.0 - 0.62 * exp(-max(-s.r, 0.0) / 1.5); // Тень от зелёной ленты.
+	float h = clamp((p.y - 14.3) / 47.4, 0.0, 1.0);
+	vec3 word = mix(rgb(252.0, 254.0, 250.0), rgb(170.0, 178.0, 172.0), h);
+	vec3 plus = mix(rgb(158.0, 224.0, 106.0), rgb(79.0, 156.0, 43.0), clamp((p.y - 23.0) / 26.0, 0.0, 1.0));
+	vec3 paint = green * pick.r + steel * pick.g + word * pick.b + plus * pick.a;
+
+	// Свет за спиной: рядом с солнцем лицо букв светлее, а контур горит с его стороны.
+	vec2 to = uSun.xy - p;
+	float d2 = dot(to, to);
+	float turned = max(dot(outward, to) / (length(to) + 3.0), 0.0);
+	float thin = max(0.24, soft * 0.95);
+	float edge = exp(-d * d / (thin * thin));
+	float halo = exp(-d / 1.6);
+	float close = 1.0 / (1.0 + d2 / 520.0);
+	float reach = exp(-d2 / 7800.0);
+	float grain = 0.97 + 0.06 * noise(vec2(p.x * 0.5, p.y * 9.0)); // Шлифовка металла.
+	vec3 color = paint * grain * (0.008 + uSun.w * (0.40 + 0.92 * reach));
+	color *= 1.0 - 0.30 * edge * max(outward.y, 0.0);
+	color += paint * uSun.w * edge * max(-outward.y, 0.0) * 0.8;
+	color += mix(ENERGY, GOLD, close) * uSun.z * close * (edge * (0.3 + 2.4 * turned) + halo * turned * 0.55);
+	return vec4(color, min(sum, 1.0));
 }
 
 void main() {
 	vec2 frag = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y);
 	vec2 p = uView.yz + frag * uView.x;
-	vec2 uv = (p - uBox.xy) / uBox.zw;
-	vec4 s = texture(uShape, uv);
-
 	float px = uView.x;
-	vec4 cover = clamp(s / px + 0.5, 0.0, 1.0);
-	cover.g *= 1.0 - cover.r; // Зелёная лента лежит поверх стальной.
-	float alpha = min(1.0, cover.r + cover.g + cover.b + cover.a);
+	vec3 color;
+	float alpha;
 
-	vec3 color = vec3(0);
-
-	if (alpha > 0.0) {
-		vec4 pick = cover / (cover.r + cover.g + cover.b + cover.a);
-		float d = max(dot(s, pick), 0.0);
-
-		// Куда смотрит край — по градиенту поля расстояний.
-		vec2 e = vec2(0.6, 0.0);
-		vec2 outward = -vec2(
-			dot(texture(uShape, uv + e.xy / uBox.zw) - texture(uShape, uv - e.xy / uBox.zw), pick),
-			dot(texture(uShape, uv + e.yx / uBox.zw) - texture(uShape, uv - e.yx / uBox.zw), pick)
-		) / (2.0 * e.x);
-
-		// Стекло: яркая кромка снаружи и вторая, бледная, в толще — на обратной стороне.
-		float thin = max(0.20, px * 0.9);
-		float outer = edgeLine(d, thin * 0.7, thin);
-		float inner = edgeLine(d, 1.2, 0.17);
-		float sky = max(-outward.y, 0.0);
-
-		float key = uKey.z * (outer * facing(p, outward, uKey.xy, 62.0) + inner * 0.10 * facing(p, -outward, uKey.xy, 40.0));
-		float cursor = uCursor.z * (outer * facing(p, outward, uCursor.xy, 26.0) * 1.5 + inner * 0.35 * facing(p, -outward, uCursor.xy, 22.0));
-		vec2 toCursorP = p - uCursor.xy;
-		float pool = uCursor.z * exp(-dot(toCursorP, toCursorP) / 260.0);
-		float shine = uKey.z * (glare(p, uKey.x + 16.0, 20.0) + 0.5 * glare(p, uKey.x + 21.5, 1.3));
-
-		/* Буквы: чёрное стекло */
-		float awake = smoothstep(uLit.z + 6.0, uLit.z - 10.0, p.x);
-		float along = p.x - uHead.z;
-		float front = uHead.w * (exp(-along * along / 26.0) + step(along, 0.0) * 0.5 * exp(min(along, 0.0) / 15.0));
-		float height = smoothstep(62.0, 14.0, p.y);
-		vec3 glass = vec3(0.0058, 0.0070, 0.0065) * mix(0.62, 1.25, height);
-		glass += WARM * outer * sky * 0.05;
-		glass += WARM * outer * 0.010;
-		glass += WARM * awake * (key * 0.62 + shine * 0.036 * mix(0.25, 1.0, height));
-		glass += WARM * (cursor * 0.85 + pool * 0.022);
-		glass += ENERGY * uLit.w * (outer * facing(p, outward, uPlus, 34.0) * 1.3 + 0.020 * exp(-dot(p - uPlus, p - uPlus) / 700.0));
-		glass += ENERGY * smoothstep(0.7, 1.0, uLit.x) * outer * facing(p, outward, uTip, 24.0) * 1.1;
-		glass += mix(ENERGY, HOT, 0.5) * front * (outer * 1.7 + exp(-d / 0.8) * 0.30 + 0.018);
-
-		/* Ленты: сатин, внутри — световоды */
-		vec4 flow = texture(uFlow, uv);
-		float onG = smoothstep(uLit.x + 0.015, uLit.x - 0.05, flow.x);
-		float onS = smoothstep(uLit.y + 0.015, uLit.y - 0.05, flow.z);
-		float tailG = flow.x - uHead.x;
-		float tailS = flow.z - uHead.y;
-		float pulseG = exp(-tailG * tailG / 0.0014) + step(tailG, 0.0) * 0.4 * exp(min(tailG, 0.0) / 0.11);
-		float pulseS = exp(-tailS * tailS / 0.0014) + step(tailS, 0.0) * 0.4 * exp(min(tailS, 0.0) / 0.11);
-
-		// Лента перегибается: свет вдоль неё то гаснет, то вспыхивает; поперёк — мягкий валик.
-		float foldG = 0.5 + 0.5 * cos((flow.x - 0.16) * 11.0);
-		float foldS = 0.5 + 0.5 * cos((flow.z - 0.60) * 8.0);
-		float rollG = exp(-pow((flow.y + 1.6) / 3.0, 2.0));
-		float rollS = exp(-pow((flow.w - 1.6) / 3.0, 2.0));
-
-		vec3 green = ENERGY * 0.022 + ENERGY * outer * (0.05 + sky * 0.12);
-		green += onG * (mix(vec3(0.014, 0.085, 0.008), vec3(0.135, 0.455, 0.050), smoothstep(0.0, 1.0, foldG * 0.72 + rollG * 0.28)) + HOT * rollG * foldG * foldG * 0.16 + WARM * shine * 0.05);
-		green += onG * HOT * (fibres(flow.xy, 0.34) * 0.46 + outer * (0.10 + sky * 0.45 + key * 0.5));
-		green += HOT * pulseG * (0.34 + 0.5 * rollG + outer * 0.7);
-		green += WARM * (cursor * 0.8 + pool * 0.05);
-
-		vec3 steel = vec3(0.0085, 0.0098, 0.0092) + WARM * outer * (0.014 + sky * 0.05);
-		steel += onS * vec3(0.95, 1.0, 0.96) * (mix(0.014, 0.34, foldS * foldS) * (0.45 + 0.55 * rollS) + foldS * foldS * rollS * 0.20 + shine * 0.05);
-		steel += onS * WARM * (fibres(flow.zw + vec2(0.4, 0.0), 0.26) * 0.12 + outer * (0.06 + sky * 0.35 + key * 0.6));
-		steel += WARM * pulseS * (0.26 + 0.4 * rollS + outer * 0.6);
-		steel += WARM * (cursor * 0.9 + pool * 0.05);
-		float under = max(-s.r, 0.0); // Зелёная лента бросает на стальную тень и отсвет.
-		steel *= 1.0 - 0.75 * exp(-under / 1.6);
-		steel += ENERGY * onG * exp(-under / 3.0) * 0.07;
-
-		/* Плюс: светящаяся панель */
-		float core = smoothstep(0.0, 3.4, d);
-		vec3 plus = ENERGY * (0.024 + outer * (0.05 + sky * 0.14)) + WARM * (cursor * 0.5 + pool * 0.03);
-		plus += uLit.w * (mix(ENERGY * 1.05, vec3(1.15, 1.9, 0.72), core * core * 0.8) + HOT * outer * 0.2);
-
-		color = green * pick.r + steel * pick.g + glass * pick.b + plus * pick.a;
+	if (p.y < WATER) {
+		vec4 sign = logo(p, px);
+		color = sky(p) * (1.0 - sign.a) + sign.rgb * sign.a;
+		alpha = sign.a;
+	} else {
+		// Вода: то же самое, перевёрнутое, сжатое и смятое рябью.
+		float deep = p.y - WATER;
+		// Строки ряби: у горизонта тонкие и частые, ближе к зрителю шире.
+		float row = 20.0 * log(deep + 2.5);
+		float across = (p.x - 136.0) / (1.0 + deep * 0.05);
+		float wave = noise(vec2(across * 0.09 + uTime * 0.11, row * 0.55 + uTime * 0.7)) + 0.5 * noise(vec2(across * 0.26 - uTime * 0.17, row * 1.3 + uTime * 1.1)) - 0.75;
+		float calm = smoothstep(0.0, 6.0, deep);
+		vec2 q = vec2(p.x + wave * (0.4 + deep * 0.13) * calm, WATER - deep * 2.0 + wave * deep * 0.09);
+		vec4 sign = logo(q, px + 0.3 + deep * 0.15);
+		vec3 image = sky(q) * (1.0 - sign.a) + sign.rgb * sign.a;
+		color = image * mix(vec3(0.42), vec3(0.22, 0.34, 0.25), calm) * exp(-deep / 16.0);
+		// Дорожка света под солнцем: короткие горизонтальные блики.
+		float dx = (p.x - uSun.x) / (4.0 + deep * 1.0);
+		float glint = noise(vec2(across * 0.34 + uTime * 0.35, row * 1.9 + uTime * 1.7));
+		glint *= 0.45 + 0.75 * noise(vec2(across * 0.8 - uTime * 0.5, row * 0.8 + uTime * 0.6));
+		color += mix(GOLD, WARM, 0.45) * uSun.z * exp(-dx * dx) * smoothstep(0.50, 0.80, glint) * 1.3 * exp(-deep / 13.0);
+		alpha = 0.0;
 	}
+	// Кромка воды ловит свет.
+	float shore = (p.x - uSun.x) / 34.0;
+	color += mix(GOLD, WARM, 0.4) * uSun.z * exp(-abs(p.y - WATER) / 0.20) * 0.6 / (1.0 + shore * shore * shore * shore * 0.15 + shore * shore) * (1.0 - alpha);
 
-	/* Свет в воздухе: складывается с фоном подвала */
-	vec2 toPlus = p - uPlus;
-	vec2 toSign = (p - vec2(24.0, 32.0)) * vec2(1.0, 0.85);
-	float along = p.x - uHead.z;
-	vec3 air = ENERGY * uLit.w * (exp(min(s.a, 0.0) / 2.6) * 0.075 + 0.034 / (1.0 + dot(toPlus, toPlus) / 150.0) - 0.0012);
-	air += ENERGY * smoothstep(0.0, 1.0, uLit.x) * (exp(min(s.r, 0.0) / 2.4) * 0.028 + 0.013 / (1.0 + dot(toSign, toSign) / 380.0) - 0.0005);
-	air = max(air, 0.0);
-	air += mix(ENERGY, HOT, 0.3) * uHead.w * exp(min(s.b, 0.0) / 1.5) * exp(-along * along / 60.0) * 0.16;
-
-	// Импульс вырывается с острия стрелки к буквам.
-	vec2 jet = p - vec2(uHead.z, uTip.y);
-	float gap = smoothstep(uTip.x - 2.0, uTip.x + 3.0, p.x) * smoothstep(76.0, 66.0, p.x);
-	air += HOT * uHead.w * gap * exp(-abs(jet.y) / 0.32) * (exp(-jet.x * jet.x / 30.0) + step(jet.x, 0.0) * 0.5 * exp(min(jet.x, 0.0) / 10.0)) * 0.9;
-
-	// Свет вокруг курсора.
-	vec2 toCursor = (p - uCursor.xy) / 20.0;
-	air += WARM * uCursor.z * 0.006 * exp(-dot(toCursor, toCursor));
-
-	// К верхнему краю холста свет сходит на нет, без видимой границы.
-	air *= smoothstep(0.0, 0.22, frag.y / uSize.y);
-
-	color = 1.0 - exp(-color * 1.35);
-	air = 1.0 - exp(-air * 1.35);
-	vec3 rgb = pow(color, vec3(1.0 / 2.2)) * alpha;
-	rgb += (pow(air + 0.0012, vec3(1.0 / 2.2)) - pow(0.0012, 1.0 / 2.2)) * (1.0 - alpha);
+	color *= mix(smoothstep(0.0, 0.16, 1.0 - frag.y / uSize.y), 1.0, alpha); // Низ холста тает.
+	color = 1.0 - exp(-color * 1.25);
+	vec3 rgb = pow(color + 0.0008, vec3(1.0 / 2.2)) - pow(0.0008, 1.0 / 2.2);
 	rgb += (hash(frag + fract(uTime) * 61.0) - 0.5) / 255.0; // Без шума на тёмном видны полосы.
 	outColor = vec4(max(rgb, 0.0), alpha);
 }`;
 
-	const program = gl.createProgram();
-	[
-		[gl.VERTEX_SHADER, vertexSource],
-		[gl.FRAGMENT_SHADER, fragmentSource],
-	].forEach(([type, source]) => {
-		const shader = gl.createShader(type);
-		gl.shaderSource(shader, source);
-		gl.compileShader(shader);
-		gl.attachShader(program, shader);
-	});
-	gl.linkProgram(program);
-	if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+	const build = (source) => {
+		const program = gl.createProgram();
+		[
+			[gl.VERTEX_SHADER, vertexSource],
+			[gl.FRAGMENT_SHADER, source],
+		].forEach(([type, text]) => {
+			const shader = gl.createShader(type);
+			gl.shaderSource(shader, text);
+			gl.compileShader(shader);
+			gl.attachShader(program, shader);
+		});
+		gl.linkProgram(program);
+		if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+			return null;
+		}
+		const places = {};
+		return {
+			use: () => gl.useProgram(program),
+			set: (name, ...values) => {
+				places[name] ??= gl.getUniformLocation(program, name);
+				gl[`uniform${values.length}f`](places[name], ...values);
+			},
+			sampler: (name, unit) => gl.uniform1i(gl.getUniformLocation(program, name), unit),
+		};
+	};
+	const rays = build(raysSource);
+	const picture = build(fragmentSource);
+	if (!rays || !picture) {
 		return;
 	}
-	gl.useProgram(program);
 	gl.bindVertexArray(gl.createVertexArray());
 
-	const uniforms = {};
-	const uniform = (name, ...values) => {
-		uniforms[name] ??= gl.getUniformLocation(program, name);
-		gl[`uniform${values.length}f`](uniforms[name], ...values);
-	};
+	// Лучи — в маленькую текстуру: они мягкие, полная чёткость им не нужна.
+	const raysTexture = gl.createTexture();
+	const raysFrame = gl.createFramebuffer();
+	const RAYS_SCALE = 4;
 
 	/* ---------- Контуры логотипа → карта расстояний ---------- */
 	const box = { x: -PAD, y: -PAD, w: view.width + PAD * 2, h: view.height + PAD * 2 };
@@ -327,12 +348,16 @@ void main() {
 	// Карты считаем частями и отдаём управление между ними: прокрутка не дёргается.
 	const breathe = () => new Promise((resolve) => setTimeout(resolve));
 
+	const smooth = () => {
+		[gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((key) => gl.texParameteri(gl.TEXTURE_2D, key, gl.LINEAR));
+		[gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((key) => gl.texParameteri(gl.TEXTURE_2D, key, gl.CLAMP_TO_EDGE));
+	};
+
 	const upload = (unit, width, height, data) => {
 		gl.activeTexture(gl.TEXTURE0 + unit);
 		gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
 		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, width, height, 0, gl.RGBA, gl.FLOAT, data);
-		[gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((key) => gl.texParameteri(gl.TEXTURE_2D, key, gl.LINEAR));
-		[gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((key) => gl.texParameteri(gl.TEXTURE_2D, key, gl.CLAMP_TO_EDGE));
+		smooth();
 	};
 
 	const buildShapes = async (groups, density) => {
@@ -379,121 +404,69 @@ void main() {
 		upload(0, width, height, data);
 	};
 
-	// Координаты внутри лент: t — доля пути по средней линии, v — расстояние от неё.
-	const buildFlow = async (lines) => {
-		const density = 1.5;
-		const steps = 72;
-		const width = Math.round(box.w * density);
-		const height = Math.round(box.h * density);
-		const data = new Float32Array(width * height * 4);
-		const limit = Math.ceil((60 - box.x) * density); // Правее знака лент нет.
-		const ends = [];
-		for (const [line, { path, m }] of lines.entries()) {
-			const total = path.getTotalLength();
-			const points = Array.from({ length: steps + 1 }, (_, i) => {
-				const point = path.getPointAtLength((total * i) / steps);
-				return [m.a * point.x + m.e, m.d * point.y + m.f];
-			});
-			for (let y = 0; y < height; y += 1) {
-				if (y % 32 === 0) {
-					await breathe();
-				}
-				for (let x = 0; x < limit; x += 1) {
-					const px = (x + 0.5) / density + box.x;
-					const py = (y + 0.5) / density + box.y;
-					let best = Infinity;
-					let t = 0;
-					let v = 0;
-					for (let i = 0; i < steps; i += 1) {
-						const [ax, ay] = points[i];
-						const dx = points[i + 1][0] - ax;
-						const dy = points[i + 1][1] - ay;
-						const k = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
-						const ox = px - ax - dx * k;
-						const oy = py - ay - dy * k;
-						const distance = ox * ox + oy * oy;
-						if (distance < best) {
-							best = distance;
-							t = (i + k) / steps;
-							v = Math.sqrt(distance) * Math.sign(dx * oy - dy * ox);
-						}
-					}
-					const at = (y * width + x) * 4 + line * 2;
-					data[at] = t;
-					data[at + 1] = v;
-				}
-			}
-			ends.push(points[steps]);
-		}
-		upload(1, width, height, data);
-		return ends;
-	};
-
 	/* ---------- Размер и положение холста ---------- */
 	// Холст — во всю ширину подвала, чтобы свет не обрезался по краям контейнера.
 	let quality = 1;
+	let raysWidth = 1;
+	let raysHeight = 1;
 	const resize = () => {
 		const area = logo.getBoundingClientRect();
 		const base = footer.getBoundingClientRect();
 		const unit = view.width / area.width;
-		const rise = area.height * 0.55;
+		const rise = area.height * 0.9;
 		const height = Math.ceil(base.bottom - area.top + rise);
 		const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3.2e6 / (base.width * height))) * quality;
+		const left = (base.left - area.left) * unit;
 
 		canvas.style.height = `${height}px`;
 		canvas.width = Math.round(base.width * ratio);
 		canvas.height = Math.round(height * ratio);
-		gl.viewport(0, 0, canvas.width, canvas.height);
-		uniform('uSize', canvas.width, canvas.height);
-		uniform('uView', unit / ratio, (base.left - area.left) * unit, -rise * unit);
+		raysWidth = Math.ceil(base.width / RAYS_SCALE);
+		raysHeight = Math.ceil(height / RAYS_SCALE);
+
+		gl.activeTexture(gl.TEXTURE1);
+		gl.bindTexture(gl.TEXTURE_2D, raysTexture);
+		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB10_A2, raysWidth, raysHeight, 0, gl.RGBA, gl.UNSIGNED_INT_2_10_10_10_REV, null);
+		smooth();
+		gl.bindFramebuffer(gl.FRAMEBUFFER, raysFrame);
+		gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, raysTexture, 0);
+
+		rays.use();
+		rays.set('uSize', raysWidth, raysHeight);
+		rays.set('uView', (base.width * unit) / raysWidth, left, -rise * unit);
+		picture.use();
+		picture.set('uSize', canvas.width, canvas.height);
+		picture.set('uView', unit / ratio, left, -rise * unit);
+		picture.set('uText', ((text ? text.getBoundingClientRect().bottom : area.top) - area.top) * unit);
 	};
 
 	/* ---------- Сценарий ---------- */
 	const clamp = (value) => Math.max(0, Math.min(1, value));
 	const span = (time, from, to) => clamp((time - from) / (to - from));
-	const ease = (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2);
-	const FAR = -9;      // Импульса нет.
-	const PERIOD = 7.5;  // Между импульсами, с.
-	const WORD = [36, 214]; // Путь волны: от острия стрелки до плюса.
+	const ease = (x) => 1 - (1 - x) ** 3;
 
 	const scene = (time) => {
-		// Включение: ленты → буквы → плюс.
-		const green = ease(span(time, 0.25, 1.55));
-		const steel = ease(span(time, 0.5, 1.65));
-		const word = span(time, 1.45, 2.45);
-		// Плюс загорается как разрядная лампа: два всполоха, затем ровный свет.
-		const strike = [
-			[2.3, 0.75],
-			[2.36, 0.1],
-			[2.45, 0.9],
-			[2.52, 0.3],
-		].reduce((level, [at, value]) => (time > at ? value : level), 0);
-		let plus = time > 2.6 ? 1 + 0.55 * Math.exp((2.6 - time) * 2.4) : strike;
+		// Восход: солнце поднимается из-за воды, следом светлеет сам логотип.
+		const rise = ease(span(time, 0.2, 4.6));
+		const power = ease(span(time, 0.1, 2.6));
+		const face = span(time, 1.3, 4.4);
+		// Дальше оно медленно ходит за буквами, а за курсором — охотнее.
+		const roam = 128 - 78 * Math.cos(time * 0.2 + 0.4);
+		const x = roam + (pointer.x - roam) * pointer.power;
+		const y = 36 + 5 * Math.sin(time * 0.31) + (pointer.y - 36) * pointer.power;
+		const sun = [x, y + (WATER + 8 - y) * (1 - rise), power, face * face * (3 - 2 * face)];
 
-		let head = time < 1.75 ? green * 1.12 : FAR;
-		let headSteel = time < 1.85 ? steel * 1.12 : FAR;
-		let wave = word;
+		rays.use();
+		rays.set('uSun', ...sun);
+		gl.bindFramebuffer(gl.FRAMEBUFFER, raysFrame);
+		gl.viewport(0, 0, raysWidth, raysHeight);
+		gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-		// Дальше — новый импульс каждые PERIOD секунд.
-		const beat = time - PERIOD;
-		if (beat > 0) {
-			const local = beat % PERIOD;
-			head = local < 1.5 ? ease(local / 1.5) * 1.12 : FAR;
-			headSteel = local > 0.2 && local < 1.7 ? ease((local - 0.2) / 1.5) * 1.12 : FAR;
-			wave = span(local, 1.3, 2.4);
-			plus = 1 + (local > 2.3 ? 0.5 * Math.exp((2.3 - local) * 1.7) : 0) + (beat > PERIOD ? 0.5 * Math.exp(-(PERIOD + local - 2.3) * 1.7) : 0);
-		}
-		const power = wave > 0 && wave < 1 ? Math.sin(Math.PI * wave) ** 0.35 : 0;
-		const x = WORD[0] + (WORD[1] - WORD[0]) * wave;
-
-		uniform('uTime', time);
-		uniform('uHead', head, headSteel, x, power);
-		uniform('uLit', time < 1.75 ? green * 1.1 : 2, time < 1.85 ? steel * 1.1 : 2, time < 2.45 ? x : 400, plus * (1 + 0.025 * Math.sin(time * 1.9)));
-		// Главный свет ведёт за собой волну, потом медленно ходит вдоль букв.
-		const roam = 138 - 96 * Math.cos((time - 2.45) * 0.42 + 2.55);
-		const settle = ease(span(time, 1.45, 3.6));
-		uniform('uKey', x + (roam - x) * settle, 6 + 7 * Math.sin(time * 0.31), ease(span(time, 1.4, 2.6)));
-		uniform('uCursor', pointer.x, pointer.y, pointer.power);
+		picture.use();
+		picture.set('uSun', ...sun);
+		picture.set('uTime', time);
+		gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+		gl.viewport(0, 0, canvas.width, canvas.height);
 		gl.drawArrays(gl.TRIANGLES, 0, 3);
 	};
 
@@ -505,8 +478,9 @@ void main() {
 		}
 		const area = logo.getBoundingClientRect();
 		const unit = view.width / area.width;
-		pointer.toX = (event.clientX - area.left) * unit;
-		pointer.toY = (event.clientY - area.top) * unit;
+		// Солнце остаётся за знаком, даже если курсор ушёл к тексту или в воду.
+		pointer.toX = Math.max(-8, Math.min(view.width + 8, (event.clientX - area.left) * unit));
+		pointer.toY = Math.max(20, Math.min(WATER - 8, (event.clientY - area.top) * unit));
 		if (pointer.power < 0.02) {
 			pointer.x = pointer.toX;
 			pointer.y = pointer.toY;
@@ -518,12 +492,13 @@ void main() {
 	});
 
 	/* ---------- Запуск ---------- */
-	const STILL = 5.2; // Кадр, на котором сцена полностью горит.
+	const STILL = 8; // Кадр, на котором сцена полностью горит.
 	let time = 0;
 	let last = 0;
 	let frame = 0;
 	let visible = false;
 	let frozen = false;
+	let paused = false;
 	let slow = 0;
 	let counted = 0;
 	let before = null;   // Чёткость и время кадра до последнего снижения.
@@ -546,6 +521,7 @@ void main() {
 		} else if (average > 45) {
 			// Совсем слабое устройство: один чёткий неподвижный кадр.
 			frozen = true;
+			button?.remove(); // Останавливать больше нечего.
 			quality = 1;
 			resize();
 		}
@@ -558,10 +534,10 @@ void main() {
 		const step = Math.min(real, 50) / 1000;
 		time += step;
 
-		const follow = 1 - Math.exp(-step * 7);
+		const follow = 1 - Math.exp(-step * 5);
 		pointer.x += (pointer.toX - pointer.x) * follow;
 		pointer.y += (pointer.toY - pointer.y) * follow;
-		pointer.power += (pointer.to - pointer.power) * (1 - Math.exp(-step * 4));
+		pointer.power += (pointer.to - pointer.power) * (1 - Math.exp(-step * 2.5));
 
 		if (real < 250) {
 			slow += real;
@@ -592,7 +568,7 @@ void main() {
 			return;
 		}
 		scene(time);
-		if (visible) {
+		if (visible && !paused) {
 			frame = requestAnimationFrame(tick);
 		}
 	};
@@ -605,23 +581,30 @@ void main() {
 		const density = Math.max(3, Math.min(5.5, (logo.getBoundingClientRect().width / view.width) * Math.min(window.devicePixelRatio || 1, 2)));
 		await buildShapes([[green], [steel], letters.filter((el) => !el.matches('.logo__plus')), letters.filter((el) => el.matches('.logo__plus'))], density);
 
-		const line = (id, use) => ({ path: document.getElementById(id), m: shapeOf(use).m });
-		const [tip] = await buildFlow([line('blik-gl', green), line('blik-dl', steel)]);
-
-		const plus = logo.querySelector('.logo__plus').getBoundingClientRect();
-		const area = logo.getBoundingClientRect();
-		const unit = view.width / area.width;
-		gl.uniform1i(gl.getUniformLocation(program, 'uShape'), 0);
-		gl.uniform1i(gl.getUniformLocation(program, 'uFlow'), 1);
-		uniform('uBox', box.x, box.y, box.w, box.h);
-		uniform('uTip', tip[0], tip[1]);
-		uniform('uPlus', (plus.left + plus.width / 2 - area.left) * unit, (plus.top + plus.height / 2 - area.top) * unit);
+		[rays, picture].forEach((program) => {
+			program.use();
+			program.sampler('uShape', 0);
+			program.set('uBox', box.x, box.y, box.w, box.h);
+		});
+		picture.sampler('uRays', 1);
 
 		if (gl.isContextLost()) {
 			throw new Error('WebGL context lost');
 		}
 		footer.prepend(canvas);
 		resize();
+		if (button) {
+			const show = () => {
+				button.hidden = reduceMotion.matches;
+			};
+			show();
+			reduceMotion.addEventListener('change', show);
+			button.addEventListener('click', () => {
+				paused = !paused;
+				button.setAttribute('aria-pressed', String(paused));
+				run();
+			});
+		}
 		run(); // Погасший знак стоит сразу, ток пойдёт, когда он появится на экране.
 
 		new ResizeObserver(() => {
@@ -641,6 +624,7 @@ void main() {
 			frame = 0;
 			mark.classList.remove('is-live');
 			canvas.remove();
+			button?.remove();
 		});
 	};
 

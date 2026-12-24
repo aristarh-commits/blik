@@ -4378,19 +4378,14 @@ html:not(.js) .site-menu__inner {
 }
 
 /* Огромный логотип по нижнему краю, во всю ширину. Живая сцена — холст
-   .site-footer__light (assets/js/footer-mark.js): чёрное стекло, ток в лентах,
-   свет за курсором. SVG держит место и остаётся, если WebGL 2 нет. */
+   .site-footer__light (assets/js/footer-mark.js): солнце за логотипом, лучи сквозь
+   буквы, вода с отражением. SVG держит место и остаётся, если WebGL 2 нет. */
 .site-footer__mark {
-	margin-top: var(--space-xl);
-	padding-bottom: var(--space-l);
+	margin-top: var(--space-2xl);
+	padding-bottom: 12%; /* под знаком — вода с отражением */
 }
 
 .site-footer__mark .logo {
-	--logo-d: rgb(255 255 255 / 0.1);
-	--logo-word: rgb(255 255 255 / 0.1);
-	--logo-g: rgb(124 203 79 / 0.45);
-	--logo-plus: rgb(124 203 79 / 0.45);
-
 	width: 100%;
 	height: auto;
 }
@@ -4407,6 +4402,13 @@ html:not(.js) .site-menu__inner {
 	left: 0;
 	width: 100%;
 	pointer-events: none;
+}
+
+/* Полоса воды на телефоне низкая — пауза встаёт в самый низ */
+@media (max-width: 639.98px) {
+	.site-footer .holo__pause {
+		bottom: 0;
+	}
 }
 
 /* Без JavaScript плашки нет — и настраивать нечего */

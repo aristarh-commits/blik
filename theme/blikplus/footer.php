@@ -154,6 +154,7 @@ $year    = (int) wp_date( 'Y' );
 			<?php echo blikplus_logo( 'row' ); // phpcs:ignore WordPress.Security.EscapeOutput -- разметка собрана в blikplus_logo(). ?>
 		</div>
 	</div>
+	<button class="hero__pause holo__pause" type="button" data-footer-pause aria-pressed="false" hidden><span class="screen-reader-text"><?php esc_html_e( 'Остановить анимацию', 'blikplus' ); ?></span></button>
 </footer>
 
 <?php
