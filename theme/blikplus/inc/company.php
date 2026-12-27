@@ -40,7 +40,7 @@ function blikplus_company( ?string $key = null ) {
  */
 function blikplus_company_defaults(): array {
 	return array(
-		'brand'          => 'Блик+',
+		'brand'          => 'БЛИК+',
 		'legal_name'     => 'ООО «БЛИК +»',
 		'full_name'      => 'Общество с ограниченной ответственностью «БЛИК +»',
 		'tagline'        => 'Электроснабжение под ключ до 220 кВ',

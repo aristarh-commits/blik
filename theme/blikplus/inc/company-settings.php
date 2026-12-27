@@ -23,7 +23,7 @@ function blikplus_company_sections(): array {
 				array(
 					'key'   => 'brand',
 					'label' => 'Короткое название',
-					'help'  => 'Для заголовков и текста: «Блик+».',
+					'help'  => 'Для заголовков и текста: «БЛИК+».',
 				),
 				array(
 					'key'   => 'legal_name',

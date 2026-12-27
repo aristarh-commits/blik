@@ -19,7 +19,7 @@ $args = wp_parse_args(
 	$args,
 	array(
 		'title'    => __( 'Получите консультацию', 'blikplus' ),
-		'subtitle' => __( 'от инженеров «Блик+»', 'blikplus' ),
+		'subtitle' => __( 'от инженеров «БЛИК+»', 'blikplus' ),
 	)
 );
 

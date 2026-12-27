@@ -1,4 +1,4 @@
-# .htaccess сайта «Блик+» на Beget. Кладётся в корень сайта (рядом с wp-config.php)
+# .htaccess сайта «БЛИК+» на Beget. Кладётся в корень сайта (рядом с wp-config.php)
 # под именем .htaccess. Переход с http на https делает сам Beget (nginx), здесь — нет.
 
 # www.blikplus.ru и бликплюс.рф (xn--90aogccxp7h.xn--p1ai) → blikplus.ru: один

@@ -167,7 +167,7 @@ get_template_part(
 	null,
 	array(
 		'title'    => __( 'Заказать испытания', 'blikplus' ),
-		'subtitle' => __( 'в электролаборатории «Блик+»', 'blikplus' ),
+		'subtitle' => __( 'в электролаборатории «БЛИК+»', 'blikplus' ),
 	)
 );
 
