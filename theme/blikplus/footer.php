@@ -4,7 +4,7 @@
  * допуски; «Группа «БЛИК+»» — ссылки на сайты компаний группы; реквизиты,
  * юридические ссылки и «Настройки cookie». Здесь же — меню на весь экран
  * (template-parts/header/menu.php), модальные формы «Запросить расчёт»
- * и «Консультация» и плашка про cookie.
+ * и «Консультация», плашка про cookie и линия с током у нижнего края экрана.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -161,6 +161,9 @@ get_template_part( 'template-parts/modals/request' );
 get_template_part( 'template-parts/modals/request', null, array( 'type' => 'consult' ) );
 get_template_part( 'template-parts/cookie-banner' );
 ?>
+
+<?php // Линия с током у нижнего края экрана: сопровождает посетителя на всех страницах. ?>
+<div class="site-wire" aria-hidden="true" data-site-wire></div>
 
 <?php wp_footer(); ?>
 </body>

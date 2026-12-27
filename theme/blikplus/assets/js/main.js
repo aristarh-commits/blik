@@ -4,7 +4,7 @@
  * чтобы раскладка «с JS» была видна сразу, без мигания.
  *
  * 1. Шапка: прячется при прокрутке вниз и возвращается при прокрутке вверх,
- *    линия прочитанного у верхнего края экрана.
+ *    линия прочитанного у верхнего края экрана, линия с током — у нижнего.
  * 2. Меню: мега-меню с 1280 px (наведение, клик, клавиатура, Esc, затемнение),
  *    меню на весь экран по «бургеру» на любой ширине.
  * 3. Модальные окна: [data-modal-open="id"] открывает <dialog id="modal-id">.
@@ -42,10 +42,36 @@
 	const isMenuOpen = () => Boolean(header?.classList.contains('is-nav-open'));
 	const isMegaOpen = () => root.classList.contains('is-mega-open');
 
+	// Линия с током у нижнего края (footer.php) идёт то над тёмными, то над светлыми
+	// блоками: смотрим, что под ней в трёх местах, и подбираем цвет.
+	const wire = document.querySelector('[data-site-wire]');
+	const DARK = '.theme-dark, .section--dark, .site-footer, .site-menu, .site-veil';
+	const updateWire = () => {
+		if (!wire || document.querySelector('dialog[open]')) {
+			return;
+		}
+		const dark = [0.08, 0.5, 0.92].filter((part) => document.elementFromPoint(root.clientWidth * part, window.innerHeight - 2)?.closest(DARK));
+		wire.classList.toggle('is-light', dark.length < 2);
+	};
+	if (wire) {
+		// Меню, плашка cookie и аккордеоны меняют то, что под линией, без прокрутки.
+		const later = () => {
+			updateWire();
+			window.setTimeout(updateWire, 800);
+		};
+		const changes = new MutationObserver(later);
+		changes.observe(root, { attributes: true, attributeFilter: ['class'] });
+		document.querySelectorAll('[data-cookie-banner]').forEach((banner) => changes.observe(banner, { attributes: true, attributeFilter: ['hidden'] }));
+		new ResizeObserver(updateWire).observe(document.body);
+		window.addEventListener('resize', updateWire, { passive: true });
+		later();
+	}
+
 	if (header) {
 		let ticking = false;
 		let lastY = window.scrollY;
 		const updateScrolled = () => {
+			updateWire();
 			const y = window.scrollY;
 			header.classList.toggle('is-scrolled', y > 8);
 			const busy = isMenuOpen() || isMegaOpen() || Boolean(header.querySelector(':focus-visible'));

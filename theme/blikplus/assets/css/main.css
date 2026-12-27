@@ -519,6 +519,93 @@ button {
 	}
 }
 
+/* Линия с током у нижнего края экрана (footer.php) — на всех страницах. Сама полоса
+   выше линии: в ней место искрам, которые energy.js рисует поверх. Токи едут
+   сдвигом (transform), а не фоном: линия движется всегда и не должна
+   перерисовывать страницу. Что под ней, тёмное или светлое, следит main.js (.is-light). */
+.site-wire {
+	--wire-line: var(--color-line-dark-2);
+	--wire-run: var(--color-energy);
+	--wire-back: rgb(255 255 255 / 0.85);
+	position: fixed;
+	inset: auto 0 0;
+	z-index: 81; /* над плашкой cookie и открытым меню, под модальными окнами */
+	height: 3rem;
+	overflow: hidden;
+	background: linear-gradient(var(--wire-line), var(--wire-line)) 0 calc(100% - 1px) / 100% 1px no-repeat;
+	pointer-events: none;
+}
+
+.site-wire.is-light {
+	--wire-line: rgb(13 16 15 / 0.2);
+	--wire-run: #58a82f;
+	--wire-back: var(--color-accent);
+}
+
+.site-wire::before,
+.site-wire::after {
+	content: "";
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	width: max(22%, 9rem);
+	height: 3px;
+	background: linear-gradient(90deg, transparent, var(--wire-run) 50%, transparent);
+	filter: drop-shadow(0 0 6px var(--wire-run));
+}
+
+.site-wire::before {
+	width: max(12%, 5rem);
+	background: linear-gradient(90deg, transparent, var(--wire-back) 50%, transparent);
+	filter: drop-shadow(0 0 5px var(--wire-back));
+}
+
+.site-wire__sparks {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.site-wire__sparks[hidden] {
+	display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.site-wire::after {
+		animation: site-wire-run 6s linear infinite;
+	}
+
+	.site-wire::before {
+		animation: site-wire-run 8.5s linear 2s infinite reverse backwards;
+	}
+
+	.site-wire.is-paused::before,
+	.site-wire.is-paused::after {
+		animation-play-state: paused;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.site-wire::after {
+		left: 39%;
+	}
+
+	.site-wire::before {
+		display: none;
+	}
+}
+
+@keyframes site-wire-run {
+	from {
+		transform: translateX(-100%);
+	}
+
+	to {
+		transform: translateX(100vw);
+	}
+}
+
 /* Логотип (inc/logo.php): знак из двух лент и надпись «БЛИК+».
    Цвета на тёмном по умолчанию; .logo--on-light — для светлого фона;
    заливки можно переопределить переменными --logo-g, --logo-d, --logo-word, --logo-plus. */
@@ -4480,8 +4567,7 @@ html:not(.js) .site-footer__cookies {
 
 /* 1. Первый экран: гроза над графитом, справа во всю высоту — живой знак
    «БЛИК+». Слои снизу вверх: фото (едва видно, проявляется вспышками),
-   затемнение, облака, знак, молнии, текст. По нижнему краю бегут
-   два импульса тока (.wire). */
+   затемнение, облака, знак, молнии, текст. */
 .hero {
 	/* Сторона квадрата со знаком. Сам знак занимает в нём 57 % ширины и 93 % высоты. */
 	--mark: min(108vw, 50vh);
@@ -5046,11 +5132,6 @@ html:not(.js) .site-footer__cookies {
 
 .hero__pause:hover {
 	color: var(--color-energy);
-}
-
-.hero__wire {
-	position: absolute;
-	inset: auto 0 0;
 }
 
 /* Десктоп: текст слева внизу, знак справа во всю высоту экрана */
@@ -6990,6 +7071,10 @@ html:active-view-transition .site-header {
 }
 
 @media print {
+	.site-wire {
+		display: none;
+	}
+
 	.reveal-on [data-reveal]:not(.is-revealed),
 	.reveal-on [data-reveal] > :not(.is-revealed),
 	.reveal-on [data-reveal] > :not(.is-revealed) > * {

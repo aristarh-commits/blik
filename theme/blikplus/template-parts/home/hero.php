@@ -129,6 +129,4 @@ $pins  = blikplus_landscape_pins();
 	<button class="hero__pause" type="button" data-hero-pause aria-pressed="false">
 		<span class="screen-reader-text"><?php esc_html_e( 'Остановить анимацию', 'blikplus' ); ?></span>
 	</button>
-
-	<div class="wire hero__wire" aria-hidden="true"></div>
 </section>

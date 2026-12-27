@@ -9,7 +9,8 @@
  * 5. Первый экран: удар включает знак, метки подлетают к объектам.
  * 6. Шапки страниц и блок консультации.
  * 7. Наведение: ток обегает кнопки и карточки; нажатие — разряд.
- * 8. Перескоки: виды работ → схема, регионы → карта, этапы, цифры, провода.
+ * 8. Перескоки: виды работ → схема, регионы → карта, этапы, цифры, провода,
+ *    линия с током у нижнего края экрана.
  *
  * Файл ничего не делает при «уменьшить движение»: страница остаётся такой же,
  * только неподвижной. Вспышки ограничены: не чаще одной в 0,9 с и не больше
@@ -980,23 +981,23 @@ void main() {
 		});
 	});
 
-	/** Разряд бежит по прямой: провода, линии этапов и цифр. */
-	const surge = (from, to, tone, { reach = 170, speed = 1.1, width = 1, swing = 6 } = {}) => {
+	/** Разряд бежит по прямой: провода, линии этапов и цифр. up — дуги только вверх. */
+	const surge = (from, to, tone, { reach = 170, speed = 1.1, width = 1, swing = 6, up = false, layer = overlay } = {}) => {
 		const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
 		const life = (length + reach) / speed;
 		const place = (distance) => {
 			const part = clamp(distance / length);
 			return [from[0] + (to[0] - from[0]) * part, from[1] + (to[1] - from[1]) * part];
 		};
-		const [nx, ny] = [-(to[1] - from[1]) / length, (to[0] - from[0]) / length];
-		overlay.add((ctx, age) => {
+		const [nx, ny] = up ? [0, -1] : [-(to[1] - from[1]) / length, (to[0] - from[0]) / length];
+		layer.add((ctx, age) => {
 			const head = Math.min(length, age * speed);
 			const tail = Math.max(0, age * speed - reach);
 			const steps = Math.max(2, Math.ceil((head - tail) / 8));
 			const points = Array.from({ length: steps + 1 }, (_, i) => {
 				const part = i / steps;
 				const [x, y] = place(tail + (head - tail) * part);
-				const push = Math.sin(Math.PI * part) * random(-1, 1) * swing;
+				const push = Math.sin(Math.PI * part) * random(up ? 0 : -1, 1) * swing;
 				return [x + nx * push, y + ny * push];
 			});
 			stroke(ctx, points, tone, width, 1);
@@ -1031,6 +1032,31 @@ void main() {
 			surge(...(Math.random() < 0.5 ? line : line.reverse()), TONES.green, { reach: 200, speed: 1.4, width: 1.2, swing: 9 });
 		}, [2.6, 5.5]);
 	});
+
+	// Линия у нижнего края экрана: разряды вспыхивают на ней, пока посетитель на сайте.
+	// У неё свой маленький холст: общий, во весь экран, ради неё не перерисовываем.
+	const siteWire = document.querySelector('[data-site-wire]');
+	if (siteWire) {
+		const layer = new Layer('site-wire__sparks', siteWire);
+		whileSeen(siteWire, () => {
+			if (siteWire.classList.contains('is-paused')) {
+				return;
+			}
+			const { clientWidth: width, clientHeight: height } = siteWire;
+			const span = Math.min(width, Math.max(180, random(0.25, 0.5) * width));
+			const from = random(0, width - span);
+			const line = [[from, height - 2], [from + span, height - 2]];
+			const tone = siteWire.classList.contains('is-light') ? TONES.light : TONES.green;
+			surge(...(Math.random() < 0.5 ? line : line.reverse()), tone, { reach: 200, speed: 1.4, width: 1.2, swing: width < 700 ? 11 : 16, up: true, layer });
+		}, [2.6, 5.5]);
+		// Кнопка паузы на первом экране или у чертежа останавливает и линию.
+		document.addEventListener('click', (event) => {
+			const button = event.target.closest('[data-hero-pause], [data-holo-pause]');
+			if (button) {
+				siteWire.classList.toggle('is-paused', button.getAttribute('aria-pressed') === 'true');
+			}
+		});
+	}
 
 	// Этапы, история, цифры: импульс проходит узел за узлом по каждому ряду.
 	document.querySelectorAll('.steps, .timeline, .stats').forEach((chain) => {
